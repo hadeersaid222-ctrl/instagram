@@ -1,0 +1,991 @@
+{
+  "projects": [
+    {
+      "id": "proj-noura-botanicals",
+      "ownerId": "usr-noura",
+      "ownerName": "Noura El-Sayed",
+      "ownerEmail": "noura@nourabotanicals.example",
+      "platform": "instagram",
+      "socialUrl": "https://www.instagram.com/nourabotanicals",
+      "metaConnected": false,
+      "country": "Egypt",
+      "language": "en",
+      "currency": "EGP",
+      "templateId": "beauty",
+      "status": "published",
+      "createdAt": "2026-12-12T09:15:00Z",
+      "updatedAt": "2026-12-29T11:05:37.093Z",
+      "assignedSalesRep": "Salma Hassan",
+      "assignedDeveloper": "Omar Adel",
+      "internalNotes": "Sample showcase store for Beauty & Skincare template demonstrations.",
+      "isSampleShowcase": true,
+      "analysis": {
+        "brandName": "Noura Botanicals",
+        "businessCategory": "Beauty & Skincare",
+        "description": "Small-batch botanical serums and barrier-repair moisturizers crafted with cold-pressed Mediterranean oils for sensitive skin.",
+        "visualIdentity": "Minimalist warm stone surfaces, frosted amber glass, natural daylight shadows.",
+        "colors": {
+          "primary": "#1E293B",
+          "secondary": "#F5F0E8",
+          "accent": "#8C6239",
+          "surface": "#FAF8F4",
+          "text": "#1C1917"
+        },
+        "logoText": "NOURA",
+        "typography": "luxury_serif",
+        "targetAudience": "Women aged 22–40 looking for transparent, fragrance-free daily skincare routines.",
+        "brandTone": "Calm, clinical, ingredient-first, understated.",
+        "productCategories": [
+          "Serums",
+          "Moisturizers",
+          "Daily Sets"
+        ],
+        "recommendedTemplate": "beauty",
+        "sourceMode": "sample_demo",
+        "analyzedAt": "2026-12-12T09:16:00Z",
+        "siteType": "ecommerce",
+        "siteTypeReason": ""
+      },
+      "products": [
+        {
+          "id": "prod-noura-1",
+          "name": "Amber Glow Vitamin C Serum",
+          "description": "Stabilized 15% botanical Vitamin C suspended in cold-pressed rosehip oil to brighten dullness without irritation.",
+          "price": 680,
+          "currency": "EGP",
+          "category": "Serums",
+          "sku": "NB-SRM-01",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_beauty_serum_1798451129379.jpg"
+          ],
+          "variations": [
+            "30 ml",
+            "50 ml"
+          ]
+        },
+        {
+          "id": "prod-noura-2",
+          "name": "Ceramide Cloud Barrier Cream",
+          "description": "Fragrance-free daily moisturizer formulated with triple ceramides and oat lipid extract to calm stressed skin barriers.",
+          "price": 540,
+          "currency": "EGP",
+          "category": "Moisturizers",
+          "sku": "NB-MST-02",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_beauty_serum_1798451129379.jpg"
+          ],
+          "variations": [
+            "50 g",
+            "100 g"
+          ]
+        },
+        {
+          "id": "prod-noura-3",
+          "name": "Complete Morning Ritual Duo",
+          "description": "Curated pair combining the Amber Glow Serum and Ceramide Cloud Cream for simple two-step daily hydration.",
+          "price": 1120,
+          "currency": "EGP",
+          "category": "Daily Sets",
+          "sku": "NB-SET-03",
+          "availability": "low_stock",
+          "images": [
+            "/src/assets/images/store_beauty_serum_1798451129379.jpg"
+          ],
+          "variations": [
+            "Standard Set"
+          ]
+        }
+      ],
+      "pages": {
+        "heroHeadline": "Botanical skincare stripped back to what works.",
+        "heroSubheadline": "Small-batch formulas designed in Cairo for calm, luminous skin barriers every single day.",
+        "heroCtaText": "Shop Formulations",
+        "heroImage": "/src/assets/images/store_beauty_serum_1798451129379.jpg",
+        "announcementText": "Complimentary Cairo delivery on orders above EGP 1,000",
+        "aboutTitle": "Quiet science, honest oils.",
+        "aboutStory": "Noura Botanicals began as an Instagram journal documenting gentle routines for dry and reactive skin. Today every batch is bottled fresh in amber glass to preserve active potency.",
+        "aboutImage": "/src/assets/images/hero_store_studio_1798451126208.jpg",
+        "contactEmail": "hello@nourabotanicals.example",
+        "contactPhone": "+20 100 555 0141",
+        "whatsappNumber": "+20 100 555 0141",
+        "instagramHandle": "nourabotanicals",
+        "location": "Zamalek, Cairo",
+        "faq": [
+          {
+            "id": "faq-n1",
+            "question": "Are your serums safe for sensitive skin?",
+            "answer": "Yes. Every formula is fragrance-free, essential-oil-free, and patch-tested before release."
+          },
+          {
+            "id": "faq-n2",
+            "question": "How long does shipping take?",
+            "answer": "Orders in Cairo and Giza arrive within 24–48 hours. All other governorates ship within 3–4 business days."
+          }
+        ]
+      },
+      "seo": {
+        "title": "Noura Botanicals — Minimalist Skincare & Botanical Serums",
+        "metaDescription": "Shop fragrance-free Vitamin C serums and ceramide barrier moisturizers crafted in small batches.",
+        "keywords": [
+          "botanical skincare",
+          "vitamin c serum",
+          "ceramide moisturizer",
+          "sensitive skin"
+        ],
+        "heroAltText": "Amber glass dropper serum and ceramic moisturizer jar on travertine stone"
+      },
+      "preview": {
+        "slug": "noura-botanicals",
+        "enabled": true,
+        "expiresAt": "2027-06-30T23:59:59Z",
+        "viewsCount": 153,
+        "lastViewedAt": "2026-12-29T10:03:46.801Z"
+      },
+      "selectedDirectionId": "dir-d1",
+      "customDirections": [
+        {
+          "id": "dir-d1",
+          "code": "D1",
+          "name": "Editorial Daylight",
+          "tagline": "Crisp light canvas with rich brand tones and calm product rhythm.",
+          "colors": {
+            "primary": "#1E293B",
+            "secondary": "#F5F0E8",
+            "accent": "#8C6239",
+            "surface": "#FAF8F4",
+            "text": "#1C1917"
+          },
+          "typography": "luxury_serif",
+          "headerStyle": "dark",
+          "editHistory": [
+            "Add client testimonials",
+            "Add pricing packages"
+          ],
+          "showTestimonials": true,
+          "showPricing": true
+        }
+      ],
+      "siteType": "ecommerce"
+    },
+    {
+      "id": "proj-atelier-marwan",
+      "ownerId": "usr-marwan",
+      "ownerName": "Marwan Mansour",
+      "ownerEmail": "studio@ateliermarwan.example",
+      "platform": "instagram",
+      "socialUrl": "https://www.instagram.com/ateliermarwan",
+      "metaConnected": false,
+      "country": "UAE",
+      "language": "en",
+      "currency": "AED",
+      "templateId": "fashion",
+      "status": "generated",
+      "createdAt": "2026-12-18T11:30:00Z",
+      "updatedAt": "2026-12-27T08:40:00Z",
+      "assignedSalesRep": "Salma Hassan",
+      "assignedDeveloper": "Youssef Karim",
+      "internalNotes": "Sample Fashion Store showcase preview awaiting client kickoff call.",
+      "isSampleShowcase": true,
+      "analysis": {
+        "brandName": "Atelier Marwan",
+        "businessCategory": "Fashion & Apparel",
+        "description": "Contemporary menswear tailoring uniting structured Italian wool silhouettes with breathable Mediterranean linen.",
+        "visualIdentity": "Sharp architectural lines, deep navy wool, crisp white shirtings, quiet studio plaster.",
+        "colors": {
+          "primary": "#0B1220",
+          "secondary": "#F1F5F9",
+          "accent": "#2563EB",
+          "surface": "#FFFFFF",
+          "text": "#0F172A"
+        },
+        "logoText": "ATELIER MARWAN",
+        "typography": "modern_sans",
+        "targetAudience": "Modern professionals in the Gulf seeking versatile smart-casual tailoring.",
+        "brandTone": "Confident, tailored, crisp, refined.",
+        "productCategories": [
+          "Blazers",
+          "Linen Shirts",
+          "Tailored Sets"
+        ],
+        "recommendedTemplate": "fashion",
+        "sourceMode": "sample_demo",
+        "analyzedAt": "2026-12-18T11:31:00Z"
+      },
+      "products": [
+        {
+          "id": "prod-marwan-1",
+          "name": "Unstructured Navy Wool Blazer",
+          "description": "Half-canvas merino wool blazer cut with relaxed natural shoulders for effortless transition from studio to evening.",
+          "price": 890,
+          "currency": "AED",
+          "category": "Blazers",
+          "sku": "AM-BLZ-101",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_fashion_linen_1798451126075.jpg"
+          ],
+          "variations": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "id": "prod-marwan-2",
+          "name": "Crisp Heritage Linen Shirt",
+          "description": "Long-staple white linen woven for breathable structure with mother-of-pearl buttons and tailored collar roll.",
+          "price": 340,
+          "currency": "AED",
+          "category": "Linen Shirts",
+          "sku": "AM-SHT-204",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_fashion_linen_1798451126075.jpg"
+          ],
+          "variations": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "id": "prod-marwan-3",
+          "name": "The Travel Suit Pairing",
+          "description": "Two-piece pairing featuring our signature navy blazer and crease-resistant white linen shirt.",
+          "price": 1150,
+          "currency": "AED",
+          "category": "Tailored Sets",
+          "sku": "AM-SET-301",
+          "availability": "preorder",
+          "images": [
+            "/src/assets/images/store_fashion_linen_1798451126075.jpg"
+          ],
+          "variations": [
+            "Regular Fit",
+            "Slim Fit"
+          ]
+        }
+      ],
+      "pages": {
+        "heroHeadline": "Modern tailoring built for warm climates.",
+        "heroSubheadline": "Clean wool outerwear and long-staple linen designed in limited seasonal runs.",
+        "heroCtaText": "Explore Collection",
+        "heroImage": "/src/assets/images/store_fashion_linen_1798451126075.jpg",
+        "announcementText": "Express courier across Dubai, Abu Dhabi, and Riyadh",
+        "aboutTitle": "Precision without stiffness.",
+        "aboutStory": "We started Atelier Marwan to replace heavy formal suiting with breathable garments that hold their silhouette from morning meetings to late dinners.",
+        "aboutImage": "/src/assets/images/hero_store_studio_1798451126208.jpg",
+        "contactEmail": "concierge@ateliermarwan.example",
+        "contactPhone": "+971 50 555 0198",
+        "whatsappNumber": "+971 50 555 0198",
+        "instagramHandle": "ateliermarwan",
+        "location": "Design District, Dubai",
+        "faq": [
+          {
+            "id": "faq-m1",
+            "question": "How do your blazers fit?",
+            "answer": "Our blazers follow true-to-size tailoring with a slightly relaxed shoulder. Size up if you prefer layering over knitwear."
+          },
+          {
+            "id": "faq-m2",
+            "question": "Do you offer alterations?",
+            "answer": "Complimentary sleeve and hem adjustments are included on all Dubai showroom orders."
+          }
+        ]
+      },
+      "seo": {
+        "title": "Atelier Marwan — Contemporary Tailoring & Linen Essentials",
+        "metaDescription": "Structured navy wool blazers and breathable linen shirts crafted for modern professionals.",
+        "keywords": [
+          "menswear",
+          "navy wool blazer",
+          "linen shirt",
+          "dubai fashion"
+        ],
+        "heroAltText": "Tailored deep navy wool blazer over crisp white linen shirt"
+      },
+      "preview": {
+        "slug": "atelier-marwan",
+        "enabled": true,
+        "expiresAt": "2027-06-30T23:59:59Z",
+        "viewsCount": 92
+      }
+    },
+    {
+      "id": "proj-sable-steel",
+      "ownerId": "usr-sable",
+      "ownerName": "Layla Khoury",
+      "ownerEmail": "layla@sableandsteel.example",
+      "platform": "tiktok",
+      "socialUrl": "https://www.tiktok.com/@sableandsteel",
+      "metaConnected": false,
+      "country": "Saudi Arabia",
+      "language": "en",
+      "currency": "SAR",
+      "templateId": "accessories",
+      "status": "generated",
+      "createdAt": "2026-12-20T15:00:00Z",
+      "updatedAt": "2026-12-25T16:10:00Z",
+      "assignedSalesRep": "Karim Nabil",
+      "assignedDeveloper": "Omar Adel",
+      "internalNotes": "Sample Accessories template preview imported from TikTok handle.",
+      "isSampleShowcase": true,
+      "analysis": {
+        "brandName": "Sable & Steel",
+        "businessCategory": "Accessories & Leather Goods",
+        "description": "Full-grain calfskin crossbody bags and brushed stainless steel minimalist watches engineered for daily carry.",
+        "visualIdentity": "Rich espresso grain leather contrasted against matte architectural steel and pale slate.",
+        "colors": {
+          "primary": "#231C18",
+          "secondary": "#E2E8F0",
+          "accent": "#0891B2",
+          "surface": "#F8FAFC",
+          "text": "#0F172A"
+        },
+        "logoText": "SABLE & STEEL",
+        "typography": "modern_sans",
+        "targetAudience": "Design-conscious shoppers seeking durable everyday bags and understated watches.",
+        "brandTone": "Tactile, precise, understated luxury.",
+        "productCategories": [
+          "Leather Bags",
+          "Watches",
+          "Gift Sets"
+        ],
+        "recommendedTemplate": "accessories",
+        "sourceMode": "sample_demo",
+        "analyzedAt": "2026-12-20T15:01:00Z"
+      },
+      "products": [
+        {
+          "id": "prod-sable-1",
+          "name": "Espresso Saddle Crossbody",
+          "description": "Structured full-grain calfskin bag with magnetic concealed closure, suede interior lining, and adjustable strap.",
+          "price": 760,
+          "currency": "SAR",
+          "category": "Leather Bags",
+          "sku": "SS-BAG-01",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_accessories_leather_1798451128543.jpg"
+          ],
+          "variations": [
+            "Espresso",
+            "Obsidian"
+          ]
+        },
+        {
+          "id": "prod-sable-2",
+          "name": "Meridian 38mm Steel Watch",
+          "description": "Brushed 316L stainless steel timepiece with sapphire crystal, Swiss quartz movement, and clean baton dial.",
+          "price": 920,
+          "currency": "SAR",
+          "category": "Watches",
+          "sku": "SS-WTC-02",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_accessories_leather_1798451128543.jpg"
+          ],
+          "variations": [
+            "Silver Dial",
+            "Slate Dial"
+          ]
+        }
+      ],
+      "pages": {
+        "heroHeadline": "Built to hold up to every mile.",
+        "heroSubheadline": "Full-grain leather goods and minimalist steel watches without loud logos.",
+        "heroCtaText": "Shop Accessories",
+        "heroImage": "/src/assets/images/store_accessories_leather_1798451128543.jpg",
+        "announcementText": "Two-year warranty included on every timepiece",
+        "aboutTitle": "Quiet hardware, lasting grain.",
+        "aboutStory": "Every Sable & Steel silhouette starts with tactile materials designed to patina gracefully over years of daily use.",
+        "aboutImage": "/src/assets/images/hero_store_studio_1798451126208.jpg",
+        "contactEmail": "care@sableandsteel.example",
+        "contactPhone": "+966 55 555 0177",
+        "whatsappNumber": "+966 55 555 0177",
+        "instagramHandle": "sableandsteel",
+        "location": "Riyadh, Saudi Arabia",
+        "faq": [
+          {
+            "id": "faq-s1",
+            "question": "Is the leather water-resistant?",
+            "answer": "Yes, each hide is lightly finished to resist everyday splashes and preserve natural texture."
+          }
+        ]
+      },
+      "seo": {
+        "title": "Sable & Steel — Leather Crossbody Bags & Minimalist Watches",
+        "metaDescription": "Shop structured full-grain calfskin bags and brushed stainless steel watches.",
+        "keywords": [
+          "leather crossbody bag",
+          "minimalist steel watch",
+          "accessories store"
+        ],
+        "heroAltText": "Dark espresso leather crossbody bag beside brushed steel wristwatch"
+      },
+      "preview": {
+        "slug": "sable-and-steel",
+        "enabled": true,
+        "expiresAt": "2027-06-30T23:59:59Z",
+        "viewsCount": 64
+      }
+    },
+    {
+      "id": "proj-kayan-home",
+      "ownerId": "usr-kayan",
+      "ownerName": "Dina Samir",
+      "ownerEmail": "dina@kayanhome.example",
+      "platform": "linktree",
+      "socialUrl": "https://linktr.ee/kayanhome",
+      "metaConnected": false,
+      "country": "Egypt",
+      "language": "en",
+      "currency": "EGP",
+      "templateId": "home",
+      "status": "published",
+      "createdAt": "2026-12-22T10:10:00Z",
+      "updatedAt": "2026-12-27T11:15:00Z",
+      "assignedSalesRep": "Salma Hassan",
+      "assignedDeveloper": "Youssef Karim",
+      "internalNotes": "Sample Home & Lifestyle showcase generated from Linktree catalog.",
+      "isSampleShowcase": true,
+      "analysis": {
+        "brandName": "Kayan Home",
+        "businessCategory": "Home & Lifestyle",
+        "description": "Wheel-thrown stoneware vessels and carved travertine trays shaped in small studio runs for calm modern interiors.",
+        "visualIdentity": "Pale oak grain, matte off-white stoneware, organic foliage, sunlit quiet rooms.",
+        "colors": {
+          "primary": "#292524",
+          "secondary": "#F5F2EB",
+          "accent": "#4D7C0F",
+          "surface": "#FCFBF8",
+          "text": "#1C1917"
+        },
+        "logoText": "KAYAN",
+        "typography": "luxury_serif",
+        "targetAudience": "Homeowners and interior stylists sourcing tactile artisanal decor pieces.",
+        "brandTone": "Warm, grounded, architectural, handcrafted.",
+        "productCategories": [
+          "Ceramics",
+          "Stone Trays",
+          "Styling Bundles"
+        ],
+        "recommendedTemplate": "home",
+        "sourceMode": "sample_demo",
+        "analyzedAt": "2026-12-22T10:11:00Z"
+      },
+      "products": [
+        {
+          "id": "prod-kayan-1",
+          "name": "Alabaster Stoneware Amphora",
+          "description": "Hand-thrown matte ceramic vase finished in raw chalk glaze for olive branches or sculptural solo display.",
+          "price": 1450,
+          "currency": "EGP",
+          "category": "Ceramics",
+          "sku": "KH-VSE-09",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_home_ceramic_1798451128402.jpg"
+          ],
+          "variations": [
+            "Medium 24cm",
+            "Tall 34cm"
+          ]
+        },
+        {
+          "id": "prod-kayan-2",
+          "name": "Carved Travertine Entry Tray",
+          "description": "Solid honed travertine catchall designed for keys, jewelry, or bedside essentials with soft chamfered edges.",
+          "price": 980,
+          "currency": "EGP",
+          "category": "Stone Trays",
+          "sku": "KH-TRY-12",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_home_ceramic_1798451128402.jpg"
+          ],
+          "variations": [
+            "22 × 14 cm"
+          ]
+        }
+      ],
+      "pages": {
+        "heroHeadline": "Quiet objects shaped by hand.",
+        "heroSubheadline": "Stoneware vessels and carved travertine pieces made to settle into sunlit rooms.",
+        "heroCtaText": "Browse Objects",
+        "heroImage": "/src/assets/images/store_home_ceramic_1798451128402.jpg",
+        "announcementText": "Carefully double-boxed with break-free delivery guarantee",
+        "aboutTitle": "Natural texture over clutter.",
+        "aboutStory": "Kayan Home collaborates with local ceramicists and stone workshops to produce limited objects anchored in earth tones and tactile honesty.",
+        "aboutImage": "/src/assets/images/hero_store_studio_1798451126208.jpg",
+        "contactEmail": "studio@kayanhome.example",
+        "contactPhone": "+20 122 555 0134",
+        "whatsappNumber": "+20 122 555 0134",
+        "instagramHandle": "kayanhome",
+        "location": "Maadi, Cairo",
+        "faq": [
+          {
+            "id": "faq-k1",
+            "question": "Can the stoneware vase hold fresh water?",
+            "answer": "Yes. The interior is sealed with a clear waterproof glaze while the exterior stays velvety matte."
+          }
+        ]
+      },
+      "seo": {
+        "title": "Kayan Home — Artisanal Stoneware Vases & Travertine Decor",
+        "metaDescription": "Handmade matte ceramic vases and honed travertine trays for calm modern interiors.",
+        "keywords": [
+          "ceramic vase",
+          "travertine tray",
+          "cairo home decor",
+          "minimalist homeware"
+        ],
+        "heroAltText": "Off-white handmade stoneware vase with olive branch and carved travertine tray"
+      },
+      "preview": {
+        "slug": "kayan-home",
+        "enabled": true,
+        "expiresAt": "2027-06-30T23:59:59Z",
+        "viewsCount": 117
+      }
+    },
+    {
+      "id": "proj-verve-footwear",
+      "ownerId": "usr-verve",
+      "ownerName": "Tarek Fouad",
+      "ownerEmail": "tarek@vervefootwear.example",
+      "platform": "instagram",
+      "socialUrl": "https://www.instagram.com/vervefootwear",
+      "metaConnected": false,
+      "country": "Egypt",
+      "language": "en",
+      "currency": "USD",
+      "templateId": "retail",
+      "status": "draft",
+      "createdAt": "2026-12-24T13:45:00Z",
+      "updatedAt": "2026-12-26T17:05:00Z",
+      "assignedSalesRep": "Karim Nabil",
+      "assignedDeveloper": "Unassigned",
+      "internalNotes": "Sample General Retail template awaiting full catalog pricing confirmation.",
+      "isSampleShowcase": true,
+      "analysis": {
+        "brandName": "Verve Footwear",
+        "businessCategory": "General Retail & Footwear",
+        "description": "Clean architectural leather court sneakers built with cushioned cork insoles and navy suede detailing.",
+        "visualIdentity": "Minimalist concrete plinths, crisp pebbled white leather, deep navy accents.",
+        "colors": {
+          "primary": "#0F172A",
+          "secondary": "#F1F5F9",
+          "accent": "#1D4ED8",
+          "surface": "#FFFFFF",
+          "text": "#0F172A"
+        },
+        "logoText": "VERVE",
+        "typography": "modern_sans",
+        "targetAudience": "Everyday commuters and sneaker minimalists who favor clean proportions.",
+        "brandTone": "Clean, direct, sporty, modern.",
+        "productCategories": [
+          "Low-Top Sneakers",
+          "Care Kits"
+        ],
+        "recommendedTemplate": "retail",
+        "sourceMode": "sample_demo",
+        "analyzedAt": "2026-12-24T13:46:00Z"
+      },
+      "products": [
+        {
+          "id": "prod-verve-1",
+          "name": "Court 01 Pebbled Leather Sneaker",
+          "description": "Crisp white pebbled calfskin upper anchored with a deep navy suede heel tab and stitched rubber cupsole.",
+          "price": 135,
+          "currency": "USD",
+          "category": "Low-Top Sneakers",
+          "sku": "VF-CRT-01",
+          "availability": "in_stock",
+          "images": [
+            "/src/assets/images/store_retail_sneaker_1798451130013.jpg"
+          ],
+          "variations": [
+            "EU 40",
+            "EU 41",
+            "EU 42",
+            "EU 43",
+            "EU 44"
+          ]
+        }
+      ],
+      "pages": {
+        "heroHeadline": "Minimal court silhouettes, zero clutter.",
+        "heroSubheadline": "Pebbled full-grain leather sneakers finished with our signature deep navy heel tab.",
+        "heroCtaText": "Shop Sneakers",
+        "heroImage": "/src/assets/images/store_retail_sneaker_1798451130013.jpg",
+        "announcementText": "Free size exchanges within 14 days",
+        "aboutTitle": "Comfort engineered inside out.",
+        "aboutStory": "Verve pairs timeless low-top geometry with supple leather linings designed to break in from day one.",
+        "aboutImage": "/src/assets/images/hero_store_studio_1798451126208.jpg",
+        "contactEmail": "hello@vervefootwear.example",
+        "contactPhone": "+20 111 555 0163",
+        "whatsappNumber": "+20 111 555 0163",
+        "instagramHandle": "vervefootwear",
+        "location": "New Cairo",
+        "faq": [
+          {
+            "id": "faq-v1",
+            "question": "Should I size up or down?",
+            "answer": "Court 01 fits true to European sizing. If between sizes, select the larger option."
+          }
+        ]
+      },
+      "seo": {
+        "title": "Verve Footwear — Minimalist Leather Sneakers",
+        "metaDescription": "Crisp white pebbled leather court sneakers with deep navy suede accents.",
+        "keywords": [
+          "leather sneaker",
+          "minimalist footwear",
+          "white sneakers"
+        ],
+        "heroAltText": "Minimalist white pebbled leather sneaker with navy suede heel tab"
+      },
+      "preview": {
+        "slug": "verve-footwear",
+        "enabled": true,
+        "expiresAt": "2027-06-30T23:59:59Z",
+        "viewsCount": 38
+      }
+    }
+  ],
+  "leads": [
+    {
+      "id": "lead-1001",
+      "projectId": "proj-atelier-marwan",
+      "name": "Marwan Mansour",
+      "brandName": "Atelier Marwan",
+      "email": "studio@ateliermarwan.example",
+      "phone": "+971 50 555 0198",
+      "productCount": "25–60 products",
+      "requirements": "Full WooCommerce store in English & Arabic with UAE courier integration and Apple Pay.",
+      "preferredPackage": "Growth WooCommerce",
+      "status": "proposal_sent",
+      "assignedRep": "Salma Hassan",
+      "internalNotes": "Approved preview link aesthetics; requested bilingual checkout timeline.",
+      "createdAt": "2026-12-23T10:20:00Z",
+      "updatedAt": "2026-12-27T09:10:00Z",
+      "activities": [
+        {
+          "id": "act-1",
+          "timestamp": "2026-12-23T10:20:00Z",
+          "note": "Submitted lead from live preview CTA.",
+          "author": "System"
+        },
+        {
+          "id": "act-2",
+          "timestamp": "2026-12-25T14:00:00Z",
+          "note": "Discovery call completed; sent Growth WooCommerce proposal.",
+          "author": "Salma Hassan"
+        }
+      ]
+    },
+    {
+      "id": "lead-1002",
+      "projectId": "proj-noura-botanicals",
+      "name": "Noura El-Sayed",
+      "brandName": "Noura Botanicals",
+      "email": "noura@nourabotanicals.example",
+      "phone": "+20 100 555 0141",
+      "productCount": "10–25 products",
+      "requirements": "Custom domain launch, COD checkout, WhatsApp order notifications, and SEO setup.",
+      "preferredPackage": "Starter Store",
+      "status": "won",
+      "assignedRep": "Salma Hassan",
+      "internalNotes": "Signed kickoff agreement for Q1 launch.",
+      "createdAt": "2026-12-14T16:40:00Z",
+      "updatedAt": "2026-12-20T12:15:00Z",
+      "activities": [
+        {
+          "id": "act-3",
+          "timestamp": "2026-12-14T16:40:00Z",
+          "note": "Lead captured from Noura Botanicals preview.",
+          "author": "System"
+        },
+        {
+          "id": "act-4",
+          "timestamp": "2026-12-20T12:15:00Z",
+          "note": "Deal marked Won — assigned to Omar Adel for build.",
+          "author": "Salma Hassan"
+        }
+      ]
+    },
+    {
+      "id": "lead-1003",
+      "projectId": "proj-sable-steel",
+      "name": "Layla Khoury",
+      "brandName": "Sable & Steel",
+      "email": "layla@sableandsteel.example",
+      "phone": "+966 55 555 0177",
+      "productCount": "15–30 products",
+      "requirements": "Interested in converting TikTok showcase preview into a dedicated GCC store.",
+      "preferredPackage": "Agency Custom",
+      "status": "interested",
+      "assignedRep": "Karim Nabil",
+      "internalNotes": "Following up after sample photography session.",
+      "createdAt": "2026-12-26T18:05:00Z",
+      "updatedAt": "2026-12-26T18:05:00Z",
+      "activities": [
+        {
+          "id": "act-5",
+          "timestamp": "2026-12-26T18:05:00Z",
+          "note": "Requested quote via Build My Online Store modal.",
+          "author": "System"
+        }
+      ]
+    }
+  ],
+  "aiLogs": [
+    {
+      "id": "log-1798538787632-18z7",
+      "createdAt": "2026-12-29T10:06:27.632Z",
+      "projectId": "design-gallery",
+      "brandName": "Noura Botanicals",
+      "workflow": "generateWebsiteDesign",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 69912,
+      "note": "Design edit: Add client testimonials"
+    },
+    {
+      "id": "log-1798473277218-tpnk",
+      "createdAt": "2026-12-28T15:54:37.218Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 17769
+    },
+    {
+      "id": "log-1798473185962-k3xb",
+      "createdAt": "2026-12-28T15:53:05.962Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 55352
+    },
+    {
+      "id": "log-1798471341721-b5eg",
+      "createdAt": "2026-12-28T15:22:21.721Z",
+      "projectId": "wizard",
+      "brandName": "Glossier",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 15607
+    },
+    {
+      "id": "log-1798471325883-bvvk",
+      "createdAt": "2026-12-28T15:22:05.883Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 11716
+    },
+    {
+      "id": "log-1798471056218-qnjj",
+      "createdAt": "2026-12-28T15:17:36.218Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 21477
+    },
+    {
+      "id": "log-1798470944387-3vzv",
+      "createdAt": "2026-12-28T15:15:44.387Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 8469
+    },
+    {
+      "id": "log-1798469373588-4e4j",
+      "createdAt": "2026-12-28T14:49:33.588Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 8355
+    },
+    {
+      "id": "log-1798468360367-qs7u",
+      "createdAt": "2026-12-28T14:32:40.367Z",
+      "projectId": "wizard",
+      "brandName": "HubSpot",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 6610
+    },
+    {
+      "id": "log-1798458690944-f830",
+      "createdAt": "2026-12-28T11:51:30.944Z",
+      "projectId": "wizard",
+      "brandName": "Glossier",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "success",
+      "durationMs": 66055
+    },
+    {
+      "id": "log-1798457769166-5549",
+      "createdAt": "2026-12-28T11:36:09.166Z",
+      "projectId": "import",
+      "brandName": "@nike",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "error",
+      "durationMs": 7503,
+      "note": "LOOKUP_TIMEOUT"
+    },
+    {
+      "id": "log-1798457337895-wzdq",
+      "createdAt": "2026-12-28T11:28:57.895Z",
+      "projectId": "import",
+      "brandName": "@nike",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "error",
+      "durationMs": 32434,
+      "note": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+    },
+    {
+      "id": "log-1798457305195-chdh",
+      "createdAt": "2026-12-28T11:28:25.195Z",
+      "projectId": "import",
+      "brandName": "@nike",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "error",
+      "durationMs": 32393,
+      "note": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+    },
+    {
+      "id": "log-1798457272732-f6zm",
+      "createdAt": "2026-12-28T11:27:52.732Z",
+      "projectId": "import",
+      "brandName": "@swiftmynd",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "error",
+      "durationMs": 32391,
+      "note": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+    },
+    {
+      "id": "log-1798457240325-349l",
+      "createdAt": "2026-12-28T11:27:20.325Z",
+      "projectId": "import",
+      "brandName": "@nike",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "error",
+      "durationMs": 32598,
+      "note": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+    },
+    {
+      "id": "log-1",
+      "projectId": "proj-noura-botanicals",
+      "brandName": "Noura Botanicals",
+      "workflow": "analyzeBrand",
+      "model": "gemini-helium",
+      "status": "demo_sample",
+      "durationMs": 1420,
+      "createdAt": "2026-12-12T09:16:00Z",
+      "note": "Seeded showcase configuration"
+    },
+    {
+      "id": "log-2",
+      "projectId": "proj-atelier-marwan",
+      "brandName": "Atelier Marwan",
+      "workflow": "generateWebsiteDesign",
+      "model": "gemini-helium",
+      "status": "demo_sample",
+      "durationMs": 2180,
+      "createdAt": "2026-12-18T11:32:00Z",
+      "note": "Seeded showcase configuration"
+    },
+    {
+      "id": "log-3",
+      "projectId": "proj-sable-steel",
+      "brandName": "Sable & Steel",
+      "workflow": "generateSEO",
+      "model": "gemini-helium",
+      "status": "demo_sample",
+      "durationMs": 980,
+      "createdAt": "2026-12-20T15:02:00Z",
+      "note": "Seeded showcase configuration"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-noura",
+      "name": "Noura El-Sayed",
+      "email": "noura@nourabotanicals.example",
+      "role": "client",
+      "company": "Noura Botanicals",
+      "createdAt": "2026-12-12T09:15:00Z"
+    },
+    {
+      "id": "usr-marwan",
+      "name": "Marwan Mansour",
+      "email": "studio@ateliermarwan.example",
+      "role": "client",
+      "company": "Atelier Marwan",
+      "createdAt": "2026-12-18T11:30:00Z"
+    },
+    {
+      "id": "usr-sable",
+      "name": "Layla Khoury",
+      "email": "layla@sableandsteel.example",
+      "role": "client",
+      "company": "Sable & Steel",
+      "createdAt": "2026-12-20T15:00:00Z"
+    },
+    {
+      "id": "usr-kayan",
+      "name": "Dina Samir",
+      "email": "dina@kayanhome.example",
+      "role": "client",
+      "company": "Kayan Home",
+      "createdAt": "2026-12-22T10:10:00Z"
+    },
+    {
+      "id": "usr-verve",
+      "name": "Tarek Fouad",
+      "email": "tarek@vervefootwear.example",
+      "role": "client",
+      "company": "Verve Footwear",
+      "createdAt": "2026-12-24T13:45:00Z"
+    }
+  ],
+  "settings": {
+    "agencyName": "Swift Mynd",
+    "previewDomain": "preview.swiftmynd.com",
+    "defaultPreviewDays": 14,
+    "agencyEmail": "hello@swiftmynd.com",
+    "agencyWhatsApp": "+20 100 555 0100",
+    "metaAppConfigured": false,
+    "wooCommerceReady": false
+  },
+  "adminPasswordHash": null,
+  "userPasswords": {}
+}

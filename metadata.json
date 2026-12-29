@@ -1,0 +1,6 @@
+{
+  "name": "Swift Store AI",
+  "description": "Transform Instagram, TikTok, or Linktree business profiles into multi-page, AI-designed online store previews with brand analysis, live editing, and multi-client agency management. Powered by Swift Mynd.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
