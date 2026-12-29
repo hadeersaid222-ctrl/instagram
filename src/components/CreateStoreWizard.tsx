@@ -9,8 +9,8 @@ import {
   Globe,
   Info,
   Loader2,
+  ScanLine,
   ShoppingBag,
-  Sparkles,
   Upload,
   X,
 } from 'lucide-react';
@@ -24,6 +24,7 @@ import type {
   SocialPlatform,
   StoreProject,
   TemplateId,
+  VerticalMode,
 } from '../types/store';
 import { ASSET_IMAGES } from '../utils/seedData';
 import {
@@ -48,6 +49,10 @@ interface CreateStoreWizardProps {
   prefillUrl?: string;
   prefillPlatform?: SocialPlatform;
   prefillTemplate?: TemplateId;
+  prefillSiteType?: SiteType;
+  prefillVertical?: VerticalMode;
+  prefillTemplateName?: string;
+  prefillDirectionHint?: 'D1' | 'D2' | 'D3';
   lang?: AppLanguage;
   onToggleLang?: () => void;
   onNavigate: (route: AppRoute) => void;
@@ -104,11 +109,11 @@ const WEBSITE_STYLE_CHOICES: WebsiteStyleChoice[] = [
     nameAr: 'التحرير المؤسسي',
     subtitle: 'Clean split hero, services showcase, and Instagram gallery strip.',
     subtitleAr: 'واجهة مقسومة شيك بتبرز خدماتك وشريط صور إنستجرام.',
-    surface: '#FAF9FC',
-    primary: '#1B1023',
-    accent: '#6D28D9',
-    text: '#1B1023',
-    headerBg: '#1B1023',
+    surface: '#F6F7FB',
+    primary: '#0B1120',
+    accent: '#4F46E5',
+    text: '#0B1120',
+    headerBg: '#0B1120',
     headerText: '#FFFFFF',
     layout: 'split',
   },
@@ -120,8 +125,8 @@ const WEBSITE_STYLE_CHOICES: WebsiteStyleChoice[] = [
     subtitle: 'Deep dark showcase with 4-photo strip and consultation request form.',
     subtitleAr: 'تصميم غامق فخم مع شريط 4 صور وفورم طلب استشارة مدمج.',
     surface: '#0C0B12',
-    primary: '#6D28D9',
-    accent: '#A78BFA',
+    primary: '#4F46E5',
+    accent: '#93C5FD',
     text: '#F8FAFC',
     headerBg: '#09090F',
     headerText: '#FFFFFF',
@@ -186,6 +191,10 @@ export function CreateStoreWizard({
   prefillUrl = '',
   prefillPlatform = 'instagram',
   prefillTemplate,
+  prefillSiteType,
+  prefillVertical,
+  prefillTemplateName,
+  prefillDirectionHint,
   lang = 'ar',
   onToggleLang,
   onNavigate,
@@ -237,8 +246,10 @@ export function CreateStoreWizard({
   const [language, setLanguage] = useState<AppLanguage>(lang);
   const [currency, setCurrency] = useState<CurrencyCode>('EGP');
   const [templateId, setTemplateId] = useState<TemplateId>(initialTemplate);
-  const [selectedDirectionId, setSelectedDirectionId] = useState<string>('');
-  const [siteType, setSiteType] = useState<SiteType>('ecommerce');
+  const [selectedDirectionId, setSelectedDirectionId] = useState<string>(
+    prefillDirectionHint ? `dir-${prefillDirectionHint.toLowerCase()}` : ''
+  );
+  const [siteType, setSiteType] = useState<SiteType>(prefillSiteType || 'ecommerce');
   const [siteTypeReason, setSiteTypeReason] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -647,9 +658,9 @@ export function CreateStoreWizard({
               ? 'Clear, authoritative company presentation built around your services and identity.'
               : 'Clean, contemporary storefront palette built around your photos.',
           colors: {
-            primary: isWebsite ? '#6D28D9' : '#1B1023',
+            primary: isWebsite ? '#4F46E5' : '#0B1120',
             secondary: '#F1F5F9',
-            accent: '#7C3AED',
+            accent: '#6D28D9',
             surface: '#FFFFFF',
             text: '#0F172A',
           },
@@ -893,7 +904,8 @@ export function CreateStoreWizard({
           siteType: resolvedSiteType,
           selectedDirectionId: isWebsite
             ? selectedDirectionId || recommendWebsiteDirectionForCategory(analysis.businessCategory)
-            : undefined,
+            : selectedDirectionId || undefined,
+          commerce: prefillVertical ? { verticalMode: prefillVertical } : undefined,
           status: 'generated',
           ownerName: effectiveBrand,
           ownerEmail: contactEmail.trim(),
@@ -942,14 +954,14 @@ export function CreateStoreWizard({
   };
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F6FB] text-[#1B1023] flex flex-col">
+    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] text-[#0B1120] flex flex-col">
       {/* Slim minimalist header matching the clean onboarding screenshot aesthetic */}
-      <header className="border-b border-[#E6DFF0] bg-white">
+      <header className="border-b border-[#E2E8F0] bg-white">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => (step === 0 ? onNavigate({ page: 'landing' }) : setStep(step - 1))}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A3F55] hover:text-[#1B1023] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#334155] hover:text-[#0B1120] transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             {step === 0 ? (isAr ? 'رجوع' : 'Back') : isAr ? 'الخطوة اللي فاتت' : 'Previous step'}
@@ -958,7 +970,7 @@ export function CreateStoreWizard({
           <BrandLogo tone="light" size="sm" />
 
           <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-[#6B5F78] tabular-nums whitespace-nowrap">
+            <span className="text-xs font-medium text-[#64748B] tabular-nums whitespace-nowrap">
               {isAr
                 ? `خطوة ${step + 1} من ${stepLabels.length}`
                 : `Step ${step + 1} of ${stepLabels.length}`}
@@ -967,7 +979,7 @@ export function CreateStoreWizard({
               <button
                 type="button"
                 onClick={onToggleLang}
-                className="text-xs font-semibold text-[#6D28D9] hover:text-[#5B21B6] whitespace-nowrap"
+                className="text-xs font-semibold text-[#4F46E5] hover:text-[#3730A3] whitespace-nowrap"
               >
                 {isAr ? 'EN' : 'عربي'}
               </button>
@@ -977,25 +989,46 @@ export function CreateStoreWizard({
       </header>
 
       {/* Progress bar */}
-      <div className="h-1 bg-[#EFEAF6]">
+      <div className="h-1 bg-[#E2E8F0]">
         <div
-          className="h-full bg-[#6D28D9] transition-all duration-300"
+          className="h-full bg-[#4F46E5] transition-all duration-300"
           style={{ width: `${((step + 1) / stepLabels.length) * 100}%` }}
         />
       </div>
 
       <main className="flex-1 flex flex-col items-center px-6 py-7 lg:py-9">
-        <div className="w-full max-w-2xl bg-white border border-[#E6DFF0] rounded-2xl p-6 sm:p-8 shadow-[0_12px_36px_rgba(27,16,35,0.05)]">
+        <div className="w-full max-w-2xl bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-[0_12px_36px_rgba(27,16,35,0.05)]">
           {/* STEP 1 — Mondovo-inspired social profile entry */}
           {step === 0 && (
             <div className="space-y-5">
+              {prefillTemplateName && (
+                <div className="p-3.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <BadgeCheck className="w-5 h-5 text-[#4F46E5] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-[#4F46E5]">
+                        {isAr ? 'القالب المختار' : 'Selected Template'}
+                        {prefillDirectionHint ? ` · ${prefillDirectionHint}` : ''}
+                      </p>
+                      <p className="text-sm font-bold text-[#0B1120] truncate">{prefillTemplateName}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ page: 'landing' })}
+                    className="text-xs font-bold text-[#4F46E5] hover:underline shrink-0"
+                  >
+                    {isAr ? 'تغيير القالب' : 'Change template'}
+                  </button>
+                </div>
+              )}
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1B1023]">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1120]">
                   {isAr
                     ? 'ابدأ من لينك إنستجرام أو تيك توك أو لينك تري'
                     : 'Start from your Instagram, TikTok or Linktree'}
                 </h1>
-                <p className="mt-2 text-sm sm:text-base text-[#4A3F55] leading-relaxed">
+                <p className="mt-2 text-sm sm:text-base text-[#334155] leading-relaxed">
                   {isAr
                     ? 'حط لينك صفحتك العامة، وهنسحب اللوجو والإحصائيات وآخر الصور مجانًا ونعملك 3 تصاميم مخصوصة لموقعك أو متجرك.'
                     : 'Paste your public business profile. We read your profile photo, stats, and recent posts for free and build 3 custom website or store designs around them.'}
@@ -1003,7 +1036,7 @@ export function CreateStoreWizard({
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-[#1B1023] mb-2">
+                <p className="text-sm font-semibold text-[#0B1120] mb-2">
                   {isAr ? 'حسابك على إيه؟' : 'Which one?'}
                 </p>
                 <div className="grid grid-cols-3 gap-3 max-w-md" role="tablist" aria-label={isAr ? 'اختر المنصة' : 'Choose social platform'}>
@@ -1022,8 +1055,8 @@ export function CreateStoreWizard({
                         }}
                         className={`py-3 px-4 rounded-xl text-sm font-semibold border transition-colors ${
                           active
-                            ? 'border-[#6D28D9] text-[#6D28D9] bg-[#F3EEFF] ring-1 ring-[#6D28D9]/20'
-                            : 'border-[#E6DFF0] text-[#1B1023] bg-white hover:border-[#6D28D9]/50'
+                            ? 'border-[#4F46E5] text-[#4F46E5] bg-[#EEF2FF] ring-1 ring-[#4F46E5]/20'
+                            : 'border-[#E2E8F0] text-[#0B1120] bg-white hover:border-[#4F46E5]/50'
                         }`}
                       >
                         {p === 'instagram'
@@ -1069,7 +1102,7 @@ export function CreateStoreWizard({
                         ? 'https://www.tiktok.com/@yourbrand'
                         : 'https://linktr.ee/yourbrand'
                   }
-                  className="w-full px-4 py-3.5 text-base border border-[#DCD2EA] rounded-xl bg-[#FDFCFE] text-[#1B1023] placeholder:text-[#7E728D] text-left focus:outline-none focus:ring-2 focus:ring-[#6D28D9] focus:border-[#6D28D9]"
+                  className="w-full px-4 py-3.5 text-base border border-[#CBD5E1] rounded-xl bg-[#F9FAFC] text-[#0B1120] placeholder:text-[#64748B] text-left focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
                 />
 
                 {profileError && (
@@ -1077,7 +1110,7 @@ export function CreateStoreWizard({
                 )}
 
                 {checkingProfile && (
-                  <div className="mt-3 p-4 rounded-xl bg-[#F3EEFF] border border-[#DDD0FA] text-sm text-[#3B1E72]">
+                  <div className="mt-3 p-4 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-sm text-[#3730A3]">
                     {isAr
                       ? 'بنقرا بيانات الصفحة والصور وآخر البوستات مجانًا...'
                       : 'Reading public profile, photos, and recent posts for free...'}
@@ -1089,7 +1122,7 @@ export function CreateStoreWizard({
                     className={`mt-3 p-4 rounded-xl border text-sm leading-relaxed space-y-3 ${
                       isEmptyProfile
                         ? 'bg-amber-50 border-amber-200 text-amber-900'
-                        : 'bg-[#F3EEFF] border-[#DDD0FA] text-[#3B1E72]'
+                        : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#3730A3]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -1097,16 +1130,16 @@ export function CreateStoreWizard({
                         <SafeImage
                           src={logoUrl}
                           alt={brandName || profileHandle}
-                          className="w-12 h-12 rounded-full object-cover border border-[#DDD0FA] shrink-0 bg-white"
+                          className="w-12 h-12 rounded-full object-cover border border-[#C7D2FE] shrink-0 bg-white"
                         />
                       ) : isEmptyProfile ? (
                         <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                       ) : (
-                        <CheckCircle2 className="w-5 h-5 text-[#6D28D9] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-[#4F46E5] shrink-0 mt-0.5" />
                       )}
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="font-semibold text-[#1B1023]">
+                          <p className="font-semibold text-[#0B1120]">
                             {wasImported
                               ? `${brandName || isolateLtr(`@${profileHandle}`)}`
                               : isEmptyProfile
@@ -1118,16 +1151,16 @@ export function CreateStoreWizard({
                                   : `@${profileHandle} validated — ready for next step`}
                           </p>
                           {wasImported && importedStats?.isVerified && (
-                            <BadgeCheck className="w-4 h-4 text-[#6D28D9] shrink-0" />
+                            <BadgeCheck className="w-4 h-4 text-[#4F46E5] shrink-0" />
                           )}
                           {wasImported && importSourceLabel && (
-                            <span className="text-[11px] font-medium text-[#6D28D9]">
+                            <span className="text-[11px] font-medium text-[#4F46E5]">
                               · {importSourceLabel}
                             </span>
                           )}
                         </div>
                         {wasImported && importedStats && (
-                          <p className="text-xs font-medium text-[#4A3F55] tabular-nums">
+                          <p className="text-xs font-medium text-[#334155] tabular-nums">
                             {importedStats.followersCount !== null
                               ? `${formatCompactCount(importedStats.followersCount)} ${isAr ? 'متابع' : 'followers'}`
                               : ''}
@@ -1137,12 +1170,12 @@ export function CreateStoreWizard({
                               : ''}
                           </p>
                         )}
-                        <p className="text-xs sm:text-sm text-[#4A3F55]">{profileNotice}</p>
+                        <p className="text-xs sm:text-sm text-[#334155]">{profileNotice}</p>
                       </div>
                     </div>
 
                     {wasImported && importedPosts.length > 0 && (
-                      <div className="pt-3 border-t border-[#DDD0FA] grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      <div className="pt-3 border-t border-[#C7D2FE] grid grid-cols-3 sm:grid-cols-6 gap-2">
                         {importedPosts.map((post) => (
                           <a
                             key={post.id}
@@ -1150,7 +1183,7 @@ export function CreateStoreWizard({
                             target="_blank"
                             rel="noreferrer"
                             title={post.caption || post.shortcode}
-                            className="group relative aspect-square rounded-lg overflow-hidden bg-white border border-[#DDD0FA]"
+                            className="group relative aspect-square rounded-lg overflow-hidden bg-white border border-[#C7D2FE]"
                           >
                             <SafeImage
                               src={post.imageUrl}
@@ -1163,38 +1196,38 @@ export function CreateStoreWizard({
                     )}
 
                     {wasImported && (brandDescription || importedProductHints.length > 0 || contactEmail || whatsappNumber || businessCategory) && (
-                      <div className="pt-3 border-t border-[#DDD0FA] space-y-1.5 text-xs text-[#1B1023]">
+                      <div className="pt-3 border-t border-[#C7D2FE] space-y-1.5 text-xs text-[#0B1120]">
                         {businessCategory && (
                           <p>
-                            <span className="font-semibold text-[#4A3F55]">{isAr ? 'المجال: ' : 'Category: '}</span>
+                            <span className="font-semibold text-[#334155]">{isAr ? 'المجال: ' : 'Category: '}</span>
                             {isAr ? localizeCategoryToArabic(businessCategory) : businessCategory}
                             {country ? ` · ${isAr ? localizeCountryToArabic(country) : country}` : ''}
                           </p>
                         )}
                         {(contactEmail || whatsappNumber) && (
-                          <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[#4A3F55]">
+                          <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[#334155]">
                             {contactEmail && (
                               <span>
-                                <strong className="text-[#1B1023]">{isAr ? 'الإيميل:' : 'Email:'}</strong>{' '}
+                                <strong className="text-[#0B1120]">{isAr ? 'الإيميل:' : 'Email:'}</strong>{' '}
                                 <span dir="ltr">{contactEmail}</span>
                               </span>
                             )}
                             {whatsappNumber && (
                               <span>
-                                <strong className="text-[#1B1023]">{isAr ? 'موبايل / واتساب:' : 'Phone/WA:'}</strong>{' '}
+                                <strong className="text-[#0B1120]">{isAr ? 'موبايل / واتساب:' : 'Phone/WA:'}</strong>{' '}
                                 <span dir="ltr">{whatsappNumber}</span>
                               </span>
                             )}
                           </p>
                         )}
                         {brandDescription && (
-                          <p className="text-[#4A3F55] leading-relaxed line-clamp-2">{brandDescription}</p>
+                          <p className="text-[#334155] leading-relaxed line-clamp-2">{brandDescription}</p>
                         )}
                       </div>
                     )}
 
                     {importedSources.length > 0 && (
-                      <div className="pt-2 border-t border-[#DDD0FA] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B5F78]">
+                      <div className="pt-2 border-t border-[#C7D2FE] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#64748B]">
                         <span className="font-semibold">{isAr ? 'المصادر:' : 'Sources:'}</span>
                         {importedSources.map((src) => (
                           <a
@@ -1203,7 +1236,7 @@ export function CreateStoreWizard({
                             target="_blank"
                             rel="noreferrer"
                             dir="ltr"
-                            className="text-[#6D28D9] hover:underline truncate max-w-[240px]"
+                            className="text-[#4F46E5] hover:underline truncate max-w-[240px]"
                           >
                             {src.title || src.url.replace(/^https?:\/\//, '')}
                           </a>
@@ -1215,16 +1248,16 @@ export function CreateStoreWizard({
 
                 {/* Detected site type selector — user can verify or switch before generating */}
                 {(profileNotice || wasImported) && (
-                  <div className="mt-3 p-3.5 rounded-xl bg-[#FAF8FC] border border-[#E6DFF0] space-y-2">
+                  <div className="mt-3 p-3.5 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0] space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[#1B1023]">
+                      <p className="text-xs font-semibold text-[#0B1120]">
                         {isAr ? 'نوع الصفحة اللي حددناه' : 'Detected page type'}
                       </p>
                       {!isAr && siteTypeReason && (
-                        <p className="text-[11px] text-[#6B5F78]">{siteTypeReason}</p>
+                        <p className="text-[11px] text-[#64748B]">{siteTypeReason}</p>
                       )}
                       {isAr && (
-                        <p className="text-[11px] text-[#6B5F78]">
+                        <p className="text-[11px] text-[#64748B]">
                           {siteType === 'business_website'
                             ? 'تقدر تبدّلها لمتجر في أي وقت'
                             : 'تقدر تبدّلها لموقع تعريفي في أي وقت'}
@@ -1239,16 +1272,16 @@ export function CreateStoreWizard({
                         onClick={() => setSiteType('business_website')}
                         className={`px-3 py-2.5 rounded-lg border text-start transition-colors flex items-center gap-2 ${
                           siteType === 'business_website'
-                            ? 'border-[#6D28D9] bg-[#F3EEFF] text-[#1B1023]'
-                            : 'border-[#E6DFF0] bg-white text-[#4A3F55] hover:border-[#6D28D9]/40'
+                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#0B1120]'
+                            : 'border-[#E2E8F0] bg-white text-[#334155] hover:border-[#4F46E5]/40'
                         }`}
                       >
-                        <Globe className={`w-4 h-4 shrink-0 ${siteType === 'business_website' ? 'text-[#6D28D9]' : 'text-[#6B5F78]'}`} />
+                        <Globe className={`w-4 h-4 shrink-0 ${siteType === 'business_website' ? 'text-[#4F46E5]' : 'text-[#64748B]'}`} />
                         <div className="min-w-0">
                           <p className="text-xs font-bold leading-tight">
                             {isAr ? 'موقع تعريفي / بورتفوليو' : 'Business Website'}
                           </p>
-                          <p className="text-[10.5px] text-[#6B5F78] truncate">
+                          <p className="text-[10.5px] text-[#64748B] truncate">
                             {isAr ? 'خدمات، أعمال، وطلب استشارة' : 'Services, portfolio & leads'}
                           </p>
                         </div>
@@ -1260,16 +1293,16 @@ export function CreateStoreWizard({
                         onClick={() => setSiteType('ecommerce')}
                         className={`px-3 py-2.5 rounded-lg border text-start transition-colors flex items-center gap-2 ${
                           siteType === 'ecommerce'
-                            ? 'border-[#6D28D9] bg-[#F3EEFF] text-[#1B1023]'
-                            : 'border-[#E6DFF0] bg-white text-[#4A3F55] hover:border-[#6D28D9]/40'
+                            ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#0B1120]'
+                            : 'border-[#E2E8F0] bg-white text-[#334155] hover:border-[#4F46E5]/40'
                         }`}
                       >
-                        <ShoppingBag className={`w-4 h-4 shrink-0 ${siteType === 'ecommerce' ? 'text-[#6D28D9]' : 'text-[#6B5F78]'}`} />
+                        <ShoppingBag className={`w-4 h-4 shrink-0 ${siteType === 'ecommerce' ? 'text-[#4F46E5]' : 'text-[#64748B]'}`} />
                         <div className="min-w-0">
                           <p className="text-xs font-bold leading-tight">
                             {isAr ? 'متجر إلكتروني' : 'Online Store'}
                           </p>
-                          <p className="text-[10.5px] text-[#6B5F78] truncate">
+                          <p className="text-[10.5px] text-[#64748B] truncate">
                             {isAr ? 'منتجات، سلة، ودفع عند الاستلام' : 'Products, cart & COD'}
                           </p>
                         </div>
@@ -1283,17 +1316,17 @@ export function CreateStoreWizard({
                 )}
 
                 {/* Screenshot profile analyzer option */}
-                <div className="mt-4 p-4 rounded-xl border border-dashed border-[#CBBBE8] bg-[#FAF8FC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="mt-4 p-4 rounded-xl border border-dashed border-[#A5B4FC] bg-[#F6F7FB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-[#EDE9FE] text-[#6D28D9] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center shrink-0">
                       <Camera className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-[#1B1023] inline-flex items-center gap-1.5">
+                      <p className="text-xs sm:text-sm font-bold text-[#0B1120] inline-flex items-center gap-1.5">
                         {isAr ? 'أو ارفع سكرين شوت لصفحتك' : 'Or upload a profile screenshot'}
-                        <Sparkles className="w-3.5 h-3.5 text-[#6D28D9]" />
+                        <ScanLine className="w-3.5 h-3.5 text-[#4F46E5]" />
                       </p>
-                      <p className="text-xs text-[#6B5F78] mt-0.5 leading-relaxed">
+                      <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
                         {isAr
                           ? 'لو الحساب خاص أو اللينك مش بيفتح، ارفع سكرين شوت للبايو وهنقرا الاسم والمجال والرقم تلقائياً.'
                           : 'Private profile or blocked link? Upload a screenshot of the bio and we will pull the visible brand details.'}
@@ -1313,7 +1346,7 @@ export function CreateStoreWizard({
                       type="button"
                       disabled={screenshotBusy}
                       onClick={() => screenshotInputRef.current?.click()}
-                      className="px-3.5 py-2 text-xs font-semibold text-[#6D28D9] bg-white border border-[#CBBBE8] hover:border-[#6D28D9] hover:bg-[#F3EEFF] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60 transition-colors"
+                      className="px-3.5 py-2 text-xs font-semibold text-[#4F46E5] bg-white border border-[#A5B4FC] hover:border-[#4F46E5] hover:bg-[#EEF2FF] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60 transition-colors"
                     >
                       {screenshotBusy ? (
                         <>
@@ -1342,11 +1375,11 @@ export function CreateStoreWizard({
                 )}
               </div>
 
-              <div className="pt-5 border-t border-[#E6DFF0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="text-sm font-medium text-[#4A3F55] hover:text-[#1B1023] underline underline-offset-4 text-start"
+                  className="text-sm font-medium text-[#334155] hover:text-[#0B1120] underline underline-offset-4 text-start"
                 >
                   {wasImported
                     ? isAr ? 'عدّل التفاصيل وارفع صور زيادة' : 'Edit details & upload photos'
@@ -1359,7 +1392,7 @@ export function CreateStoreWizard({
                       type="button"
                       disabled={generating}
                       onClick={() => createProjectPayload(true)}
-                      className="px-6 py-3 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap inline-flex items-center gap-2"
+                      className="px-6 py-3 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap inline-flex items-center gap-2"
                     >
                       {generating
                         ? genStatus || (isAr ? 'بنجهّز...' : 'Generating...')
@@ -1372,7 +1405,7 @@ export function CreateStoreWizard({
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="px-6 py-3 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-xl transition-colors whitespace-nowrap inline-flex items-center gap-2"
+                      className="px-6 py-3 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-xl transition-colors whitespace-nowrap inline-flex items-center gap-2"
                     >
                       {isAr ? `كمّل بـ ${isolateLtr(`@${profileHandle}`)}` : `Continue with @${profileHandle}`}
                       <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -1382,7 +1415,7 @@ export function CreateStoreWizard({
                       type="button"
                       disabled={checkingProfile}
                       onClick={() => void handleCheckProfile()}
-                      className="px-6 py-3 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap"
+                      className="px-6 py-3 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap"
                     >
                       {checkingProfile
                         ? isAr ? 'جاري الاستيراد...' : 'Importing...'
@@ -1451,13 +1484,13 @@ export function CreateStoreWizard({
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl border border-[#DDD0FA] bg-[#F3EEFF]/60 flex items-start gap-3">
-                  <Info className="w-5 h-5 text-[#6D28D9] shrink-0 mt-0.5" />
-                  <div className="text-sm text-[#4A3F55]">
-                    <p className="font-semibold text-[#1B1023]">
+                <div className="p-4 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF]/60 flex items-start gap-3">
+                  <Info className="w-5 h-5 text-[#4F46E5] shrink-0 mt-0.5" />
+                  <div className="text-sm text-[#334155]">
+                    <p className="font-semibold text-[#0B1120]">
                       {isAr ? 'ربط Meta الرسمي (اختياري)' : 'Official Meta Instagram API (Optional)'}
                     </p>
-                    <p className="mt-1 text-xs text-[#4A3F55] leading-relaxed">
+                    <p className="mt-1 text-xs text-[#334155] leading-relaxed">
                       {isAr
                         ? 'الربط المباشر عبر OAuth محتاج صلاحيات Meta Business، بس تقدر تحط أي لينك عام في الخطوة الأولى أو ترفع اللوجو والصور بإيدك تحت فورًا.'
                         : 'Direct OAuth extraction requires a verified Meta Business/Creator App ID and granted permissions. You can paste a public profile in Step 1 or upload your logo and photos manually below.'}
@@ -1565,7 +1598,7 @@ export function CreateStoreWizard({
                   </p>
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
                     {importedPosts.map((post) => (
-                      <div key={post.id} className="relative group aspect-square rounded-lg overflow-hidden border border-[#DDD0FA] bg-white">
+                      <div key={post.id} className="relative group aspect-square rounded-lg overflow-hidden border border-[#C7D2FE] bg-white">
                         <SafeImage
                           src={post.imageUrl}
                           alt={post.caption || post.shortcode}
@@ -1718,7 +1751,7 @@ export function CreateStoreWizard({
                       type="button"
                       onClick={() => applyBioAutoDetect(brandDescription, true)}
                       disabled={!brandDescription.trim()}
-                      className="text-xs font-semibold text-[#6D28D9] hover:text-[#5B21B6] disabled:text-slate-400"
+                      className="text-xs font-semibold text-[#4F46E5] hover:text-[#3730A3] disabled:text-slate-400"
                     >
                       {isAr ? 'استخراج تلقائي من البايو' : 'Auto-fill from bio'}
                     </button>
@@ -1740,7 +1773,7 @@ export function CreateStoreWizard({
                     className="w-full px-4 py-3 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 resize-none"
                   />
                   {bioExtractNotice && (
-                    <p className="mt-1.5 text-xs font-medium text-[#6D28D9]">{bioExtractNotice}</p>
+                    <p className="mt-1.5 text-xs font-medium text-[#4F46E5]">{bioExtractNotice}</p>
                   )}
                 </div>
 
@@ -1921,8 +1954,8 @@ export function CreateStoreWizard({
                             onClick={() => setSelectedDirectionId(choice.id)}
                             className={`text-start rounded-xl border overflow-hidden transition-colors ${
                               selected
-                                ? 'border-[#6D28D9] ring-2 ring-[#6D28D9]/20'
-                                : 'border-[#E6DFF0] hover:border-[#6D28D9]/50'
+                                ? 'border-[#4F46E5] ring-2 ring-[#4F46E5]/20'
+                                : 'border-[#E2E8F0] hover:border-[#4F46E5]/50'
                             }`}
                           >
                             {/* Mini live styled wireframe preview using real brand name & logo */}
@@ -2066,12 +2099,12 @@ export function CreateStoreWizard({
                                 </h3>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   {isRec && (
-                                    <span className="text-[11px] font-semibold text-[#6D28D9]">
+                                    <span className="text-[11px] font-semibold text-[#4F46E5]">
                                       {isAr ? 'مُوصى به' : 'Recommended'}
                                     </span>
                                   )}
                                   {selected && (
-                                    <span className="w-5 h-5 rounded-full bg-[#6D28D9] text-white flex items-center justify-center shadow-xs">
+                                    <span className="w-5 h-5 rounded-full bg-[#4F46E5] text-white flex items-center justify-center shadow-xs">
                                       <Check className="w-3 h-3" />
                                     </span>
                                   )}
@@ -2133,11 +2166,11 @@ export function CreateStoreWizard({
                             onClick={() => setTemplateId(id)}
                             className={`text-start rounded-xl border overflow-hidden transition-colors ${
                               selected
-                                ? 'border-[#6D28D9] ring-2 ring-[#6D28D9]/20'
-                                : 'border-[#E6DFF0] hover:border-[#6D28D9]/50'
+                                ? 'border-[#4F46E5] ring-2 ring-[#4F46E5]/20'
+                                : 'border-[#E2E8F0] hover:border-[#4F46E5]/50'
                             }`}
                           >
-                            <div className="aspect-[16/9] bg-[#F1ECF8] relative">
+                            <div className="aspect-[16/9] bg-[#EEF2F7] relative">
                               <SafeImage
                                 src={TEMPLATE_IMAGES[id]}
                                 alt={isAr ? metaAr?.name || meta.name : meta.name}
@@ -2145,7 +2178,7 @@ export function CreateStoreWizard({
                                 fallbackTitle={isAr ? metaAr?.name || meta.name : meta.name}
                               />
                               {selected && (
-                                <span className="absolute top-2 end-2 w-6 h-6 rounded-full bg-[#6D28D9] text-white flex items-center justify-center">
+                                <span className="absolute top-2 end-2 w-6 h-6 rounded-full bg-[#4F46E5] text-white flex items-center justify-center">
                                   <Check className="w-3.5 h-3.5" />
                                 </span>
                               )}
@@ -2156,7 +2189,7 @@ export function CreateStoreWizard({
                                   {isAr ? metaAr?.name || meta.name : meta.name}
                                 </h3>
                                 {recTpl === id && (
-                                  <span className="text-[11px] font-semibold text-[#6D28D9]">
+                                  <span className="text-[11px] font-semibold text-[#4F46E5]">
                                     {isAr ? 'مُوصى به' : 'Recommended'}
                                   </span>
                                 )}

@@ -131,11 +131,11 @@ export function WebsiteBuilder({
     <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-[#6B5F78]">
+          <p className="text-xs text-[#64748B]">
             <span dir="ltr" className="font-mono inline-block">/preview/{draft.preview.slug}</span> ·{' '}
             {(isAr && TEMPLATE_META_AR[draft.templateId]?.name) || TEMPLATE_META[draft.templateId].name}
           </p>
-          <h2 className="text-2xl font-bold text-[#1B1023] mt-1">
+          <h2 className="text-2xl font-bold text-[#0B1120] mt-1">
             {isAr ? 'محرر الموقع' : 'Website Builder'}
           </h2>
         </div>
@@ -145,7 +145,7 @@ export function WebsiteBuilder({
             type="button"
             disabled={regenerating}
             onClick={handleRegenerateCopy}
-            className="px-4 py-2 text-sm font-medium text-[#1B1023] bg-white border border-[#DCD2EA] hover:bg-[#F8F6FB] disabled:opacity-60 rounded-lg inline-flex items-center gap-2"
+            className="px-4 py-2 text-sm font-medium text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#F6F7FB] disabled:opacity-60 rounded-lg inline-flex items-center gap-2"
           >
             <RefreshCw className={`w-4 h-4 ${regenerating ? 'animate-spin' : ''}`} />
             {isAr
@@ -160,7 +160,7 @@ export function WebsiteBuilder({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="px-4 py-2 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-60 rounded-lg inline-flex items-center gap-2 transition-colors"
+            className="px-4 py-2 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-lg inline-flex items-center gap-2 transition-colors"
           >
             <Save className="w-4 h-4" />
             {isAr ? (saving ? 'جاري الحفظ...' : 'حفظ التعديلات') : saving ? 'Saving...' : 'Save Changes'}
@@ -168,7 +168,7 @@ export function WebsiteBuilder({
           <button
             type="button"
             onClick={() => onNavigate({ page: 'preview', slug: draft.preview.slug })}
-            className="px-4 py-2 text-sm font-semibold text-[#6D28D9] bg-[#F3EEFF] border border-[#DCD2EA] hover:bg-[#EAE0FF] rounded-lg inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-sm font-semibold text-[#4F46E5] bg-[#EEF2FF] border border-[#CBD5E1] hover:bg-[#E0E7FF] rounded-lg inline-flex items-center gap-1.5"
           >
             <ExternalLink className="w-4 h-4" />
             {isAr ? 'افتح المعاينة الكاملة' : 'Open Full Preview'}
@@ -185,8 +185,8 @@ export function WebsiteBuilder({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Editor Panel */}
-        <div className="xl:col-span-5 bg-white border border-[#E6DFF0] rounded-2xl overflow-hidden">
-          <div className="flex border-b border-[#E6DFF0] p-1.5 gap-1 bg-[#F8F6FB]" role="tablist">
+        <div className="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
+          <div className="flex border-b border-[#E2E8F0] p-1.5 gap-1 bg-[#F6F7FB]" role="tablist">
             {(['design', 'content', 'seo'] as const).map((tab) => (
               <button
                 key={tab}
@@ -196,8 +196,8 @@ export function WebsiteBuilder({
                 onClick={() => setActiveSection(tab)}
                 className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
                   activeSection === tab
-                    ? 'bg-white text-[#1B1023] shadow-xs border border-[#E6DFF0]'
-                    : 'text-[#6B5F78] hover:text-[#1B1023]'
+                    ? 'bg-white text-[#0B1120] shadow-xs border border-[#E2E8F0]'
+                    : 'text-[#64748B] hover:text-[#0B1120]'
                 }`}
               >
                 {tabLabels[tab]}
@@ -209,7 +209,7 @@ export function WebsiteBuilder({
             {activeSection === 'design' && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1B1023] mb-2">
+                  <label className="block text-xs font-semibold text-[#0B1120] mb-2">
                     {isAr ? 'قالب التصميم' : 'Store Template'}
                   </label>
                   <div className="space-y-2">
@@ -220,12 +220,12 @@ export function WebsiteBuilder({
                         onClick={() => setDraft({ ...draft, templateId: id })}
                         className={`w-full text-start px-3.5 py-2.5 rounded-lg border text-xs transition-colors ${
                           draft.templateId === id
-                            ? 'border-[#6D28D9] bg-[#F8F5FE] text-[#1B1023] font-semibold'
-                            : 'border-[#E6DFF0] hover:border-[#6D28D9]/40 text-[#4A3F55]'
+                            ? 'border-[#4F46E5] bg-[#F4F5FF] text-[#0B1120] font-semibold'
+                            : 'border-[#E2E8F0] hover:border-[#4F46E5]/40 text-[#334155]'
                         }`}
                       >
                         <p>{(isAr && TEMPLATE_META_AR[id]?.name) || TEMPLATE_META[id].name}</p>
-                        <p className="text-[11px] font-normal text-[#6B5F78] mt-0.5">
+                        <p className="text-[11px] font-normal text-[#64748B] mt-0.5">
                           {(isAr && TEMPLATE_META_AR[id]?.idealFor) || TEMPLATE_META[id].idealFor}
                         </p>
                       </button>
@@ -233,13 +233,13 @@ export function WebsiteBuilder({
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-[#EFEAF6]">
-                  <p className="text-xs font-semibold text-[#1B1023]">
+                <div className="space-y-3 pt-4 border-t border-[#E2E8F0]">
+                  <p className="text-xs font-semibold text-[#0B1120]">
                     {isAr ? 'ألوان الموقع' : 'Theme Colors'}
                   </p>
                   {(['primary', 'accent', 'surface', 'text'] as const).map((key) => (
                     <div key={key} className="flex items-center justify-between">
-                      <label htmlFor={`wb-color-${key}`} className="text-xs text-[#4A3F55]">
+                      <label htmlFor={`wb-color-${key}`} className="text-xs text-[#334155]">
                         {isAr ? COLOR_LABELS_AR[key] : key}
                       </label>
                       <div className="flex items-center gap-2">
@@ -256,9 +256,9 @@ export function WebsiteBuilder({
                               },
                             })
                           }
-                          className="w-7 h-7 rounded border border-[#E6DFF0] cursor-pointer"
+                          className="w-7 h-7 rounded border border-[#E2E8F0] cursor-pointer"
                         />
-                        <span dir="ltr" className="font-mono text-xs text-[#6B5F78] w-16">
+                        <span dir="ltr" className="font-mono text-xs text-[#64748B] w-16">
                           {draft.analysis.colors[key]}
                         </span>
                       </div>
@@ -271,7 +271,7 @@ export function WebsiteBuilder({
             {activeSection === 'content' && (
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="wb-ann" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-ann" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'الشريط العلوي (اختياري)' : 'Announcement Bar'}
                   </label>
                   <input
@@ -279,11 +279,11 @@ export function WebsiteBuilder({
                     type="text"
                     value={draft.pages.announcementText}
                     onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, announcementText: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-hero" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-hero" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'العنوان الرئيسي' : 'Hero Headline'}
                   </label>
                   <input
@@ -291,11 +291,11 @@ export function WebsiteBuilder({
                     type="text"
                     value={draft.pages.heroHeadline}
                     onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, heroHeadline: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-sub" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-sub" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'النص التعريفي تحت العنوان' : 'Hero Subheadline'}
                   </label>
                   <textarea
@@ -303,11 +303,11 @@ export function WebsiteBuilder({
                     rows={2}
                     value={draft.pages.heroSubheadline}
                     onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, heroSubheadline: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg resize-none"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg resize-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-cta" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-cta" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'نص الزرار الرئيسي' : 'Hero Button Label'}
                   </label>
                   <input
@@ -315,11 +315,11 @@ export function WebsiteBuilder({
                     type="text"
                     value={draft.pages.heroCtaText}
                     onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, heroCtaText: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-about-t" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-about-t" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'عنوان قسم «من نحن»' : 'About Us Heading'}
                   </label>
                   <input
@@ -327,11 +327,11 @@ export function WebsiteBuilder({
                     type="text"
                     value={draft.pages.aboutTitle}
                     onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, aboutTitle: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-about-s" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-about-s" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'قصة البراند' : 'About Us Story'}
                   </label>
                   <textarea
@@ -339,12 +339,12 @@ export function WebsiteBuilder({
                     rows={3}
                     value={draft.pages.aboutStory}
                     onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, aboutStory: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg resize-none"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg resize-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="wb-wa" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                    <label htmlFor="wb-wa" className="block text-xs font-medium text-[#334155] mb-1">
                       {isAr ? 'واتساب' : 'WhatsApp'}
                     </label>
                     <input
@@ -353,11 +353,11 @@ export function WebsiteBuilder({
                       dir="ltr"
                       value={draft.pages.whatsappNumber}
                       onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, whatsappNumber: e.target.value } })}
-                      className="w-full px-3 py-2 text-xs border border-[#DCD2EA] rounded-lg text-start"
+                      className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-lg text-start"
                     />
                   </div>
                   <div>
-                    <label htmlFor="wb-ig" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                    <label htmlFor="wb-ig" className="block text-xs font-medium text-[#334155] mb-1">
                       {isAr ? 'حساب إنستجرام' : 'Instagram Handle'}
                     </label>
                     <input
@@ -366,7 +366,7 @@ export function WebsiteBuilder({
                       dir="ltr"
                       value={draft.pages.instagramHandle}
                       onChange={(e) => setDraft({ ...draft, pages: { ...draft.pages, instagramHandle: e.target.value } })}
-                      className="w-full px-3 py-2 text-xs border border-[#DCD2EA] rounded-lg text-start"
+                      className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-lg text-start"
                     />
                   </div>
                 </div>
@@ -376,11 +376,11 @@ export function WebsiteBuilder({
             {activeSection === 'seo' && (
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="wb-slug" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-slug" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'رابط المعاينة' : 'Preview Link Slug'}
                   </label>
-                  <div dir="ltr" className="flex items-center border border-[#DCD2EA] rounded-lg overflow-hidden">
-                    <span className="px-2.5 py-2 text-xs bg-[#F8F6FB] text-[#6B5F78] border-r border-[#E6DFF0] font-mono">
+                  <div dir="ltr" className="flex items-center border border-[#CBD5E1] rounded-lg overflow-hidden">
+                    <span className="px-2.5 py-2 text-xs bg-[#F6F7FB] text-[#64748B] border-r border-[#E2E8F0] font-mono">
                       /preview/
                     </span>
                     <input
@@ -396,7 +396,7 @@ export function WebsiteBuilder({
                 </div>
 
                 <div>
-                  <label htmlFor="wb-seo-t" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-seo-t" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'عنوان SEO في جوجل' : 'SEO Title'}
                   </label>
                   <input
@@ -404,11 +404,11 @@ export function WebsiteBuilder({
                     type="text"
                     value={draft.seo.title}
                     onChange={(e) => setDraft({ ...draft, seo: { ...draft.seo, title: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-seo-d" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-seo-d" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'الوصف في نتائج البحث (Meta Description)' : 'Meta Description'}
                   </label>
                   <textarea
@@ -416,11 +416,11 @@ export function WebsiteBuilder({
                     rows={3}
                     value={draft.seo.metaDescription}
                     onChange={(e) => setDraft({ ...draft, seo: { ...draft.seo, metaDescription: e.target.value } })}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg resize-none"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg resize-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="wb-seo-kw" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="wb-seo-kw" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'الكلمات المفتاحية (مفصولة بفاصلة)' : 'Keywords (comma-separated)'}
                   </label>
                   <input
@@ -436,7 +436,7 @@ export function WebsiteBuilder({
                         },
                       })
                     }
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg"
                   />
                 </div>
               </div>
@@ -445,8 +445,8 @@ export function WebsiteBuilder({
         </div>
 
         {/* Live Mini Storefront Preview */}
-        <div className="xl:col-span-7 border border-[#E6DFF0] rounded-2xl overflow-hidden shadow-xs bg-white">
-          <div className="px-4 py-2.5 bg-[#F8F6FB] border-b border-[#E6DFF0] flex items-center justify-between text-xs text-[#6B5F78]">
+        <div className="xl:col-span-7 border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-xs bg-white">
+          <div className="px-4 py-2.5 bg-[#F6F7FB] border-b border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B]">
             <span dir="ltr" className="font-mono truncate inline-block">
               preview.swiftmynd.com/{draft.preview.slug}
             </span>
@@ -458,7 +458,7 @@ export function WebsiteBuilder({
             style={{
               backgroundColor: draft.analysis.colors.surface,
               color: draft.analysis.colors.text,
-              fontFamily: isSiteAr ? '"Cairo", "Tajawal", ui-sans-serif, system-ui, sans-serif' : undefined,
+              fontFamily: isSiteAr ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif' : undefined,
             }}
             className="min-h-[540px]"
           >

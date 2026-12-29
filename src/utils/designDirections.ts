@@ -217,10 +217,10 @@ const DIRECTION_SETS: Array<
       name: 'Noir Flagship',
       tagline: 'Deep charcoal showcase with bold high-contrast accent buttons.',
       colors: {
-        primary: '#6D28D9',
-        secondary: '#1B1023',
-        accent: '#C4B5FD',
-        surface: '#0F131A',
+        primary: '#2563EB',
+        secondary: '#0B1120',
+        accent: '#A78BFA',
+        surface: '#0B1120',
         text: '#F8FAFC',
       },
       typography: 'modern_sans',
@@ -279,11 +279,11 @@ const DIRECTION_SETS: Array<
       name: 'Soft Rose Boutique',
       tagline: 'Airy blush-tinted ivory built for skincare, fragrance, and gifting.',
       colors: {
-        primary: '#6D28D9',
-        secondary: '#4A3F55',
+        primary: '#7A2E47',
+        secondary: '#3D2730',
         accent: '#9D174D',
-        surface: '#FDF8FA',
-        text: '#231622',
+        surface: '#FDF8F7',
+        text: '#22171B',
       },
       typography: 'editorial_clean',
       headerStyle: 'tinted',
@@ -304,11 +304,11 @@ const WEBSITE_DIRECTION_SETS: Array<
         name: 'Agency Editorial',
         tagline: 'Crisp light canvas built for company positioning, services, and trust.',
         colors: {
-          primary: isTooDark ? base.colors.accent || '#6D28D9' : rawPrimary,
-          secondary: base.colors.secondary || '#312E81',
-          accent: base.colors.accent || '#6D28D9',
-          surface: '#FAF9FC',
-          text: '#1B1023',
+          primary: isTooDark ? base.colors.accent || '#4F46E5' : rawPrimary,
+          secondary: base.colors.secondary || '#1E293B',
+          accent: base.colors.accent || '#2563EB',
+          surface: '#F6F7FB',
+          text: '#0B1120',
         },
         typography: 'luxury_serif',
         headerStyle: 'dark',
@@ -320,9 +320,9 @@ const WEBSITE_DIRECTION_SETS: Array<
       tagline: 'High-contrast obsidian authority showcase for agencies and consultants.',
       colors: {
         primary: '#6D28D9',
-        secondary: '#14111D',
-        accent: '#A78BFA',
-        surface: '#0C0B12',
+        secondary: '#0B1120',
+        accent: '#60A5FA',
+        surface: '#0B1120',
         text: '#F8FAFC',
       },
       typography: 'modern_sans',
@@ -382,11 +382,11 @@ const WEBSITE_DIRECTION_SETS: Array<
       name: 'Minimal Portfolio',
       tagline: 'Airy gallery layout placing your work, credentials, and contact front and center.',
       colors: {
-        primary: '#18181B',
-        secondary: '#3F3F46',
-        accent: '#6D28D9',
+        primary: '#0B1120',
+        secondary: '#334155',
+        accent: '#4F46E5',
         surface: '#FFFFFF',
-        text: '#18181B',
+        text: '#0B1120',
       },
       typography: 'editorial_clean',
       headerStyle: 'tinted',
@@ -422,7 +422,7 @@ export const QUICK_DESIGN_EDITS = [
   'Warm cream background',
   'Switch to serif headings',
   'Highlight WhatsApp ordering',
-  'Use violet accent buttons',
+  'Use emerald accent buttons',
 ];
 
 export const QUICK_WEBSITE_EDITS = [
@@ -433,7 +433,7 @@ export const QUICK_WEBSITE_EDITS = [
   'Warm cream background',
   'Switch to serif headings',
   'Highlight consultation booking',
-  'Use violet accent buttons',
+  'Use emerald accent buttons',
 ];
 
 export function applyQuickDesignEdit(
@@ -485,7 +485,7 @@ export function applyQuickDesignEdit(
   }
   if (/dark mode|dark background|obsidian|خلفية غامقة/.test(lower)) {
     next.colors.surface = '#12131A';
-    next.colors.text = '#F8F6FB';
+    next.colors.text = '#F7F7F5';
     next.headerStyle = 'dark';
     changes.push('switched storefront to deep dark surface');
   }

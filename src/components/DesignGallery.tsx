@@ -12,8 +12,8 @@ import {
   Scale,
   Share2,
   ShoppingBag,
+  SlidersHorizontal,
   Smartphone,
-  Sparkles,
   Tablet,
   X,
 } from 'lucide-react';
@@ -38,6 +38,7 @@ import {
   getPackagesForSiteType,
 } from '../utils/designDirections';
 import { isValidEmail, resolveProjectSiteType } from '../utils/storeLogic';
+import { STORE_ADDONS, calcAddonsTotal } from '../utils/commerce';
 import {
   DIRECTION_NAME_AR,
   HEADER_STYLE_AR,
@@ -180,6 +181,9 @@ export function DesignGallery({
   >(project.sitePlan?.packageTier || 'Starter Store');
   const [billingModel, setBillingModel] = useState<'one_time' | 'monthly'>(
     project.sitePlan?.billingModel || 'one_time'
+  );
+  const [selectedAddons, setSelectedAddons] = useState<string[]>(
+    project.sitePlan?.selectedAddons || []
   );
 
   // Step 4: Payment & Launch Request
@@ -436,6 +440,9 @@ export function DesignGallery({
         }`,
         `Pages: ${selectedPages.join(', ')}`,
         `Features: ${selectedFeatures.join(', ')}`,
+        selectedAddons.length > 0
+          ? `Add-ons: ${selectedAddons.join(', ')} (+${calcAddonsTotal(selectedAddons, isAr ? 'EGP' : project.currency)} ${isAr ? 'EGP' : project.currency})`
+          : '',
         launchNotes.trim() ? `Notes: ${launchNotes.trim()}` : '',
       ]
         .filter(Boolean)
@@ -466,6 +473,7 @@ export function DesignGallery({
       const sitePlan = {
         selectedPages,
         selectedFeatures,
+        selectedAddons,
         packageTier: selectedPackage,
         billingModel,
         paymentPreference: paymentPref,
@@ -510,15 +518,49 @@ export function DesignGallery({
 
   const selectedPackageMeta =
     availablePackages.find((p) => p.id === selectedPackage) || availablePackages[1];
+  const addonsCurrency = isAr ? 'EGP' : project.currency;
+  const addonsTotal = calcAddonsTotal(selectedAddons, addonsCurrency);
+  const formatAddonsTotal = () =>
+    addonsCurrency === 'EGP'
+      ? `${addonsTotal.toLocaleString('en-US')} ج.م`
+      : `$${addonsTotal.toLocaleString('en-US')}`;
+
+  const basePackagePriceLabel =
+    billingModel === 'monthly'
+      ? isAr
+        ? selectedPackageMeta.egpMonthly ||
+          getPkgAr(selectedPackageMeta.id)?.priceEgp ||
+          selectedPackageMeta.egpPrice
+        : selectedPackageMeta.usdMonthly || selectedPackageMeta.usdPrice
+      : isAr && getPkgAr(selectedPackageMeta.id)?.priceEgp
+        ? getPkgAr(selectedPackageMeta.id)!.priceEgp
+        : formatPackagePrice(selectedPackageMeta, project.currency, 'one_time');
+
+  const estimatedTotalLabel = (() => {
+    if (addonsTotal <= 0) return basePackagePriceLabel;
+    if (billingModel === 'one_time') {
+      const numericMatch = basePackagePriceLabel.match(/^[\$]?([\d,]+)/);
+      if (numericMatch && !/custom|مخصص/i.test(basePackagePriceLabel)) {
+        const baseNum = Number(numericMatch[1].replace(/,/g, ''));
+        if (Number.isFinite(baseNum)) {
+          const sum = baseNum + addonsTotal;
+          return addonsCurrency === 'EGP'
+            ? `${sum.toLocaleString('en-US')} ج.م`
+            : `$${sum.toLocaleString('en-US')}`;
+        }
+      }
+    }
+    return `${basePackagePriceLabel} + ${formatAddonsTotal()}`;
+  })();
 
   return (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      style={isAr ? { fontFamily: '"Cairo", "Tajawal", ui-sans-serif, system-ui, sans-serif' } : undefined}
-      className="min-h-screen bg-[#F8F6FB] text-[#1B1023] flex flex-col"
+      style={isAr ? { fontFamily: '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif' } : undefined}
+      className="min-h-screen bg-[#F6F7FB] text-[#0B1120] flex flex-col"
     >
       {/* Top Bar inspired by Mondovo Design Gallery */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E6DFF0] h-15 px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0] h-15 px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -532,13 +574,13 @@ export function DesignGallery({
                     : onNavigate({ page: 'dashboard' })
             }
             aria-label={isAr ? 'رجوع' : 'Go back'}
-            className="p-2 rounded-lg text-[#4A3F55] hover:text-[#1B1023] hover:bg-[#F1ECF8] transition-colors shrink-0"
+            className="p-2 rounded-lg text-[#334155] hover:text-[#0B1120] hover:bg-[#EEF2F7] transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
           </button>
-          <BrandLogo tone="light" size="sm" label="Swift Store AI" />
-          <span className="text-[#D4CBE0]" aria-hidden="true">|</span>
-          <span className="text-sm font-medium text-[#4A3F55] truncate">
+          <BrandLogo tone="light" size="sm" label="Swift Store" />
+          <span className="text-[#CBD5E1]" aria-hidden="true">|</span>
+          <span className="text-sm font-medium text-[#334155] truncate">
             {isAr
               ? stage === 'gallery'
                 ? 'معرض التصاميم'
@@ -559,7 +601,7 @@ export function DesignGallery({
 
         <div className="flex items-center gap-2 shrink-0">
           {stage === 'gallery' && (
-            <div className="hidden md:flex items-center gap-0.5 p-1 rounded-lg bg-[#F1ECF8] border border-[#E6DFF0]" role="group" aria-label="Preview viewport">
+            <div className="hidden md:flex items-center gap-0.5 p-1 rounded-lg bg-[#EEF2F7] border border-[#E2E8F0]" role="group" aria-label="Preview viewport">
               {([
                 { id: 'desktop', icon: Monitor, label: 'Desktop' },
                 { id: 'tablet', icon: Tablet, label: 'Tablet' },
@@ -571,7 +613,7 @@ export function DesignGallery({
                   onClick={() => setDevice(id)}
                   aria-label={`${label} view`}
                   className={`p-1.5 rounded-md transition-colors ${
-                    device === id ? 'bg-white text-[#6D28D9] shadow-xs' : 'text-[#6B5F78] hover:text-[#1B1023]'
+                    device === id ? 'bg-white text-[#4F46E5] shadow-xs' : 'text-[#64748B] hover:text-[#0B1120]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -583,7 +625,7 @@ export function DesignGallery({
           <button
             type="button"
             onClick={handleShare}
-            className="px-3 py-1.5 text-xs font-semibold text-[#1B1023] bg-white border border-[#E6DFF0] hover:bg-[#F1ECF8] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="px-3 py-1.5 text-xs font-semibold text-[#0B1120] bg-white border border-[#E2E8F0] hover:bg-[#EEF2F7] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
             {isAr ? (copiedShare ? 'تم النسخ' : 'مشاركة') : copiedShare ? 'Copied' : 'Share'}
@@ -593,12 +635,12 @@ export function DesignGallery({
 
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Journey Banner matching Mondovo "Beyond the website" bar */}
-        <div className="bg-white border border-[#E6DFF0] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <p className="text-sm font-bold text-[#1B1023] truncate">
+            <p className="text-sm font-bold text-[#0B1120] truncate">
               {isAr ? `${project.analysis.brandName} · ما بعد الموقع` : `${project.analysis.brandName} · Beyond the website`}
             </p>
-            <p className="text-xs text-[#4A3F55]">
+            <p className="text-xs text-[#334155]">
               {isAr
                 ? isWebsite
                   ? 'طلب استشارة ← لوحة التحكم ← واتساب وإيميل ← تأكيد المشروع'
@@ -612,7 +654,7 @@ export function DesignGallery({
             <button
               type="button"
               onClick={() => setCompareOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-[#6D28D9] bg-[#F3EEFF] border border-[#DDD0FA] hover:border-[#6D28D9] rounded-xl inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-[#4F46E5] bg-[#EEF2FF] border border-[#C7D2FE] hover:border-[#4F46E5] rounded-xl inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
             >
               <Scale className="w-3.5 h-3.5" />
               {isAr ? 'مقارنة قبل وبعد' : 'Before vs After'}
@@ -623,7 +665,7 @@ export function DesignGallery({
                 setJourneyStep(0);
                 setJourneyOpen(true);
               }}
-              className="px-4 py-2 text-xs font-semibold text-[#1B1023] bg-white border border-[#DCD2EA] hover:border-[#6D28D9] hover:text-[#6D28D9] rounded-xl inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-[#0B1120] bg-white border border-[#CBD5E1] hover:border-[#4F46E5] hover:text-[#4F46E5] rounded-xl inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
             >
               <Play className="w-3.5 h-3.5" />
               {isAr ? 'جرّب رحلة العميل' : 'Try the customer journey'}
@@ -678,8 +720,8 @@ export function DesignGallery({
               onClick={step.onClick}
               className={`text-start px-4 py-3.5 rounded-xl border transition-colors flex items-start gap-3 ${
                 step.active
-                  ? 'bg-white border-[#6D28D9] ring-1 ring-[#6D28D9]/20'
-                  : 'bg-white border-[#E6DFF0] hover:border-[#6D28D9]/40'
+                  ? 'bg-white border-[#4F46E5] ring-1 ring-[#4F46E5]/20'
+                  : 'bg-white border-[#E2E8F0] hover:border-[#4F46E5]/40'
               }`}
             >
               <span
@@ -687,15 +729,15 @@ export function DesignGallery({
                   step.done
                     ? 'bg-emerald-100 text-emerald-700'
                     : step.active
-                      ? 'bg-[#6D28D9] text-white'
-                      : 'bg-[#F1ECF8] text-[#4A3F55]'
+                      ? 'bg-[#4F46E5] text-white'
+                      : 'bg-[#EEF2F7] text-[#334155]'
                 }`}
               >
                 {step.done ? <Check className="w-3.5 h-3.5" /> : step.num}
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#1B1023]">{step.title}</p>
-                <p className="text-xs text-[#6B5F78] mt-0.5">{step.desc}</p>
+                <p className="text-xs font-bold text-[#0B1120]">{step.title}</p>
+                <p className="text-xs text-[#64748B] mt-0.5">{step.desc}</p>
               </div>
             </button>
           ))}
@@ -706,7 +748,7 @@ export function DesignGallery({
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-[#1B1023]">
+                <h1 className="text-2xl font-bold text-[#0B1120]">
                   {isAr
                     ? isWebsite
                       ? 'تصاميم موقعك الـ 3'
@@ -715,7 +757,7 @@ export function DesignGallery({
                       ? 'Your 3 website designs'
                       : 'Your 3 store designs'}
                 </h1>
-                <p className="text-sm text-[#4A3F55] mt-1">
+                <p className="text-sm text-[#334155] mt-1">
                   {isAr
                     ? isWebsite
                       ? 'تصاميم موقع تعريفي مخصصة بدون سلة تسوق. يمكنك التبديل إلى متجر إلكتروني في أي وقت.'
@@ -732,7 +774,7 @@ export function DesignGallery({
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <div
-                  className="inline-flex items-center p-1 rounded-xl bg-white border border-[#DCD2EA]"
+                  className="inline-flex items-center p-1 rounded-xl bg-white border border-[#CBD5E1]"
                   role="radiogroup"
                   aria-label={isAr ? 'نوع الموقع' : 'Site type'}
                 >
@@ -743,8 +785,8 @@ export function DesignGallery({
                     onClick={() => void handleSwitchSiteType('business_website')}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                       isWebsite
-                        ? 'bg-[#6D28D9] text-white'
-                        : 'text-[#4A3F55] hover:text-[#1B1023]'
+                        ? 'bg-[#4F46E5] text-white'
+                        : 'text-[#334155] hover:text-[#0B1120]'
                     }`}
                   >
                     <Globe className="w-3.5 h-3.5" />
@@ -757,8 +799,8 @@ export function DesignGallery({
                     onClick={() => void handleSwitchSiteType('ecommerce')}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                       !isWebsite
-                        ? 'bg-[#6D28D9] text-white'
-                        : 'text-[#4A3F55] hover:text-[#1B1023]'
+                        ? 'bg-[#4F46E5] text-white'
+                        : 'text-[#334155] hover:text-[#0B1120]'
                     }`}
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
@@ -768,7 +810,7 @@ export function DesignGallery({
                 <button
                   type="button"
                   onClick={handleCycleDirections}
-                  className="px-4 py-2 text-xs font-semibold text-[#1B1023] bg-white border border-[#DCD2EA] hover:border-[#6D28D9] hover:text-[#6D28D9] rounded-xl inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-[#0B1120] bg-white border border-[#CBD5E1] hover:border-[#4F46E5] hover:text-[#4F46E5] rounded-xl inline-flex items-center gap-2 whitespace-nowrap transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   {isAr ? '+ اتجاه تصميم آخر' : '+ Another direction'}
@@ -784,21 +826,21 @@ export function DesignGallery({
                     key={dir.id}
                     className={`bg-white rounded-2xl border overflow-hidden flex flex-col transition-colors ${
                       isSelected
-                        ? 'border-[#6D28D9] ring-1 ring-[#6D28D9]/20'
-                        : 'border-[#E6DFF0] hover:border-[#6D28D9]/50'
+                        ? 'border-[#4F46E5] ring-1 ring-[#4F46E5]/20'
+                        : 'border-[#E2E8F0] hover:border-[#4F46E5]/50'
                     }`}
                   >
-                    <div className="px-4 py-2.5 border-b border-[#EFEAF6] flex items-center justify-between gap-2 text-xs">
+                    <div className="px-4 py-2.5 border-b border-[#E2E8F0] flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-[#1B1023]">{dir.code}</span>
+                        <span className="font-mono font-bold text-[#0B1120]">{dir.code}</span>
                         {isSelected && (
-                          <span className="text-[#6D28D9] font-semibold">
+                          <span className="text-[#4F46E5] font-semibold">
                             {isAr ? '· التصميم الحالي' : '· Current design'}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[10.5px] text-[#6B5F78] truncate">
+                        <span className="text-[10.5px] text-[#64748B] truncate">
                           {isAr ? 'موقع كامل · اسكرول' : 'Scroll full site'}
                         </span>
                         <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
@@ -809,7 +851,7 @@ export function DesignGallery({
                       </div>
                     </div>
 
-                    <div className="border-b border-[#EFEAF6]">
+                    <div className="border-b border-[#E2E8F0]">
                       <DirectionPreviewCanvas
                         project={project}
                         direction={dir}
@@ -820,13 +862,13 @@ export function DesignGallery({
 
                     <div className="p-4 flex-1 flex flex-col justify-between gap-4">
                       <div>
-                        <p className="text-sm font-bold text-[#1B1023]">
+                        <p className="text-sm font-bold text-[#0B1120]">
                           {(isAr && DIRECTION_NAME_AR[dir.id]?.name) || dir.name}
                         </p>
-                        <p className="text-xs text-[#4A3F55] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#334155] mt-1 leading-relaxed">
                           {(isAr && DIRECTION_NAME_AR[dir.id]?.tagline) || dir.tagline}
                         </p>
-                        <p className="text-[11px] text-[#6B5F78] mt-2">
+                        <p className="text-[11px] text-[#64748B] mt-2">
                           {isAr
                             ? `الرئيسية · ${dir.typography === 'luxury_serif' ? 'خط عربي كلاسيكي' : 'خط عصري واضح'} · ${HEADER_STYLE_AR[dir.headerStyle] || dir.headerStyle}`
                             : `Homepage · ${dir.typography === 'luxury_serif' ? 'Serif headings' : 'Modern sans'} · ${dir.headerStyle} header`}
@@ -840,14 +882,14 @@ export function DesignGallery({
                             setEditFeedback('');
                             setEditingDir(dir);
                           }}
-                          className="py-2 px-3 text-xs font-semibold text-[#6D28D9] bg-[#F3EEFF] hover:bg-[#EAE0FF] rounded-lg transition-colors"
+                          className="py-2 px-3 text-xs font-semibold text-[#4F46E5] bg-[#EEF2FF] hover:bg-[#E0E7FF] rounded-lg transition-colors"
                         >
                           {isAr ? 'معاينة وتعديل' : 'Preview & edit'}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleUseDesign(dir)}
-                          className="py-2 px-3 text-xs font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] rounded-lg transition-colors"
+                          className="py-2 px-3 text-xs font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] rounded-lg transition-colors"
                         >
                           {isAr ? 'اختيار التصميم' : 'Use this design'}
                         </button>
@@ -864,12 +906,12 @@ export function DesignGallery({
         {stage === 'plan' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-8 space-y-6">
-              <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
                 <div>
-                  <h1 className="text-xl font-bold text-[#1B1023]">
+                  <h1 className="text-xl font-bold text-[#0B1120]">
                     {isAr ? (isWebsite ? 'خطط لموقعك الكامل' : 'خطط لمتجرك الكامل') : 'Plan your full site'}
                   </h1>
-                  <p className="text-sm text-[#4A3F55] mt-1">
+                  <p className="text-sm text-[#334155] mt-1">
                     {isAr ? (
                       <>
                         اختار الصفحات والمزايا اللي عايزها تتنفذ مع تصميم{' '}
@@ -891,7 +933,7 @@ export function DesignGallery({
                 </div>
 
                 <div className="pt-2">
-                  <h2 className="text-sm font-bold text-[#1B1023] mb-3">
+                  <h2 className="text-sm font-bold text-[#0B1120] mb-3">
                     {isAr ? 'الصفحات اللي هتتحط في الموقع' : 'Pages to include'}
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -905,23 +947,23 @@ export function DesignGallery({
                           onClick={() => toggleItem(selectedPages, pg.id, setSelectedPages, pg.required)}
                           className={`text-start p-3.5 rounded-xl border transition-colors flex items-start gap-3 ${
                             checked
-                              ? 'border-[#6D28D9] bg-[#F8F5FE]'
-                              : 'border-[#E6DFF0] bg-white hover:border-[#6D28D9]/40'
+                              ? 'border-[#4F46E5] bg-[#F4F5FF]'
+                              : 'border-[#E2E8F0] bg-white hover:border-[#4F46E5]/40'
                           }`}
                         >
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${
-                              checked ? 'bg-[#6D28D9] text-white' : 'border border-[#CFC5DD] bg-white'
+                              checked ? 'bg-[#4F46E5] text-white' : 'border border-[#CBD5E1] bg-white'
                             }`}
                           >
                             {checked && <Check className="w-3.5 h-3.5" />}
                           </span>
                           <div>
-                            <p className="text-xs font-bold text-[#1B1023]">
+                            <p className="text-xs font-bold text-[#0B1120]">
                               {(isAr && arMeta?.label) || pg.label}
                               {pg.required ? (isAr ? ' (أساسية)' : ' (Included)') : ''}
                             </p>
-                            <p className="text-xs text-[#6B5F78] mt-0.5">
+                            <p className="text-xs text-[#64748B] mt-0.5">
                               {(isAr && arMeta?.desc) || pg.desc}
                             </p>
                           </div>
@@ -931,8 +973,8 @@ export function DesignGallery({
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#EFEAF6]">
-                  <h2 className="text-sm font-bold text-[#1B1023] mb-3">
+                <div className="pt-4 border-t border-[#E2E8F0]">
+                  <h2 className="text-sm font-bold text-[#0B1120] mb-3">
                     {isAr
                       ? isWebsite
                         ? 'مزايا الموقع التعريفي'
@@ -952,22 +994,22 @@ export function DesignGallery({
                           onClick={() => toggleItem(selectedFeatures, ft.id, setSelectedFeatures)}
                           className={`text-start p-3.5 rounded-xl border transition-colors flex items-start gap-3 ${
                             checked
-                              ? 'border-[#6D28D9] bg-[#F8F5FE]'
-                              : 'border-[#E6DFF0] bg-white hover:border-[#6D28D9]/40'
+                              ? 'border-[#4F46E5] bg-[#F4F5FF]'
+                              : 'border-[#E2E8F0] bg-white hover:border-[#4F46E5]/40'
                           }`}
                         >
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${
-                              checked ? 'bg-[#6D28D9] text-white' : 'border border-[#CFC5DD] bg-white'
+                              checked ? 'bg-[#4F46E5] text-white' : 'border border-[#CBD5E1] bg-white'
                             }`}
                           >
                             {checked && <Check className="w-3.5 h-3.5" />}
                           </span>
                           <div>
-                            <p className="text-xs font-bold text-[#1B1023]">
+                            <p className="text-xs font-bold text-[#0B1120]">
                               {(isAr && arMeta?.label) || ft.label}
                             </p>
-                            <p className="text-xs text-[#6B5F78] mt-0.5">
+                            <p className="text-xs text-[#64748B] mt-0.5">
                               {(isAr && arMeta?.desc) || ft.desc}
                             </p>
                           </div>
@@ -978,20 +1020,20 @@ export function DesignGallery({
                 </div>
               </div>
 
-              <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-sm font-bold text-[#1B1023]">
+                    <h2 className="text-sm font-bold text-[#0B1120]">
                       {isAr ? 'اختار باقة الإطلاق المناسبة ليك' : 'Choose your launch package'}
                     </h2>
-                    <p className="text-xs text-[#6B5F78] mt-0.5">
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       {isAr
                         ? 'مناسب للدفع عبر إنستاباي، فودافون كاش، والدفع عند الاستلام، والشحن عبر بوسطة وأرامكس.'
                         : 'Ready for InstaPay, Vodafone Cash, COD, and Bosta / Aramex shipping.'}
                     </p>
                   </div>
                   <div
-                    className="inline-flex items-center p-1 rounded-xl bg-[#F3EEFF] border border-[#DDD0FA] shrink-0 self-start"
+                    className="inline-flex items-center p-1 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] shrink-0 self-start"
                     role="radiogroup"
                     aria-label={isAr ? 'نظام الدفع' : 'Billing model'}
                   >
@@ -1002,8 +1044,8 @@ export function DesignGallery({
                       onClick={() => setBillingModel('one_time')}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                         billingModel === 'one_time'
-                          ? 'bg-white text-[#1B1023] shadow-xs'
-                          : 'text-[#4A3F55] hover:text-[#1B1023]'
+                          ? 'bg-white text-[#0B1120] shadow-xs'
+                          : 'text-[#334155] hover:text-[#0B1120]'
                       }`}
                     >
                       {isAr ? 'دفعة واحدة' : 'One-time'}
@@ -1015,8 +1057,8 @@ export function DesignGallery({
                       onClick={() => setBillingModel('monthly')}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                         billingModel === 'monthly'
-                          ? 'bg-[#6D28D9] text-white shadow-xs'
-                          : 'text-[#4A3F55] hover:text-[#1B1023]'
+                          ? 'bg-[#4F46E5] text-white shadow-xs'
+                          : 'text-[#334155] hover:text-[#0B1120]'
                       }`}
                     >
                       {isAr ? 'اشتراك شهري شامل الدعم' : 'Monthly retainer'}
@@ -1049,47 +1091,100 @@ export function DesignGallery({
                         onClick={() => setSelectedPackage(pkg.id)}
                         className={`text-start p-5 rounded-xl border transition-colors flex flex-col justify-between gap-3 ${
                           active
-                            ? 'border-[#6D28D9] bg-[#F8F5FE] ring-1 ring-[#6D28D9]/20'
-                            : 'border-[#E6DFF0] bg-white hover:border-[#6D28D9]/40'
+                            ? 'border-[#4F46E5] bg-[#F4F5FF] ring-1 ring-[#4F46E5]/20'
+                            : 'border-[#E2E8F0] bg-white hover:border-[#4F46E5]/40'
                         }`}
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-bold text-[#1B1023]">
+                            <p className="text-sm font-bold text-[#0B1120]">
                               {(isAr && arPkg?.name) || pkg.name}
                             </p>
                             <div className="text-end shrink-0">
-                              <span className="font-mono text-xs font-bold text-[#6D28D9] tabular-nums whitespace-nowrap block">
+                              <span className="font-mono text-xs font-bold text-[#4F46E5] tabular-nums whitespace-nowrap block">
                                 {displayPrice}
                               </span>
                               {setupNote && (
-                                <span className="text-[10px] text-[#6B5F78] block">
+                                <span className="text-[10px] text-[#64748B] block">
                                   + {setupNote}
                                 </span>
                               )}
                             </div>
                           </div>
-                          <p className="text-xs text-[#4A3F55] mt-1 leading-relaxed">
+                          <p className="text-xs text-[#334155] mt-1 leading-relaxed">
                             {(isAr && arPkg?.tagline) || pkg.tagline}
                           </p>
-                          <ul className="mt-3 space-y-1 text-xs text-[#6B5F78]">
+                          <ul className="mt-3 space-y-1 text-xs text-[#64748B]">
                             {highlights.map((h) => (
                               <li key={h} className="flex items-center gap-1.5">
-                                <Check className="w-3 h-3 text-[#6D28D9] shrink-0" />
+                                <Check className="w-3 h-3 text-[#4F46E5] shrink-0" />
                                 {h}
                               </li>
                             ))}
                             {billingModel === 'monthly' && pkg.id !== 'Free Preview' && (
-                              <li className="flex items-center gap-1.5 font-medium text-[#1B1023]">
+                              <li className="flex items-center gap-1.5 font-medium text-[#0B1120]">
                                 <Check className="w-3 h-3 text-emerald-600 shrink-0" />
                                 {isAr ? 'استضافة + تعديلات ودعم شهري مستمر' : 'Hosting + ongoing updates & support'}
                               </li>
                             )}
                           </ul>
                         </div>
-                        <p className="text-[11px] font-medium text-[#6B5F78]">
+                        <p className="text-[11px] font-medium text-[#64748B]">
                           {isAr ? `مدة التسليم: ${arPkg?.delivery || pkg.delivery}` : `Timeline: ${pkg.delivery}`}
                         </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+                <div>
+                  <h2 className="text-sm font-bold text-[#0B1120]">
+                    {isAr ? 'إضافات اختيارية بأسعار مرنة' : 'Optional modular add-ons'}
+                  </h2>
+                  <p className="text-xs text-[#64748B] mt-0.5">
+                    {isAr
+                      ? 'ابدأ بالسعر الاقتصادي وضيف بس اللي محتاجه وقت التشغيل أو بعد أول مبيعات.'
+                      : 'Start lean and pick only the add-ons you need at launch or later.'}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {STORE_ADDONS.map((addon) => {
+                    const checked = selectedAddons.includes(addon.id);
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        aria-pressed={checked}
+                        onClick={() => toggleItem(selectedAddons, addon.id, setSelectedAddons)}
+                        className={`text-start p-3.5 rounded-xl border transition-colors flex items-start gap-3 ${
+                          checked
+                            ? 'border-[#4F46E5] bg-[#F4F5FF]'
+                            : 'border-[#E2E8F0] bg-white hover:border-[#4F46E5]/40'
+                        }`}
+                      >
+                        <span
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${
+                            checked ? 'bg-[#4F46E5] text-white' : 'border border-[#CBD5E1] bg-white'
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5" />}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-bold text-[#0B1120]">
+                              {isAr ? addon.arTitle : addon.enTitle}
+                            </p>
+                            <span className="font-mono text-[11px] font-bold text-[#4F46E5] whitespace-nowrap shrink-0 tabular-nums">
+                              <span dir="ltr" className="inline-block">+{isAr ? addon.egpPrice.toLocaleString('en-US') : addon.usdPrice.toLocaleString('en-US')}</span>{' '}
+                              {isAr ? `ج.م${addon.billing === 'yearly' ? ' / سنة' : addon.billing === 'monthly' ? ' / شهر' : ''}` : addon.billing === 'yearly' ? '/ yr' : addon.billing === 'monthly' ? '/ mo' : ''}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                            {isAr ? addon.arDesc : addon.enDesc}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}
@@ -1098,17 +1193,17 @@ export function DesignGallery({
             </div>
 
             {/* Sticky summary rail */}
-            <aside className="lg:col-span-4 bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-5 lg:sticky lg:top-20">
+            <aside className="lg:col-span-4 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5 lg:sticky lg:top-20">
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#6D28D9]">
+                <p className="text-xs font-semibold text-[#4F46E5]">
                   {isAr ? 'ملخص اختيارك' : 'Selected Summary'}
                 </p>
-                <h3 className="text-lg font-bold text-[#1B1023]">
+                <h3 className="text-lg font-bold text-[#0B1120]">
                   {activeDirection.code} — {getDirName(activeDirection)}
                 </h3>
               </div>
 
-              <div className="rounded-xl overflow-hidden border border-[#E6DFF0]">
+              <div className="rounded-xl overflow-hidden border border-[#E2E8F0]">
                 <DirectionPreviewCanvas
                   project={project}
                   direction={activeDirection}
@@ -1117,24 +1212,24 @@ export function DesignGallery({
                 />
               </div>
 
-              <div className="space-y-2 text-xs border-t border-[#EFEAF6] pt-4">
+              <div className="space-y-2 text-xs border-t border-[#E2E8F0] pt-4">
                 <div className="flex justify-between">
-                  <span className="text-[#6B5F78]">{isAr ? 'عدد الصفحات' : 'Pages selected'}</span>
-                  <span className="font-mono font-bold text-[#1B1023] tabular-nums">{selectedPages.length}</span>
+                  <span className="text-[#64748B]">{isAr ? 'عدد الصفحات' : 'Pages selected'}</span>
+                  <span className="font-mono font-bold text-[#0B1120] tabular-nums">{selectedPages.length}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6B5F78]">{isAr ? 'عدد المزايا' : 'Features selected'}</span>
-                  <span className="font-mono font-bold text-[#1B1023] tabular-nums">{selectedFeatures.length}</span>
+                  <span className="text-[#64748B]">{isAr ? 'عدد المزايا' : 'Features selected'}</span>
+                  <span className="font-mono font-bold text-[#0B1120] tabular-nums">{selectedFeatures.length}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6B5F78]">{isAr ? 'الباقة' : 'Package'}</span>
-                  <span className="font-semibold text-[#1B1023]">
+                  <span className="text-[#64748B]">{isAr ? 'الباقة' : 'Package'}</span>
+                  <span className="font-semibold text-[#0B1120]">
                     {(isAr && getPkgAr(selectedPackageMeta.id)?.name) || selectedPackageMeta.name}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6B5F78]">{isAr ? 'النظام' : 'Billing'}</span>
-                  <span className="font-semibold text-[#1B1023]">
+                  <span className="text-[#64748B]">{isAr ? 'النظام' : 'Billing'}</span>
+                  <span className="font-semibold text-[#0B1120]">
                     {billingModel === 'monthly'
                       ? isAr
                         ? 'اشتراك شهري'
@@ -1144,16 +1239,21 @@ export function DesignGallery({
                         : 'One-time'}
                   </span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#EFEAF6] text-sm">
-                  <span className="font-bold text-[#1B1023]">{isAr ? 'الإجمالي التقريبي' : 'Estimated Total'}</span>
-                  <span className="font-mono font-bold text-[#6D28D9] tabular-nums">
-                    {billingModel === 'monthly'
-                      ? isAr
-                        ? selectedPackageMeta.egpMonthly || getPkgAr(selectedPackageMeta.id)?.priceEgp || selectedPackageMeta.egpPrice
-                        : selectedPackageMeta.usdMonthly || selectedPackageMeta.usdPrice
-                      : isAr && getPkgAr(selectedPackageMeta.id)?.priceEgp
-                        ? getPkgAr(selectedPackageMeta.id)!.priceEgp
-                        : formatPackagePrice(selectedPackageMeta, project.currency, 'one_time')}
+                {selectedAddons.length > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-[#64748B]">
+                      {isAr ? `إضافات (${selectedAddons.length})` : `Add-ons (${selectedAddons.length})`}
+                    </span>
+                    <span className="font-mono font-bold text-[#15803D] tabular-nums">
+                      <span dir="ltr" className="inline-block">+{addonsTotal.toLocaleString('en-US')}</span>{' '}
+                      {addonsCurrency === 'EGP' ? 'ج.م' : 'USD'}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between pt-2 border-t border-[#E2E8F0] text-sm">
+                  <span className="font-bold text-[#0B1120]">{isAr ? 'الإجمالي التقريبي' : 'Estimated Total'}</span>
+                  <span className="font-mono font-bold text-[#4F46E5] tabular-nums text-end">
+                    {estimatedTotalLabel}
                   </span>
                 </div>
               </div>
@@ -1161,7 +1261,7 @@ export function DesignGallery({
               <button
                 type="button"
                 onClick={() => setStage('checkout')}
-                className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
               >
                 {isAr ? 'كمّل لبيانات الدفع والإطلاق' : 'Continue to Payment & Launch'}
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -1170,7 +1270,7 @@ export function DesignGallery({
               <button
                 type="button"
                 onClick={() => setStage('gallery')}
-                className="w-full py-2 text-xs font-medium text-[#4A3F55] hover:text-[#1B1023]"
+                className="w-full py-2 text-xs font-medium text-[#334155] hover:text-[#0B1120]"
               >
                 {isAr ? 'رجوع للتصاميم الـ 3' : '← Back to 3 homepage designs'}
               </button>
@@ -1183,13 +1283,13 @@ export function DesignGallery({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-w-5xl mx-auto">
             <form
               onSubmit={handleCheckoutSubmit}
-              className="lg:col-span-7 bg-white border border-[#E6DFF0] rounded-2xl p-6 sm:p-8 space-y-6"
+              className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-6"
             >
               <div>
-                <h1 className="text-2xl font-bold text-[#1B1023]">
+                <h1 className="text-2xl font-bold text-[#0B1120]">
                   {isAr ? 'كمّل طلب الإطلاق' : 'Complete your launch request'}
                 </h1>
-                <p className="text-sm text-[#4A3F55] mt-1">
+                <p className="text-sm text-[#334155] mt-1">
                   {isAr
                     ? 'أكد بياناتك وطريقة الدفع المناسبة ليك — مش بيتخصم أي مبلغ من الكارت هنا.'
                     : 'Confirm your contact details and preferred payment method. No card charge happens on this screen.'}
@@ -1203,7 +1303,7 @@ export function DesignGallery({
               )}
 
               <div className="space-y-2.5">
-                <p className="text-xs font-bold text-[#1B1023]">
+                <p className="text-xs font-bold text-[#0B1120]">
                   {isAr ? 'طريقة الدفع المفضلة' : 'Preferred payment method'}
                 </p>
                 {([
@@ -1242,14 +1342,14 @@ export function DesignGallery({
                     onClick={() => setPaymentPref(opt.id)}
                     className={`w-full text-start p-4 rounded-xl border transition-colors flex items-start gap-3 ${
                       paymentPref === opt.id
-                        ? 'border-[#6D28D9] bg-[#F8F5FE]'
-                        : 'border-[#E6DFF0] hover:border-[#6D28D9]/40'
+                        ? 'border-[#4F46E5] bg-[#F4F5FF]'
+                        : 'border-[#E2E8F0] hover:border-[#4F46E5]/40'
                     }`}
                   >
-                    <CreditCard className={`w-4 h-4 mt-0.5 shrink-0 ${paymentPref === opt.id ? 'text-[#6D28D9]' : 'text-[#6B5F78]'}`} />
+                    <CreditCard className={`w-4 h-4 mt-0.5 shrink-0 ${paymentPref === opt.id ? 'text-[#4F46E5]' : 'text-[#64748B]'}`} />
                     <div>
-                      <p className="text-sm font-semibold text-[#1B1023]">{opt.title}</p>
-                      <p className="text-xs text-[#6B5F78] mt-0.5">{opt.desc}</p>
+                      <p className="text-sm font-semibold text-[#0B1120]">{opt.title}</p>
+                      <p className="text-xs text-[#64748B] mt-0.5">{opt.desc}</p>
                     </div>
                   </button>
                 ))}
@@ -1257,7 +1357,7 @@ export function DesignGallery({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="chk-name" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="chk-name" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'الاسم بالكامل' : 'Full Name'}
                   </label>
                   <input
@@ -1267,11 +1367,11 @@ export function DesignGallery({
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder={isAr ? 'سلمى حسن' : 'Salma Hassan'}
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="chk-phone" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="chk-phone" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'الموبايل / واتساب' : 'Phone / WhatsApp'}
                   </label>
                   <input
@@ -1282,13 +1382,13 @@ export function DesignGallery({
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
                     placeholder="+20 100 555 0192"
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-xl text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="chk-email" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                <label htmlFor="chk-email" className="block text-xs font-medium text-[#334155] mb-1">
                   {isAr ? 'البريد الإلكتروني' : 'Email Address'}
                 </label>
                 <input
@@ -1299,12 +1399,12 @@ export function DesignGallery({
                   value={clientEmail}
                   onChange={(e) => setClientEmail(e.target.value)}
                   placeholder="founder@brand.com"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-xl text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                 />
               </div>
 
               <div>
-                <label htmlFor="chk-notes" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                <label htmlFor="chk-notes" className="block text-xs font-medium text-[#334155] mb-1">
                   {isAr ? 'ملاحظات إضافية (اختياري)' : 'Launch Notes (optional)'}
                 </label>
                 <textarea
@@ -1317,14 +1417,14 @@ export function DesignGallery({
                       ? 'اسم الدومين اللي في بالك، ميعاد الإطلاق، أو محافظات الشحن...'
                       : 'Desired domain name, target launch date, shipping cities...'
                   }
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9] resize-none"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={checkoutBusy}
-                className="w-full py-3.5 px-5 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-60 rounded-xl transition-colors"
+                className="w-full py-3.5 px-5 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-xl transition-colors"
               >
                 {checkoutBusy
                   ? isAr
@@ -1336,18 +1436,18 @@ export function DesignGallery({
               </button>
             </form>
 
-            <aside className="lg:col-span-5 bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
-              <h2 className="text-sm font-bold text-[#1B1023]">
+            <aside className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+              <h2 className="text-sm font-bold text-[#0B1120]">
                 {isAr ? 'ملخص الطلب' : 'Order summary'}
               </h2>
-              <div className="space-y-2 text-xs text-[#4A3F55]">
+              <div className="space-y-2 text-xs text-[#334155]">
                 <div className="flex justify-between">
                   <span>{isAr ? 'البراند' : 'Brand'}</span>
-                  <span className="font-semibold text-[#1B1023]">{project.analysis.brandName}</span>
+                  <span className="font-semibold text-[#0B1120]">{project.analysis.brandName}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>{isAr ? 'التصميم المختار' : 'Chosen Design'}</span>
-                  <span className="font-semibold text-[#1B1023]">
+                  <span className="font-semibold text-[#0B1120]">
                     {activeDirection.code} · {getDirName(activeDirection)}
                   </span>
                 </div>
@@ -1361,13 +1461,13 @@ export function DesignGallery({
                 </div>
                 <div className="flex justify-between">
                   <span>{isAr ? 'الباقة' : 'Package'}</span>
-                  <span className="font-semibold text-[#1B1023]">
+                  <span className="font-semibold text-[#0B1120]">
                     {(isAr && getPkgAr(selectedPackageMeta.id)?.name) || selectedPackageMeta.name}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>{isAr ? 'النظام' : 'Billing'}</span>
-                  <span className="font-semibold text-[#1B1023]">
+                  <span className="font-semibold text-[#0B1120]">
                     {billingModel === 'monthly'
                       ? isAr
                         ? 'اشتراك شهري'
@@ -1377,20 +1477,25 @@ export function DesignGallery({
                         : 'One-time'}
                   </span>
                 </div>
-                <div className="flex justify-between pt-3 border-t border-[#EFEAF6] text-sm font-bold text-[#1B1023]">
+                {selectedAddons.length > 0 && (
+                  <div className="flex justify-between">
+                    <span>
+                      {isAr ? `إضافات اختيارية (${selectedAddons.length})` : `Optional add-ons (${selectedAddons.length})`}
+                    </span>
+                    <span className="font-mono font-bold text-[#15803D] tabular-nums">
+                      <span dir="ltr" className="inline-block">+{addonsTotal.toLocaleString('en-US')}</span>{' '}
+                      {addonsCurrency === 'EGP' ? 'ج.م' : 'USD'}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between pt-3 border-t border-[#E2E8F0] text-sm font-bold text-[#0B1120]">
                   <span>{isAr ? 'الإجمالي التقريبي' : 'Estimated Total'}</span>
-                  <span className="font-mono text-[#6D28D9] tabular-nums">
-                    {billingModel === 'monthly'
-                      ? isAr
-                        ? selectedPackageMeta.egpMonthly || getPkgAr(selectedPackageMeta.id)?.priceEgp || selectedPackageMeta.egpPrice
-                        : selectedPackageMeta.usdMonthly || selectedPackageMeta.usdPrice
-                      : isAr && getPkgAr(selectedPackageMeta.id)?.priceEgp
-                        ? getPkgAr(selectedPackageMeta.id)!.priceEgp
-                        : formatPackagePrice(selectedPackageMeta, project.currency, 'one_time')}
+                  <span className="font-mono text-[#4F46E5] tabular-nums text-end">
+                    {estimatedTotalLabel}
                   </span>
                 </div>
               </div>
-              <p className="text-[11px] text-[#6B5F78] pt-2 border-t border-[#EFEAF6] leading-relaxed">
+              <p className="text-[11px] text-[#64748B] pt-2 border-t border-[#E2E8F0] leading-relaxed">
                 {isAr ? (
                   <>
                     رابط المعاينة هيفضل شغال على{' '}
@@ -1415,12 +1520,12 @@ export function DesignGallery({
 
         {/* STAGE 5: CONFIRMATION */}
         {stage === 'confirmed' && (
-          <div className="max-w-2xl mx-auto bg-white border border-[#E6DFF0] rounded-2xl p-8 sm:p-10 text-center space-y-5">
+          <div className="max-w-2xl mx-auto bg-white border border-[#E2E8F0] rounded-2xl p-8 sm:p-10 text-center space-y-5">
             <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" strokeWidth={1.7} />
-            <h1 className="text-2xl font-bold text-[#1B1023]">
+            <h1 className="text-2xl font-bold text-[#0B1120]">
               {isAr ? 'تم تأكيد طلب الإطلاق!' : 'Launch request confirmed'}
             </h1>
-            <p className="text-sm text-[#4A3F55] max-w-md mx-auto leading-relaxed">
+            <p className="text-sm text-[#334155] max-w-md mx-auto leading-relaxed">
               {isAr ? (
                 <>
                   حفظنا تصميمك{' '}
@@ -1443,7 +1548,7 @@ export function DesignGallery({
               )}
             </p>
             {confirmedLeadId && (
-              <p className="font-mono text-xs text-[#6B5F78]">
+              <p className="font-mono text-xs text-[#64748B]">
                 {isAr ? 'رقم المرجع: ' : 'Reference ID: '}
                 <span dir="ltr" className="inline-block">{confirmedLeadId}</span>
               </p>
@@ -1452,14 +1557,14 @@ export function DesignGallery({
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'preview', slug: project.preview.slug })}
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-xl transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-xl transition-colors"
               >
                 {isAr ? 'افتح المعاينة المباشرة' : 'Open Live Preview'}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'dashboard' })}
-                className="px-5 py-2.5 text-sm font-semibold text-[#1B1023] bg-white border border-[#DCD2EA] hover:bg-[#F1ECF8] rounded-xl transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#EEF2F7] rounded-xl transition-colors"
               >
                 {isAr ? 'روح للوحة التحكم' : 'Go to Dashboard'}
               </button>
@@ -1471,19 +1576,19 @@ export function DesignGallery({
       {/* Preview & Optional Design Edits Modal */}
       {editingDir && (
         <div
-          className="fixed inset-0 z-50 bg-[#150C1D]/65 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#070B14]/65 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-label="Preview and edit design direction"
         >
-          <div className="bg-white w-full max-w-[1440px] h-[94vh] rounded-2xl border border-[#E6DFF0] shadow-2xl overflow-hidden flex flex-col">
-            <div className="px-5 py-3.5 border-b border-[#EFEAF6] flex items-center justify-between gap-3 shrink-0">
+          <div className="bg-white w-full max-w-[1440px] h-[94vh] rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden flex flex-col">
+            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <h2 className="text-sm font-bold text-[#1B1023] truncate">
+                <h2 className="text-sm font-bold text-[#0B1120] truncate">
                   {editingDir.code} · {(isAr && DIRECTION_NAME_AR[editingDir.id]?.name) || editingDir.name} —{' '}
                   {isAr ? 'معاينة وتعديلات اختيارية' : 'Preview & Optional Edits'}
                 </h2>
-                <p className="text-xs text-[#6B5F78]">
+                <p className="text-xs text-[#64748B]">
                   {isAr
                     ? 'طبّق تعديلات سريعة أو اكتب التعديل الذي تريده بالعربية أو الإنجليزية.'
                     : 'Apply quick visual tweaks or describe an edit in plain English or Arabic.'}
@@ -1493,7 +1598,7 @@ export function DesignGallery({
                 <button
                   type="button"
                   onClick={() => handleUseDesign(editingDir)}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-lg whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-lg whitespace-nowrap"
                 >
                   {isAr ? 'اختيار هذا التصميم ←' : 'Use this design →'}
                 </button>
@@ -1501,7 +1606,7 @@ export function DesignGallery({
                   type="button"
                   aria-label="Close design editor"
                   onClick={() => setEditingDir(null)}
-                  className="p-2 text-[#6B5F78] hover:text-[#1B1023] rounded-lg hover:bg-[#F1ECF8]"
+                  className="p-2 text-[#64748B] hover:text-[#0B1120] rounded-lg hover:bg-[#EEF2F7]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1509,9 +1614,9 @@ export function DesignGallery({
             </div>
 
             <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-9 bg-[#F1ECF8] p-3 sm:p-5 overflow-y-auto h-full">
+              <div className="lg:col-span-9 bg-[#EEF2F7] p-3 sm:p-5 overflow-y-auto h-full">
                 <div
-                  className={`mx-auto rounded-xl border border-[#DCD2EA] shadow-sm bg-white ${
+                  className={`mx-auto rounded-xl border border-[#CBD5E1] shadow-sm bg-white ${
                     device === 'mobile'
                       ? 'max-w-[390px]'
                       : device === 'tablet'
@@ -1529,10 +1634,10 @@ export function DesignGallery({
                 </div>
               </div>
 
-              <div className="lg:col-span-3 p-5 border-t lg:border-t-0 lg:border-s border-[#EFEAF6] flex flex-col gap-5 bg-white overflow-y-auto h-full">
+              <div className="lg:col-span-3 p-5 border-t lg:border-t-0 lg:border-s border-[#E2E8F0] flex flex-col gap-5 bg-white overflow-y-auto h-full">
                 <div className="space-y-2.5">
-                  <p className="text-xs font-bold text-[#1B1023] inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#6D28D9]" />
+                  <p className="text-xs font-bold text-[#0B1120] inline-flex items-center gap-1.5">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#4F46E5]" />
                     {isAr ? 'تعديلات تصميم اختيارية' : 'Optional design edits'}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -1542,7 +1647,7 @@ export function DesignGallery({
                         type="button"
                         disabled={editBusy}
                         onClick={() => handleApplyEdit(preset, true)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-[#4A3F55] bg-[#F8F6FB] border border-[#E6DFF0] hover:border-[#6D28D9] hover:text-[#6D28D9] rounded-lg transition-colors"
+                        className="px-2.5 py-1.5 text-xs font-medium text-[#334155] bg-[#F6F7FB] border border-[#E2E8F0] hover:border-[#4F46E5] hover:text-[#4F46E5] rounded-lg transition-colors"
                       >
                         {(isAr && QUICK_EDIT_AR[preset]) || preset}
                       </button>
@@ -1557,7 +1662,7 @@ export function DesignGallery({
                   }}
                   className="space-y-2.5"
                 >
-                  <label htmlFor="design-edit-input" className="block text-xs font-semibold text-[#1B1023]">
+                  <label htmlFor="design-edit-input" className="block text-xs font-semibold text-[#0B1120]">
                     {isAr ? 'صف التعديل المطلوب' : 'Describe an edit'}
                   </label>
                   <textarea
@@ -1570,12 +1675,12 @@ export function DesignGallery({
                         ? 'مثال: "اجعل الهيدر أغمق وغيّر الخط إلى كلاسيكي"'
                         : 'e.g. "Make the header darker and switch to serif headings"'
                     }
-                    className="w-full px-3 py-2 text-xs border border-[#DCD2EA] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9] resize-none"
+                    className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
                   />
                   <button
                     type="submit"
                     disabled={editBusy || !editInstruction.trim()}
-                    className="w-full py-2.5 text-xs font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-50 rounded-xl transition-colors"
+                    className="w-full py-2.5 text-xs font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-50 rounded-xl transition-colors"
                   >
                     {isAr
                       ? editBusy
@@ -1594,11 +1699,11 @@ export function DesignGallery({
                 )}
 
                 {editingDir.editHistory && editingDir.editHistory.length > 0 && (
-                  <div className="pt-3 border-t border-[#EFEAF6] space-y-1.5">
-                    <p className="text-[11px] font-semibold text-[#6B5F78]">
+                  <div className="pt-3 border-t border-[#E2E8F0] space-y-1.5">
+                    <p className="text-[11px] font-semibold text-[#64748B]">
                       {isAr ? 'التعديلات المطبقة' : 'Applied edits'}
                     </p>
-                    <ul className="space-y-1 text-xs text-[#4A3F55]">
+                    <ul className="space-y-1 text-xs text-[#334155]">
                       {editingDir.editHistory.slice(-4).map((h, i) => (
                         <li key={`${h}-${i}`} className="truncate">· {h}</li>
                       ))}
@@ -1614,18 +1719,18 @@ export function DesignGallery({
       {/* Customer Journey Walkthrough Modal */}
       {journeyOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#150C1D]/60 backdrop-blur-xs p-4 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#070B14]/60 backdrop-blur-xs p-4 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-label={isAr ? 'جولة في رحلة العميل' : 'Customer journey walkthrough'}
         >
-          <div className="bg-white w-full max-w-lg rounded-2xl border border-[#E6DFF0] shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#EFEAF6] flex items-center justify-between">
+          <div className="bg-white w-full max-w-lg rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#1B1023]">
+                <h2 className="text-base font-bold text-[#0B1120]">
                   {isAr ? 'ما بعد الموقع' : 'Beyond the website'}
                 </h2>
-                <p className="text-xs text-[#6B5F78]">
+                <p className="text-xs text-[#64748B]">
                   {isAr
                     ? isWebsite
                       ? `إزاي طلبات الاستشارة بتوصل لمشروع ${project.analysis.brandName}`
@@ -1637,7 +1742,7 @@ export function DesignGallery({
                 type="button"
                 aria-label={isAr ? 'اقفل جولة رحلة العميل' : 'Close journey walkthrough'}
                 onClick={() => setJourneyOpen(false)}
-                className="p-1.5 text-[#6B5F78] hover:text-[#1B1023] rounded-lg hover:bg-[#F1ECF8]"
+                className="p-1.5 text-[#64748B] hover:text-[#0B1120] rounded-lg hover:bg-[#EEF2F7]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1654,8 +1759,8 @@ export function DesignGallery({
                     onClick={() => setJourneyStep(idx)}
                     className={`w-full text-start p-4 rounded-xl border transition-colors flex items-start gap-3 ${
                       active
-                        ? 'border-[#6D28D9] bg-[#F8F5FE]'
-                        : 'border-[#E6DFF0] bg-white hover:border-[#6D28D9]/40'
+                        ? 'border-[#4F46E5] bg-[#F4F5FF]'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#4F46E5]/40'
                     }`}
                   >
                     <span
@@ -1663,15 +1768,15 @@ export function DesignGallery({
                         passed
                           ? 'bg-emerald-100 text-emerald-700'
                           : active
-                            ? 'bg-[#6D28D9] text-white'
-                            : 'bg-[#F1ECF8] text-[#4A3F55]'
+                            ? 'bg-[#4F46E5] text-white'
+                            : 'bg-[#EEF2F7] text-[#334155]'
                       }`}
                     >
                       {passed ? <Check className="w-3.5 h-3.5" /> : st.num}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-[#1B1023]">{st.title}</p>
-                      <p className="text-xs text-[#4A3F55] mt-0.5 leading-relaxed">{st.desc}</p>
+                      <p className="text-sm font-bold text-[#0B1120]">{st.title}</p>
+                      <p className="text-xs text-[#334155] mt-0.5 leading-relaxed">{st.desc}</p>
                     </div>
                   </button>
                 );
@@ -1681,7 +1786,7 @@ export function DesignGallery({
                 <button
                   type="button"
                   onClick={() => setJourneyStep((s) => (s + 1) % activeJourneySteps.length)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D28D9] bg-[#F3EEFF] hover:bg-[#EAE0FF] rounded-lg"
+                  className="px-4 py-2 text-xs font-semibold text-[#4F46E5] bg-[#EEF2FF] hover:bg-[#E0E7FF] rounded-lg"
                 >
                   {isAr
                     ? journeyStep === activeJourneySteps.length - 1
@@ -1697,7 +1802,7 @@ export function DesignGallery({
                     setJourneyOpen(false);
                     setStage('plan');
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] rounded-lg"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] rounded-lg"
                 >
                   {isAr
                     ? isWebsite
@@ -1715,22 +1820,22 @@ export function DesignGallery({
       {/* Before vs After Sales Comparison Modal */}
       {compareOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#150C1D]/60 backdrop-blur-xs p-4 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#070B14]/60 backdrop-blur-xs p-4 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-label={isAr ? 'مقارنة قبل وبعد' : 'Before vs After comparison'}
         >
-          <div className="bg-white w-full max-w-3xl rounded-2xl border border-[#E6DFF0] shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#EFEAF6] flex items-center justify-between">
+          <div className="bg-white w-full max-w-3xl rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#1B1023]">
+                <h2 className="text-base font-bold text-[#0B1120]">
                   {isAr
                     ? isWebsite
                       ? `الفرق لـ ${project.analysis.brandName}: إنستجرام فقط vs موقعك الجديد`
                       : `الفرق لـ ${project.analysis.brandName}: إنستجرام فقط vs متجرك الجديد`
                     : `Before vs After for ${project.analysis.brandName}`}
                 </h2>
-                <p className="text-xs text-[#6B5F78]">
+                <p className="text-xs text-[#64748B]">
                   {isAr
                     ? 'ليه عملائك بيثقوا أكتر ويشتروا أسرع لما يكون عندك رابط موقع حقيقي.'
                     : 'Why visitors trust faster and convert more with a real website link.'}
@@ -1740,7 +1845,7 @@ export function DesignGallery({
                 type="button"
                 aria-label={isAr ? 'إغلاق المقارنة' : 'Close comparison'}
                 onClick={() => setCompareOpen(false)}
-                className="p-1.5 text-[#6B5F78] hover:text-[#1B1023] rounded-lg hover:bg-[#F1ECF8]"
+                className="p-1.5 text-[#64748B] hover:text-[#0B1120] rounded-lg hover:bg-[#EEF2F7]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1751,7 +1856,7 @@ export function DesignGallery({
                 <p className="text-xs font-bold text-red-700">
                   {isAr ? 'قبل: إنستجرام فقط (DM)' : 'Before: Instagram DM Only'}
                 </p>
-                <ul className="space-y-2.5 text-xs text-[#4A3F55] leading-relaxed">
+                <ul className="space-y-2.5 text-xs text-[#334155] leading-relaxed">
                   {(isAr
                     ? isWebsite
                       ? [
@@ -1798,7 +1903,7 @@ export function DesignGallery({
                       ? 'After: Your New Business Website'
                       : 'After: Your New Online Store'}
                 </p>
-                <ul className="space-y-2.5 text-xs text-[#1B1023] font-medium leading-relaxed">
+                <ul className="space-y-2.5 text-xs text-[#0B1120] font-medium leading-relaxed">
                   {(isAr
                     ? isWebsite
                       ? [
@@ -1836,11 +1941,11 @@ export function DesignGallery({
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-[#FAF8FC] border-t border-[#EFEAF6] flex flex-wrap items-center justify-end gap-2.5">
+            <div className="px-6 py-4 bg-[#F6F7FB] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setCompareOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-[#4A3F55] hover:text-[#1B1023] rounded-lg"
+                className="px-4 py-2 text-xs font-semibold text-[#334155] hover:text-[#0B1120] rounded-lg"
               >
                 {isAr ? 'رجوع للمعاينة' : 'Back to gallery'}
               </button>
@@ -1850,7 +1955,7 @@ export function DesignGallery({
                   setCompareOpen(false);
                   setStage('plan');
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-lg"
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-lg"
               >
                 {isAr ? 'اختار باقتك وابدأ الإطلاق ←' : 'Choose your plan →'}
               </button>

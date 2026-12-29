@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  Compass,
   ExternalLink,
   Globe,
   LayoutDashboard,
@@ -9,7 +10,7 @@ import {
   Package,
   PlusCircle,
   Shield,
-  Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import type { AppLanguage, AppRoute, StoreProject } from '../types/store';
@@ -56,7 +57,7 @@ export function AppShell({
     },
     {
       label: t.brandAnalysis,
-      icon: Sparkles,
+      icon: Compass,
       target: { page: 'brand-analysis', projectId: activeProject?.id },
       match: 'brand-analysis',
     },
@@ -72,6 +73,12 @@ export function AppShell({
       target: { page: 'website-builder', projectId: activeProject?.id },
       match: 'website-builder',
     },
+    {
+      label: isAr ? 'أدوات النمو والمنافسة' : 'Growth Suite',
+      icon: TrendingUp,
+      target: { page: 'growth-suite', projectId: activeProject?.id },
+      match: 'growth-suite',
+    },
     { label: t.adminConsole, icon: Shield, target: { page: 'admin' }, match: 'admin' },
   ];
 
@@ -81,34 +88,34 @@ export function AppShell({
   };
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F6FB] flex">
+    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] flex">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#150C1D]/55 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#070B14]/55 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 z-50 w-64 bg-[#1B1023] text-[#E9E2F3] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 w-64 bg-[#0B1120] text-[#E2E8F0] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full lg:rtl:translate-x-0'
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-[#2E203B]">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-[#1E293B]">
           <button
             type="button"
             onClick={() => handleNavClick({ page: 'landing' })}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA] rounded-lg"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] rounded-lg"
           >
-            <BrandLogo tone="dark" size="sm" label="Swift Store AI" />
+            <BrandLogo tone="dark" size="sm" label="Swift Store" />
           </button>
           <button
             type="button"
             aria-label={isAr ? 'اقفل القائمة' : 'Close navigation menu'}
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 text-[#A798B8] hover:text-white"
+            className="lg:hidden p-1.5 text-[#94A3B8] hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -116,15 +123,15 @@ export function AppShell({
 
         {/* Brand switcher */}
         {projects.length > 0 && activeProject && (
-          <div className="px-4 py-4 border-b border-[#2E203B]">
-            <label htmlFor="active-brand-select" className="block text-[11px] font-medium text-[#A798B8] mb-1.5">
+          <div className="px-4 py-4 border-b border-[#1E293B]">
+            <label htmlFor="active-brand-select" className="block text-[11px] font-medium text-[#94A3B8] mb-1.5">
               {isAr ? 'المشروع الحالي' : 'Active Brand Workspace'}
             </label>
             <select
               id="active-brand-select"
               value={activeProject.id}
               onChange={(e) => onSelectProject(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-medium bg-[#271834] border border-[#3E2B4F] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
+              className="w-full px-3 py-2 text-xs font-medium bg-[#111827] border border-[#334155] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -144,10 +151,10 @@ export function AppShell({
                 key={item.match}
                 type="button"
                 onClick={() => handleNavClick(item.target)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-[#6D28D9] text-white'
-                    : 'text-[#D6CBE3] hover:text-white hover:bg-[#2B1D36]'
+                    ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white shadow-[0_8px_20px_-8px_rgba(79,70,229,0.65)]'
+                    : 'text-[#CBD5E1] hover:text-white hover:bg-[#162033]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" strokeWidth={1.7} />
@@ -157,16 +164,16 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#2E203B] space-y-2">
+        <div className="p-4 border-t border-[#1E293B] space-y-2">
           <button
             type="button"
             onClick={onToggleLang}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#D6CBE3] hover:text-white hover:bg-[#2B1D36] transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#CBD5E1] hover:text-white hover:bg-[#162033] transition-colors"
           >
             <Globe className="w-3.5 h-3.5" />
             {t.switchLangLabel}
           </button>
-          <p className="px-3 text-[11px] text-[#9A8AAC]">
+          <p className="px-3 text-[11px] text-[#94A3B8]">
             {isAr ? `من تطوير ${agencyName}` : `Powered by ${agencyName}`}
           </p>
         </div>
@@ -174,18 +181,18 @@ export function AppShell({
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-[#E6DFF0] px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="h-16 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               aria-label={isAr ? 'افتح القائمة' : 'Open navigation menu'}
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 text-[#4A3F55] hover:text-[#1B1023] rounded-lg hover:bg-[#F1ECF8]"
+              className="lg:hidden p-2 text-[#334155] hover:text-[#0B1120] rounded-lg hover:bg-[#EEF2F7]"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="truncate">
-              <h1 className="text-base sm:text-lg font-bold text-[#1B1023] truncate">{title}</h1>
+              <h1 className="text-base sm:text-lg font-bold text-[#0B1120] truncate">{title}</h1>
             </div>
           </div>
 
@@ -194,7 +201,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'preview', slug: activeProject.preview.slug })}
-                className="px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-lg transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-lg transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 {t.livePreview}

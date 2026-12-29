@@ -16,7 +16,6 @@ import {
   Phone,
   Send,
   ShoppingBag,
-  Sparkles,
   Star,
   X,
 } from 'lucide-react';
@@ -127,10 +126,10 @@ export function DirectionPreviewCanvas({
   const { colors, headerStyle, typography } = direction;
 
   const headingFontFamily = isAr
-    ? '"Cairo", "Tajawal", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif'
+    ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif'
     : typography === 'luxury_serif'
       ? '"Playfair Display", "Cormorant Garamond", Georgia, serif'
-      : '"Plus Jakarta Sans", "Cairo", ui-sans-serif, system-ui, sans-serif';
+      : '"Plus Jakarta Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif';
 
   const variant: 'editorial' | 'flagship' | 'atelier' =
     direction.code === 'D2' || direction.code === 'D5'
@@ -152,7 +151,7 @@ export function DirectionPreviewCanvas({
       if (Math.abs(bgLum - accLum) >= 55) {
         finalBg = accentHex;
       } else {
-        finalBg = bgLum < 128 ? '#7C3AED' : '#1B1023';
+        finalBg = bgLum < 128 ? '#6D28D9' : '#0B1120';
       }
     }
     const finalText = getLuminance(finalBg) >= 165 ? '#14171F' : '#FFFFFF';
@@ -167,28 +166,28 @@ export function DirectionPreviewCanvas({
       : headerStyle === 'tinted'
         ? colors.secondary
         : '#FFFFFF';
-  const headerText = headerStyle === 'light' ? '#1B1023' : '#FFFFFF';
+  const headerText = headerStyle === 'light' ? '#0B1120' : '#FFFFFF';
   const headerBorder = headerStyle === 'light' ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.12)';
   const subtleBorder = isDarkSurface ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.085)';
   const softSectionBg = isDarkSurface ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.025)';
   const cardBg = isDarkSurface ? 'rgba(255,255,255,0.055)' : '#FFFFFF';
 
-  const primaryBtnStyle = pickReadableButton(colors.surface, colors.primary, colors.accent || '#7C3AED');
-  const headerBtnStyle = pickReadableButton(headerBg, colors.primary, colors.accent || '#7C3AED');
-  const announcementBtnStyle = pickReadableButton('#FFFFFF', colors.primary, colors.accent || '#6D28D9');
+  const primaryBtnStyle = pickReadableButton(colors.surface, colors.primary, colors.accent || '#6D28D9');
+  const headerBtnStyle = pickReadableButton(headerBg, colors.primary, colors.accent || '#6D28D9');
+  const announcementBtnStyle = pickReadableButton('#FFFFFF', colors.primary, colors.accent || '#4F46E5');
 
-  const atelierBandBg = isDarkPrimary ? colors.primary : '#163A32';
+  const atelierBandBg = isDarkPrimary ? colors.primary : '#312E81';
   const atelierBandAccent =
     colors.accent && getLuminance(colors.accent) > 130 ? colors.accent : '#E5B55C';
   const accentTextColor = isDarkSurface
     ? colors.accent && getLuminance(colors.accent) > 120
       ? colors.accent
-      : '#C4B5FD'
+      : '#93C5FD'
     : variant === 'atelier'
       ? atelierBandBg
       : getLuminance(colors.primary) < 165
         ? colors.primary
-        : '#6D28D9';
+        : '#4F46E5';
 
   const displayCategory = isAr
     ? localizeCategoryToArabic(project.analysis.businessCategory)
@@ -738,7 +737,7 @@ export function DirectionPreviewCanvas({
             <div
               style={{ borderColor: borderCol }}
               className={`overflow-hidden border bg-black/5 ${
-                mode === 'card' ? 'h-[82px] rounded-lg' : 'aspect-[4/3] rounded-2xl shadow-sm'
+                mode === 'card' ? 'aspect-[16/9] rounded-lg' : 'aspect-[4/3] rounded-2xl shadow-sm'
               }`}
             >
               <SafeImage
@@ -927,7 +926,7 @@ export function DirectionPreviewCanvas({
                     variant === 'atelier' && mode === 'full' && viewport !== 'mobile'
                       ? 'w-32 min-h-[120px]'
                       : mode === 'card'
-                        ? 'h-[50px] rounded'
+                        ? 'aspect-[4/3] rounded'
                         : 'aspect-[4/3]'
                   }`}
                 >
@@ -1605,7 +1604,7 @@ export function DirectionPreviewCanvas({
 
   // Rich Multi-Column Website Footer
   const renderBrandFooter = (darkBg?: boolean) => {
-    const fBg = darkBg ? '#070A0F' : isDarkSurface ? '#090C12' : '#16121C';
+    const fBg = darkBg ? '#070A0F' : isDarkSurface ? '#090C12' : '#0B1120';
     const fText = '#F8FAFC';
     const fBorder = 'rgba(255,255,255,0.12)';
     const footerBio = (project.analysis.description || aboutStoryText || '').slice(0, 120);
@@ -1760,7 +1759,7 @@ export function DirectionPreviewCanvas({
       style={{
         backgroundColor: colors.surface,
         color: colors.text,
-        fontFamily: isAr ? '"Cairo", "Tajawal", ui-sans-serif, system-ui, sans-serif' : undefined,
+        fontFamily: isAr ? '"IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif' : undefined,
       }}
       className={
         mode === 'card'
@@ -1801,15 +1800,14 @@ export function DirectionPreviewCanvas({
               }`}
             >
               {displayCategory && (
-                <span
-                  style={{ backgroundColor: `${colors.primary}2E`, color: atelierBandAccent }}
-                  className={`inline-flex items-center gap-1 rounded-full font-bold ${isAr ? '' : 'uppercase tracking-wider'} ${
-                    mode === 'card' ? 'px-2 py-0.5 text-[7px]' : 'px-3.5 py-1 text-[11px]'
+                <p
+                  style={{ color: atelierBandAccent }}
+                  className={`font-semibold ${isAr ? '' : 'uppercase tracking-[0.14em]'} ${
+                    mode === 'card' ? 'text-[7.5px]' : 'text-xs'
                   }`}
                 >
-                  <Sparkles className={mode === 'card' ? 'w-2 h-2' : 'w-3 h-3'} />
                   {displayCategory}
-                </span>
+                </p>
               )}
               <h1
                 style={{ fontFamily: headingFontFamily }}
@@ -1915,7 +1913,7 @@ export function DirectionPreviewCanvas({
               <div className={isCompact ? '' : 'col-span-6'}>
                 <div
                   className={`overflow-hidden border border-white/20 bg-white/10 ${
-                    mode === 'card' ? 'h-[100px] rounded-lg p-1' : 'aspect-[4/3] rounded-2xl p-2 shadow-xl'
+                    mode === 'card' ? 'aspect-[16/10] rounded-lg p-1' : 'aspect-[4/3] rounded-2xl p-2 shadow-xl'
                   }`}
                 >
                   <SafeImage
@@ -1998,7 +1996,7 @@ export function DirectionPreviewCanvas({
                 <div
                   style={{ borderColor: subtleBorder }}
                   className={`overflow-hidden border bg-black/5 ${
-                    mode === 'card' ? 'h-[108px] rounded-xl' : 'aspect-[4/3] rounded-2xl shadow-md'
+                    mode === 'card' ? 'aspect-[16/10] rounded-xl' : 'aspect-[4/3] rounded-2xl shadow-md'
                   }`}
                 >
                   <SafeImage

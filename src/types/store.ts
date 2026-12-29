@@ -85,6 +85,7 @@ export type PaymentPreference =
 export interface SitePlan {
   selectedPages: string[];
   selectedFeatures: string[];
+  selectedAddons?: string[];
   packageTier: PackageTier | 'Free Preview';
   paymentPreference: PaymentPreference;
   billingModel?: 'one_time' | 'monthly';
@@ -93,11 +94,228 @@ export interface SitePlan {
   submittedAt?: string;
 }
 
+export type OrderStatus = 'new' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
+
+export type OrderPaymentMethod = 'cod' | 'partial_cod' | 'instapay' | 'vodafone_cash';
+
+export type OrderRiskLevel = 'low' | 'medium' | 'high';
+
+export type VerticalMode =
+  | 'general_store'
+  | 'restaurant_qr'
+  | 'clinic_booking'
+  | 'fashion_sizing'
+  | 'gift_store'
+  | 'custom_gift'
+  | 'digital_courses'
+  | 'wholesale_b2b'
+  | 'vintage_drop'
+  | 'subscription_club';
+
+export interface AffiliateStore {
+  id: string;
+  name: string;
+  code: string;
+  commissionPercent: number;
+  ordersCount: number;
+  totalSales: number;
+  totalCommission: number;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface CommentAutomationRule {
+  id: string;
+  keyword: string;
+  productId: string;
+  replyTemplate: string;
+  active: boolean;
+}
+
+export interface SocialSyncDraft {
+  id: string;
+  caption: string;
+  suggestedName: string;
+  suggestedPrice: number | null;
+  category: string;
+  imageUrl?: string;
+  approved?: boolean;
+  createdAt: string;
+}
+
+export interface AbandonedCart {
+  id: string;
+  projectId: string;
+  storeSlug: string;
+  customerName: string;
+  customerPhone: string;
+  itemsSummary: string;
+  estimatedTotal: number;
+  currency: CurrencyCode;
+  recovered?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EgyptShippingZone = 'cairo_giza' | 'alexandria' | 'delta_canal' | 'upper_sinai';
+
+export interface CouponCode {
+  code: string;
+  type: 'percent' | 'fixed';
+  value: number;
+  active: boolean;
+  minOrder?: number;
+}
+
+export type SeasonalPackId =
+  | 'none'
+  | 'ramadan'
+  | 'black_friday'
+  | 'mothers_day'
+  | 'summer_sale';
+
+export type MarketRegion = 'EG' | 'SA' | 'AE';
+
+export interface TieredBundleOption {
+  qty: number;
+  discountPercent: number;
+  labelAr: string;
+  labelEn: string;
+  freeShipping?: boolean;
+}
+
+export interface CustomerReview {
+  id: string;
+  authorName: string;
+  city: string;
+  rating: number;
+  comment: string;
+  imageUrl?: string;
+  createdAt: string;
+}
+
+export interface PushCampaign {
+  id: string;
+  title: string;
+  body: string;
+  sentAt: string;
+}
+
+export type TeamRole = 'owner' | 'orders_agent' | 'catalog_manager';
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  email: string;
+  role: TeamRole;
+  addedAt: string;
+}
+
+export interface StoreCommerceConfig {
+  shippingRates: Record<EgyptShippingZone, number>;
+  freeShippingThreshold: number;
+  coupons: CouponCode[];
+  metaPixelId?: string;
+  tiktokPixelId?: string;
+  removeBranding?: boolean;
+  customDomain?: string;
+  referralCode?: string;
+  referralCount?: number;
+  // Growth & Competitive Suite settings
+  verticalMode?: VerticalMode;
+  partialCodEnabled?: boolean;
+  upsellEnabled?: boolean;
+  upsellDiscountPercent?: number;
+  giftWrapEnabled?: boolean;
+  abandonedRecoveryMessage?: string;
+  commentRules?: CommentAutomationRule[];
+  socialSyncDrafts?: SocialSyncDraft[];
+  adSpend?: number;
+  returnCostPerOrder?: number;
+  whiteLabelEnabled?: boolean;
+  whiteLabelBrandName?: string;
+  // Sales Boosters, Seasons, Loyalty, Markets & Team Roles
+  seasonalPack?: SeasonalPackId;
+  bundlesEnabled?: boolean;
+  tieredBundles?: TieredBundleOption[];
+  loyaltyEnabled?: boolean;
+  pointsPer100Egp?: number;
+  pointValueEgp?: number;
+  reviews?: CustomerReview[];
+  socialProofToastEnabled?: boolean;
+  enabledMarkets?: MarketRegion[];
+  pwaEnabled?: boolean;
+  pushCampaigns?: PushCampaign[];
+  teamMembers?: TeamMember[];
+  // Social-to-Brand OS (EasyOrders-Killer Features)
+  liveModeEnabled?: boolean;
+  groupBuyEnabled?: boolean;
+  groupBuyDiscountPercent?: number;
+  outfitBuilderEnabled?: boolean;
+  outfitDiscountPercent?: number;
+  makeOfferEnabled?: boolean;
+  makeOfferMinPercent?: number;
+  voiceCheckoutEnabled?: boolean;
+  buyerTrustShieldEnabled?: boolean;
+  affiliates?: AffiliateStore[];
+}
+
+export interface StoreOrderItem {
+  productId: string;
+  name: string;
+  variant: string;
+  qty: number;
+  unitPrice: number;
+}
+
+export interface StoreOrder {
+  id: string;
+  orderCode: string;
+  projectId: string;
+  storeSlug: string;
+  customerName: string;
+  customerPhone: string;
+  governorate: string;
+  shippingZone: EgyptShippingZone;
+  address: string;
+  paymentMethod: OrderPaymentMethod;
+  items: StoreOrderItem[];
+  subtotal: number;
+  shippingFee: number;
+  discountAmount: number;
+  couponCode?: string;
+  total: number;
+  currency: CurrencyCode;
+  notes?: string;
+  status: OrderStatus;
+  depositPaid?: number;
+  remainingOnDelivery?: number;
+  giftMessage?: string;
+  bookingSlot?: string;
+  upsellAdded?: boolean;
+  riskLevel?: OrderRiskLevel;
+  riskScore?: number;
+  whatsappConfirmed?: boolean;
+  // Brand OS order metadata
+  affiliateCode?: string;
+  affiliateCommission?: number;
+  groupBuy?: boolean;
+  offerPrice?: number;
+  customEngravingText?: string;
+  voiceNoteSummary?: string;
+  voiceNoteDurationSec?: number;
+  voiceNoteDataUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Product {
   id: string;
   name: string;
   description: string;
   price: number | null;
+  costPrice?: number | null;
+  stockQty?: number | null;
   currency: CurrencyCode;
   category: string;
   sku: string;
@@ -173,6 +391,7 @@ export interface StoreProject {
   selectedDirectionId?: string;
   customDirections?: DesignDirection[];
   sitePlan?: SitePlan;
+  commerce?: StoreCommerceConfig;
 }
 
 export interface LeadActivity {
@@ -257,11 +476,21 @@ export type AppRoute =
   | { page: 'login' }
   | { page: 'register' }
   | { page: 'dashboard' }
-  | { page: 'create-store'; prefillUrl?: string; prefillPlatform?: SocialPlatform; prefillTemplate?: TemplateId }
+  | {
+      page: 'create-store';
+      prefillUrl?: string;
+      prefillPlatform?: SocialPlatform;
+      prefillTemplate?: TemplateId;
+      prefillSiteType?: SiteType;
+      prefillVertical?: VerticalMode;
+      prefillTemplateName?: string;
+      prefillDirectionHint?: 'D1' | 'D2' | 'D3';
+    }
   | { page: 'design-gallery'; projectId?: string }
   | { page: 'brand-analysis'; projectId?: string }
   | { page: 'products'; projectId?: string }
   | { page: 'website-builder'; projectId?: string }
+  | { page: 'growth-suite'; projectId?: string }
   | { page: 'preview'; slug: string }
   | { page: 'admin'; tab?: 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'settings' }
   | { page: 'settings' };

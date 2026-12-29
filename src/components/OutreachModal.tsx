@@ -80,20 +80,20 @@ export function OutreachModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#150C1D]/60 backdrop-blur-xs p-4 flex items-center justify-center"
+      className="fixed inset-0 z-50 bg-[#070B14]/60 backdrop-blur-xs p-4 flex items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-label={isAr ? 'مولّد رسائل البيع' : 'Sales Outreach Generator'}
     >
-      <div className="bg-white w-full max-w-xl rounded-2xl border border-[#E6DFF0] shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#EFEAF6] flex items-center justify-between gap-3">
+      <div className="bg-white w-full max-w-xl rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-[#1B1023] truncate">
+            <h2 className="text-base font-bold text-[#0B1120] truncate">
               {isAr
                 ? `رسالة بيع جاهزة — ${project.analysis.brandName}`
                 : `Outreach Message — ${project.analysis.brandName}`}
             </h2>
-            <p className="text-xs text-[#6B5F78] mt-0.5 truncate" dir="ltr">
+            <p className="text-xs text-[#64748B] mt-0.5 truncate" dir="ltr">
               {previewUrl}
             </p>
           </div>
@@ -101,7 +101,7 @@ export function OutreachModal({
             type="button"
             onClick={onClose}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="p-1.5 text-[#6B5F78] hover:text-[#1B1023] rounded-lg hover:bg-[#F1ECF8] shrink-0"
+            className="p-1.5 text-[#64748B] hover:text-[#0B1120] rounded-lg hover:bg-[#EEF2F7] shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -109,18 +109,18 @@ export function OutreachModal({
 
         <div className="p-6 space-y-4">
           {/* Live view tracker strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#F8F6FB] border border-[#E6DFF0] text-xs">
-            <div className="flex items-center gap-2 text-[#1B1023] font-semibold">
-              <Eye className="w-4 h-4 text-[#6D28D9]" />
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0] text-xs">
+            <div className="flex items-center gap-2 text-[#0B1120] font-semibold">
+              <Eye className="w-4 h-4 text-[#4F46E5]" />
               <span>
                 {isAr
                   ? `اتفتح ${project.preview.viewsCount || 0} مرة`
                   : `${project.preview.viewsCount || 0} preview view(s)`}
               </span>
             </div>
-            <span className="text-[#6B5F78]">
+            <span className="text-[#64748B]">
               {isAr ? 'آخر مشاهدة: ' : 'Last viewed: '}
-              <strong className="text-[#1B1023]">
+              <strong className="text-[#0B1120]">
                 {formatLastViewed(project.preview.lastViewedAt, lang)}
               </strong>
             </span>
@@ -137,8 +137,8 @@ export function OutreachModal({
                   onClick={() => setChannel(tab.id)}
                   className={`flex-1 px-3 py-2 text-xs font-semibold rounded-xl border transition-colors ${
                     active
-                      ? 'bg-[#6D28D9] text-white border-[#6D28D9]'
-                      : 'bg-white text-[#4A3F55] border-[#E6DFF0] hover:border-[#6D28D9]/50'
+                      ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
+                      : 'bg-white text-[#334155] border-[#E2E8F0] hover:border-[#4F46E5]/50'
                   }`}
                 >
                   {isAr ? tab.labelAr : tab.labelEn}
@@ -149,7 +149,7 @@ export function OutreachModal({
 
           {/* Editable message box */}
           <div>
-            <label htmlFor="outreach-message-box" className="block text-xs font-semibold text-[#1B1023] mb-1.5">
+            <label htmlFor="outreach-message-box" className="block text-xs font-semibold text-[#0B1120] mb-1.5">
               {isAr ? 'تقدر تعدّل الكلام براحتك قبل النسخ أو الإرسال:' : 'Edit message before copying or sending:'}
             </label>
             <textarea
@@ -157,7 +157,7 @@ export function OutreachModal({
               rows={9}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full px-3.5 py-3 text-sm leading-relaxed border border-[#DCD2EA] rounded-xl bg-[#FDFCFE] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+              className="w-full px-3.5 py-3 text-sm leading-relaxed border border-[#CBD5E1] rounded-xl bg-[#F9FAFC] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
             />
           </div>
 
@@ -166,7 +166,7 @@ export function OutreachModal({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl border border-[#DCD2EA] bg-white hover:bg-[#F3EEFF] text-[#1B1023] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#EEF2FF] text-[#0B1120] transition-colors"
             >
               {copied ? (
                 <>
@@ -196,7 +196,7 @@ export function OutreachModal({
                 type="button"
                 disabled
                 title={isAr ? 'أضف رقم واتساب في المشروع لتفعيل الإرسال المباشر' : 'Add a WhatsApp number to launch directly'}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#E6DFF0] text-[#6B5F78] cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#E2E8F0] text-[#64748B] cursor-not-allowed"
               >
                 <Send className="w-3.5 h-3.5" />
                 {isAr ? 'مفيش رقم واتساب مسجل' : 'No WhatsApp number'}

@@ -1,19 +1,46 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   Check,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Copy,
+  Download,
   ExternalLink,
+  Gift,
+  Handshake,
   Instagram,
+  Layers,
   MessageCircle,
+  Mic,
+  MicOff,
   Monitor,
+  Package,
+  Radio,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
   ShoppingBag,
   Smartphone,
+  Square,
+  Star,
   Tablet,
+  Tag,
+  Truck,
+  Users,
   X,
+  Zap,
 } from 'lucide-react';
-import type { AppLanguage, AppRoute, Product, StoreProject } from '../types/store';
+import type {
+  AppLanguage,
+  AppRoute,
+  MarketRegion,
+  OrderPaymentMethod,
+  Product,
+  StoreOrder,
+  StoreProject,
+} from '../types/store';
 import {
   buildWhatsAppHref,
   isPreviewAccessible,
@@ -27,6 +54,40 @@ import {
   localizeCountryToArabic,
 } from '../utils/arabicLocale';
 import { resolveWebsitePreviewData } from '../utils/sectorContent';
+import {
+  buildWhatsAppOrderUrl,
+  calculateOrderTotals,
+  EGYPT_GOVERNORATES,
+  getEffectiveCommerceConfig,
+  ORDER_STATUS_META,
+  PAYMENT_METHOD_LABELS,
+  resolveShippingZone,
+  validateCoupon,
+} from '../utils/commerce';
+import {
+  calculatePartialCod,
+  detectVerticalMode,
+  pickUpsellProduct,
+  VERTICAL_MODE_META,
+} from '../utils/growthSuite';
+import {
+  calculateTieredBundlePrice,
+  convertPriceForMarket,
+  DEFAULT_TIERED_BUNDLES,
+  getStockBadge,
+  MARKET_REGIONS,
+  SEASONAL_PACKS,
+} from '../utils/salesBoosters';
+import {
+  calculateGroupBuyPrice,
+  calculateOutfitBundle,
+  evaluateOffer,
+  findProductByLiveCode,
+  formatLiveTimer,
+  sanitizeAffiliateCode,
+  type BuyerTrustEvaluation,
+  type OfferEvaluation,
+} from '../utils/brandOs';
 import { SafeImage } from './SafeImage';
 
 interface StorePreviewProps {
@@ -39,7 +100,7 @@ interface StorePreviewProps {
   onOpenLeadModal: (brandName: string, projectId: string) => void;
 }
 
-type StorePage = 'home' | 'shop' | 'product' | 'about' | 'contact' | 'faq';
+type StorePage = 'home' | 'shop' | 'product' | 'funnel' | 'track' | 'about' | 'contact' | 'faq';
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
 
 interface BagItem {
@@ -66,12 +127,81 @@ export function StorePreview({
   const [storePage, setStorePage] = useState<StorePage>('home');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
+  const [funnelQty, setFunnelQty] = useState(1);
   const [shopCategory, setShopCategory] = useState('All');
   const [bagOpen, setBagOpen] = useState(false);
+  const [bagStep, setBagStep] = useState<'bag' | 'checkout' | 'done'>('bag');
   const [bag, setBag] = useState<BagItem[]>([]);
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [contactSent, setContactSent] = useState(false);
+
+  // Checkout state (shared cleanly between Bag Checkout & Single-Product Funnel)
+  const [custName, setCustName] = useState('');
+  const [custPhone, setCustPhone] = useState('');
+  const [custGov, setCustGov] = useState(EGYPT_GOVERNORATES[0].ar);
+  const [custAddress, setCustAddress] = useState('');
+  const [custNotes, setCustNotes] = useState('');
+  const [custPayment, setCustPayment] = useState<OrderPaymentMethod>('cod');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [orderBusy, setOrderBusy] = useState(false);
+  const [orderError, setOrderError] = useState('');
+  const [confirmedOrder, setConfirmedOrder] = useState<StoreOrder | null>(null);
+  const [bioMode, setBioMode] = useState(() => new URLSearchParams(window.location.search).get('bio') === '1');
+  const [upsellAdded, setUpsellAdded] = useState(false);
+  const [giftMessage, setGiftMessage] = useState('');
+  const [bookingSlot, setBookingSlot] = useState('غدًا 5:00 مساءً');
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [abandonedSentPhone, setAbandonedSentPhone] = useState('');
+
+  // Order tracking state
+  const [trackPhone, setTrackPhone] = useState('');
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [trackError, setTrackError] = useState('');
+  const [trackResults, setTrackResults] = useState<StoreOrder[] | null>(null);
+  const [loyaltyInfo, setLoyaltyInfo] = useState<{ pointsEarned: number; creditValue: number } | null>(null);
+
+  // Market switcher, Tiered Bundles & PWA install prompt
+  const [activeMarket, setActiveMarket] = useState<MarketRegion>('EG');
+  const [selectedBundleQty, setSelectedBundleQty] = useState<number>(1);
+  const [installPromptEvent, setInstallPromptEvent] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const [pwaInstalled, setPwaInstalled] = useState(false);
+
+  // Brand OS interactive modes & state
+  const [liveMode, setLiveMode] = useState(() => new URLSearchParams(window.location.search).get('live') === '1');
+  const [liveCodeInput, setLiveCodeInput] = useState('');
+  const [liveSecondsLeft, setLiveSecondsLeft] = useState(300);
+  const [affiliateCode] = useState(() =>
+    sanitizeAffiliateCode(new URLSearchParams(window.location.search).get('aff') || '')
+  );
+  const [isGroupBuy, setIsGroupBuy] = useState(() => Boolean(new URLSearchParams(window.location.search).get('group')));
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerInput, setOfferInput] = useState('');
+  const [offerResult, setOfferResult] = useState<OfferEvaluation | null>(null);
+  const [acceptedOfferPrice, setAcceptedOfferPrice] = useState<number | null>(null);
+  const [customEngravingText, setCustomEngravingText] = useState('');
+  const [trustCheck, setTrustCheck] = useState<BuyerTrustEvaluation | null>(null);
+
+  // Voice Note Checkout state (MediaRecorder with text fallback)
+  const [isRecording, setIsRecording] = useState(false);
+  const [voiceDurationSec, setVoiceDurationSec] = useState(0);
+  const [voiceDataUrl, setVoiceDataUrl] = useState('');
+  const [voiceSummary, setVoiceSummary] = useState('');
+  const [voiceUnsupported, setVoiceUnsupported] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const voiceChunksRef = useRef<BlobPart[]>([]);
+  const voiceTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPromptEvent(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -100,6 +230,87 @@ export function StorePreview({
     };
   }, [slug]);
 
+  const commerce = useMemo(() => getEffectiveCommerceConfig(project), [project]);
+  const verticalMode = useMemo(() => detectVerticalMode(project), [project]);
+
+  // Support ?buy=<productId> or ?group=<productId> deep-links
+  useEffect(() => {
+    if (!project) return;
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('buy') || params.get('group');
+    if (targetId) {
+      const target = project.products.find((p) => p.id === targetId);
+      if (target) {
+        setSelectedProduct(target);
+        setSelectedVariant(target.variations[0] || '');
+        setStorePage('funnel');
+        setBioMode(false);
+        setLiveMode(false);
+        if (params.get('group')) setIsGroupBuy(true);
+      }
+    }
+  }, [project?.id]);
+
+  // Live Commerce 5-minute reservation countdown timer
+  useEffect(() => {
+    if (!liveMode) return;
+    const id = window.setInterval(() => {
+      setLiveSecondsLeft((prev) => (prev > 0 ? prev - 1 : 300));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [liveMode]);
+
+  // Debounced Cross-Store Buyer Trust Score check inside checkout
+  useEffect(() => {
+    if (commerce.buyerTrustShieldEnabled === false) {
+      setTrustCheck(null);
+      return;
+    }
+    const digits = custPhone.replace(/[^\d]/g, '');
+    if (digits.length < 10) {
+      setTrustCheck(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      fetch(`/api/trust-score?phone=${encodeURIComponent(custPhone)}`)
+        .then((r) => r.json())
+        .then((d: BuyerTrustEvaluation) => {
+          if (d && typeof d.score === 'number') setTrustCheck(d);
+        })
+        .catch(() => {});
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, [custPhone, commerce.buyerTrustShieldEnabled]);
+
+  // Quietly capture abandoned checkout drafts when shopper types a valid phone
+  useEffect(() => {
+    if (!project) return;
+    const digits = custPhone.replace(/[^\d]/g, '');
+    if (digits.length < 10 || digits === abandonedSentPhone || confirmedOrder) return;
+    const timer = setTimeout(() => {
+      const summary = bag.length > 0
+        ? bag.map((i) => `${i.product.name} ×${i.qty}`).join('، ')
+        : selectedProduct?.name || project.analysis.brandName;
+      const est = bag.length > 0
+        ? bag.reduce((s, i) => s + (i.product.price || 0) * i.qty, 0)
+        : selectedProduct?.price || 0;
+      setAbandonedSentPhone(digits);
+      fetch('/api/orders/abandoned', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: project.id,
+          storeSlug: project.preview.slug,
+          customerName: custName,
+          customerPhone: custPhone,
+          itemsSummary: summary,
+          estimatedTotal: est,
+        }),
+      }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [custPhone, custName, bag, selectedProduct, project, abandonedSentPhone, confirmedOrder]);
+
   const handleCopyLink = async () => {
     const shareUrl = `${window.location.origin}/?preview=${encodeURIComponent(slug)}`;
     try {
@@ -113,8 +324,8 @@ export function StorePreview({
 
   if (loading) {
     return (
-      <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F6FB] flex items-center justify-center p-6">
-        <p className="text-sm font-medium text-[#4A3F55]">
+      <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] flex items-center justify-center p-6">
+        <p className="text-sm font-medium text-[#334155]">
           {isUiAr ? 'جاري تحميل المعاينة...' : 'Loading store preview...'}
         </p>
       </div>
@@ -123,19 +334,19 @@ export function StorePreview({
 
   if (error || !project) {
     return (
-      <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F6FB] flex flex-col items-center justify-center p-6 text-center">
-        <h1 className="text-2xl font-bold text-[#1B1023]">
+      <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] flex flex-col items-center justify-center p-6 text-center">
+        <h1 className="text-2xl font-bold text-[#0B1120]">
           {isUiAr ? 'المعاينة مش متاحة' : 'Preview Unavailable'}
         </h1>
-        <p className="mt-2 text-sm text-[#4A3F55]">
+        <p className="mt-2 text-sm text-[#334155]">
           {error || (isUiAr ? 'رابط المعاينة ده مش موجود.' : 'This storefront link does not exist.')}
         </p>
         <button
           type="button"
           onClick={() => onNavigate({ page: 'landing' })}
-          className="mt-6 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] rounded-lg transition-colors"
+          className="mt-6 px-5 py-2.5 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] rounded-lg transition-colors"
         >
-          {isUiAr ? 'رجوع للصفحة الرئيسية' : 'Back to Swift Store AI'}
+          {isUiAr ? 'رجوع للصفحة الرئيسية' : 'Back to Swift Store'}
         </button>
       </div>
     );
@@ -147,8 +358,8 @@ export function StorePreview({
   const access = isPreviewAccessible(project.preview);
   if (!access.accessible) {
     return (
-      <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F6FB] flex flex-col items-center justify-center p-6 text-center">
-        <h1 className="text-2xl font-bold text-[#1B1023]">
+      <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] flex flex-col items-center justify-center p-6 text-center">
+        <h1 className="text-2xl font-bold text-[#0B1120]">
           {isUiAr
             ? access.reason === 'expired'
               ? 'انتهت صلاحية رابط المعاينة'
@@ -157,7 +368,7 @@ export function StorePreview({
               ? 'Preview Link Expired'
               : 'Preview Link Disabled'}
         </h1>
-        <p className="mt-2 text-sm text-[#4A3F55] max-w-md">
+        <p className="mt-2 text-sm text-[#334155] max-w-md">
           {isUiAr ? (
             <>
               معاينة <strong>{project.analysis.brandName}</strong> حالياً{' '}
@@ -173,14 +384,14 @@ export function StorePreview({
           <button
             type="button"
             onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-lg"
+            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-lg"
           >
             {isUiAr ? (isWebsite ? 'اطلب تنفيذ موقعي' : 'اطلب تنفيذ متجري') : 'Build My Online Store'}
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ page: 'landing' })}
-            className="px-5 py-2.5 text-sm font-medium text-[#1B1023] border border-[#DCD2EA] rounded-lg bg-white"
+            className="px-5 py-2.5 text-sm font-medium text-[#0B1120] border border-[#CBD5E1] rounded-lg bg-white"
           >
             {isUiAr ? 'الرئيسية' : 'Home'}
           </button>
@@ -197,13 +408,21 @@ export function StorePreview({
         ? 'font-serif'
         : 'font-display';
 
-  const navItems: Array<{ id: StorePage; label: string }> = [
-    { id: 'home', label: isSiteAr ? 'الرئيسية' : 'Home' },
-    { id: 'shop', label: isSiteAr ? (isWebsite ? 'الخدمات والأعمال' : 'المتجر') : isWebsite ? 'Services' : 'Shop' },
-    { id: 'about', label: isSiteAr ? 'من نحن' : 'About' },
-    { id: 'contact', label: isSiteAr ? 'تواصل معنا' : 'Contact' },
-    { id: 'faq', label: isSiteAr ? 'الأسئلة الشائعة' : 'FAQ' },
-  ];
+  const navItems: Array<{ id: StorePage; label: string }> = isWebsite
+    ? [
+        { id: 'home', label: isSiteAr ? 'الرئيسية' : 'Home' },
+        { id: 'shop', label: isSiteAr ? 'الخدمات والأعمال' : 'Services' },
+        { id: 'about', label: isSiteAr ? 'من نحن' : 'About' },
+        { id: 'contact', label: isSiteAr ? 'تواصل معنا' : 'Contact' },
+        { id: 'faq', label: isSiteAr ? 'الأسئلة الشائعة' : 'FAQ' },
+      ]
+    : [
+        { id: 'home', label: isSiteAr ? 'الرئيسية' : 'Home' },
+        { id: 'shop', label: isSiteAr ? 'المتجر' : 'Shop' },
+        { id: 'track', label: isSiteAr ? 'تتبع طلبك' : 'Track Order' },
+        { id: 'about', label: isSiteAr ? 'من نحن' : 'About' },
+        { id: 'contact', label: isSiteAr ? 'تواصل معنا' : 'Contact' },
+      ];
 
   const resolvedSiteType = resolveProjectSiteType(project);
   const resolvedPreview = resolveWebsitePreviewData(project, resolvedSiteType, isSiteAr);
@@ -216,13 +435,23 @@ export function StorePreview({
     (p) => shopCategory === 'All' || p.category === shopCategory
   );
 
-  const openProduct = (p: Product) => {
+  const openProduct = (p: Product, asFunnel = false) => {
     setSelectedProduct(p);
     setSelectedVariant(p.variations[0] || '');
-    setStorePage('product');
+    setFunnelQty(1);
+    setSelectedBundleQty(1);
+    setConfirmedOrder(null);
+    setOrderError('');
+    setOfferOpen(false);
+    setOfferResult(null);
+    setAcceptedOfferPrice(null);
+    setOfferInput('');
+    setCustomEngravingText('');
+    setStorePage(asFunnel ? 'funnel' : 'product');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const addToBag = (p: Product, variant: string) => {
+  const addToBag = (p: Product, variant: string, openDrawer = true) => {
     setBag((prev) => {
       const idx = prev.findIndex((item) => item.product.id === p.id && item.variant === variant);
       if (idx >= 0) {
@@ -232,7 +461,8 @@ export function StorePreview({
       }
       return [...prev, { product: p, variant, qty: 1 }];
     });
-    setBagOpen(true);
+    setBagStep('bag');
+    if (openDrawer) setBagOpen(true);
   };
 
   const updateBagQty = (idx: number, delta: number) => {
@@ -245,7 +475,177 @@ export function StorePreview({
 
   const bagCount = bag.reduce((sum, i) => sum + i.qty, 0);
   const bagSubtotal = bag.reduce((sum, i) => sum + (i.product.price || 0) * i.qty, 0);
-  const hasUnpricedItems = bag.some((i) => i.product.price === null);
+  const currentZone = resolveShippingZone(custGov);
+  const bagTotals = calculateOrderTotals({
+    config: commerce,
+    zone: currentZone,
+    subtotal: bagSubtotal,
+    couponCode: appliedCoupon,
+  });
+
+  const activeBundles =
+    commerce.tieredBundles && commerce.tieredBundles.length > 0
+      ? commerce.tieredBundles
+      : DEFAULT_TIERED_BUNDLES;
+  const activeBundleOption =
+    activeBundles.find((b) => b.qty === selectedBundleQty) || activeBundles[0];
+  const funnelUnitPrice = selectedProduct?.price || 0;
+  const bundleCalc =
+    commerce.bundlesEnabled !== false && activeBundleOption
+      ? calculateTieredBundlePrice(funnelUnitPrice, activeBundleOption)
+      : {
+          regularTotal: funnelUnitPrice * funnelQty,
+          finalTotal: funnelUnitPrice * funnelQty,
+          savings: 0,
+          effectiveUnitPrice: funnelUnitPrice,
+        };
+  const rawFunnelSubtotal =
+    commerce.bundlesEnabled !== false ? bundleCalc.finalTotal : funnelUnitPrice * funnelQty;
+  const groupBuyCalc = calculateGroupBuyPrice(
+    rawFunnelSubtotal,
+    commerce.groupBuyDiscountPercent ?? 20
+  );
+  const funnelSubtotal = isGroupBuy && commerce.groupBuyEnabled !== false
+    ? groupBuyCalc.groupPrice
+    : acceptedOfferPrice !== null
+      ? acceptedOfferPrice
+      : rawFunnelSubtotal;
+  const rawFunnelTotals = calculateOrderTotals({
+    config: commerce,
+    zone: currentZone,
+    subtotal: funnelSubtotal,
+    couponCode: appliedCoupon,
+  });
+  const funnelTotals =
+    verticalMode === 'digital_courses'
+      ? {
+          ...rawFunnelTotals,
+          shippingFee: 0,
+          total: Math.max(0, rawFunnelTotals.subtotal - rawFunnelTotals.discountAmount),
+        }
+      : rawFunnelTotals;
+
+  const formatMarketPrice = (amount: number | null, sourceCurrency = project.currency) => {
+    const converted = convertPriceForMarket(amount, sourceCurrency, activeMarket);
+    return formatCurrencyPriceLocalized(converted.amount, converted.currency, isSiteAr);
+  };
+
+  const handleApplyCoupon = (subtotal: number) => {
+    const res = validateCoupon(commerce, couponInput, subtotal);
+    if (res.valid && res.coupon) {
+      setAppliedCoupon(res.coupon.code);
+      setCouponFeedback({
+        ok: true,
+        msg: isSiteAr
+          ? `تم تطبيق كود ${res.coupon.code} (خصم ${res.coupon.type === 'percent' ? `${res.coupon.value}%` : formatCurrencyPriceLocalized(res.coupon.value, project.currency, true)})`
+          : `Coupon ${res.coupon.code} applied!`,
+      });
+    } else {
+      setAppliedCoupon('');
+      setCouponFeedback({
+        ok: false,
+        msg: isSiteAr
+          ? res.reason === 'min_order'
+            ? `الحد الأدنى لتفعيل الكود ${formatCurrencyPriceLocalized(res.coupon?.minOrder || 0, project.currency, true)}`
+            : 'كود الخصم غير صحيح أو غير مفعّل.'
+          : res.reason === 'min_order'
+            ? `Minimum order is ${formatCurrencyPriceLocalized(res.coupon?.minOrder || 0, project.currency, false)}`
+            : 'Coupon code is invalid or inactive.',
+      });
+    }
+  };
+
+  const submitOrder = async (
+    items: Array<{ productId: string; name: string; variant: string; qty: number; unitPrice: number }>,
+    mode: 'bag' | 'funnel'
+  ) => {
+    setOrderError('');
+    setOrderBusy(true);
+    try {
+      const excludedIds = items.map((i) => i.productId);
+      const bump = commerce.upsellEnabled
+        ? pickUpsellProduct(project.products, excludedIds, commerce.upsellDiscountPercent ?? 15)
+        : null;
+      const finalItems =
+        upsellAdded && bump
+          ? [
+              ...items,
+              {
+                productId: bump.product.id,
+                name: bump.product.name,
+                variant: bump.product.variations[0] || '',
+                qty: 1,
+                unitPrice: bump.discountedPrice,
+              },
+            ]
+          : items;
+
+      const resp = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeSlug: project.preview.slug,
+          projectId: project.id,
+          customerName: custName,
+          customerPhone: custPhone,
+          governorate: custGov,
+          address: custAddress,
+          paymentMethod: custPayment,
+          couponCode: appliedCoupon,
+          notes: custNotes,
+          giftMessage: giftMessage.trim() || undefined,
+          bookingSlot: verticalMode === 'clinic_booking' ? bookingSlot : undefined,
+          upsellAdded: Boolean(upsellAdded && bump),
+          affiliateCode: affiliateCode || undefined,
+          groupBuy: mode === 'funnel' && isGroupBuy && commerce.groupBuyEnabled !== false,
+          offerPrice: mode === 'funnel' && acceptedOfferPrice !== null ? acceptedOfferPrice : undefined,
+          customEngravingText: customEngravingText.trim() || undefined,
+          voiceNoteSummary: voiceSummary.trim() || undefined,
+          voiceNoteDurationSec: voiceDurationSec > 0 ? voiceDurationSec : undefined,
+          voiceNoteDataUrl: voiceDataUrl || undefined,
+          items: finalItems,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setOrderError(data.error || (isSiteAr ? 'راجع بيانات الطلب وحاول تاني.' : 'Please check your order details.'));
+        return;
+      }
+      setConfirmedOrder(data.order);
+      if (mode === 'bag') {
+        setBag([]);
+        setBagStep('done');
+      }
+    } catch {
+      setOrderError(isSiteAr ? 'تعذر إرسال الطلب دلوقتي.' : 'Could not submit your order right now.');
+    } finally {
+      setOrderBusy(false);
+    }
+  };
+
+  const handleTrackSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setTrackError('');
+    setTrackBusy(true);
+    try {
+      const resp = await fetch(
+        `/api/orders/track?slug=${encodeURIComponent(project.preview.slug)}&phone=${encodeURIComponent(trackPhone)}`
+      );
+      const data = await resp.json();
+      if (!resp.ok) {
+        setTrackError(data.error || (isSiteAr ? 'اكتب رقم موبايل صحيح.' : 'Enter a valid phone number.'));
+        setTrackResults(null);
+        setLoyaltyInfo(null);
+        return;
+      }
+      setTrackResults(data.orders || []);
+      setLoyaltyInfo(data.loyalty || null);
+    } catch {
+      setTrackError(isSiteAr ? 'حصل خطأ في البحث عن الطلب.' : 'Could not search orders right now.');
+    } finally {
+      setTrackBusy(false);
+    }
+  };
 
   const whatsAppHref = buildWhatsAppHref(
     project.pages.whatsappNumber,
@@ -277,28 +677,570 @@ export function StorePreview({
       : 'اطلب تنفيذ متجري'
     : 'Build My Online Store';
 
+  const renderOrderConfirmationCard = (order: StoreOrder, onReset?: () => void) => {
+    const waUrl = buildWhatsAppOrderUrl(
+      project.pages.whatsappNumber || project.pages.contactPhone,
+      order,
+      project.analysis.brandName,
+      isSiteAr
+    );
+    return (
+      <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-3 text-center">
+        <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+        <p className="text-base font-extrabold">
+          {isSiteAr ? `تم استلام طلبك بنجاح!` : `Order received!`}
+        </p>
+        <p className="text-xs opacity-80">
+          {isSiteAr ? 'رقم الطلب الخاص بك للمتابعة:' : 'Your tracking order code:'}
+        </p>
+        <p dir="ltr" className="font-mono text-xl font-black text-emerald-800 tracking-wider">
+          #{order.orderCode}
+        </p>
+        <div className="text-xs bg-white/80 rounded-xl p-3 text-start space-y-1 border border-emerald-200/70">
+          <div className="flex justify-between">
+            <span>{isSiteAr ? 'الإجمالي:' : 'Total:'}</span>
+            <strong className="font-mono">
+              {formatCurrencyPriceLocalized(order.total, order.currency, isSiteAr)}
+            </strong>
+          </div>
+          <div className="flex justify-between">
+            <span>{isSiteAr ? 'الدفع:' : 'Payment:'}</span>
+            <strong>{PAYMENT_METHOD_LABELS[order.paymentMethod][isSiteAr ? 'ar' : 'en']}</strong>
+          </div>
+          <div className="flex justify-between">
+            <span>{isSiteAr ? 'المحافظة:' : 'Governorate:'}</span>
+            <strong>{order.governorate}</strong>
+          </div>
+        </div>
+        {waUrl && (
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 text-xs font-bold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl inline-flex items-center justify-center gap-1.5"
+          >
+            <MessageCircle className="w-4 h-4" />
+            {isSiteAr ? 'ابعت تفاصيل الأوردر على واتساب' : 'Send order on WhatsApp'}
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setTrackPhone(order.customerPhone);
+            setBagOpen(false);
+            setStorePage('track');
+          }}
+          className="w-full py-2 text-xs font-semibold text-emerald-800 hover:underline"
+        >
+          {isSiteAr ? 'تتبع حالة طلبك ←' : 'Track your order →'}
+        </button>
+        {onReset && (
+          <button type="button" onClick={onReset} className="text-xs text-slate-600 underline">
+            {isSiteAr ? 'طلب جديد' : 'Place another order'}
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const renderCheckoutFormFields = (
+    subtotal: number,
+    totals: ReturnType<typeof calculateOrderTotals>,
+    submitLabel: string,
+    onSubmit: () => void
+  ) => {
+    const bump =
+      commerce.upsellEnabled !== false
+        ? pickUpsellProduct(
+            project.products,
+            bag.length > 0 ? bag.map((i) => i.product.id) : selectedProduct ? [selectedProduct.id] : [],
+            commerce.upsellDiscountPercent ?? 15
+          )
+        : null;
+    const effectiveSubtotal = upsellAdded && bump ? subtotal + bump.discountedPrice : subtotal;
+    const effectiveTotals =
+      upsellAdded && bump
+        ? calculateOrderTotals({
+            config: commerce,
+            zone: resolveShippingZone(custGov),
+            subtotal: effectiveSubtotal,
+            couponCode: appliedCoupon,
+          })
+        : totals;
+    const remainingFree =
+      commerce.freeShippingThreshold > 0
+        ? Math.max(0, commerce.freeShippingThreshold - Math.max(0, effectiveSubtotal - effectiveTotals.discountAmount))
+        : 0;
+    const paymentMethods: OrderPaymentMethod[] =
+      commerce.partialCodEnabled !== false
+        ? ['cod', 'partial_cod', 'instapay', 'vodafone_cash']
+        : ['cod', 'instapay', 'vodafone_cash'];
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+        className="space-y-3"
+      >
+        {commerce.freeShippingThreshold > 0 && (
+          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-800 flex items-center gap-1.5">
+            <Truck className="w-3.5 h-3.5 shrink-0" />
+            {remainingFree === 0
+              ? isSiteAr
+                ? 'مبروك! حصلت على شحن مجاني على الطلب ده.'
+                : 'You unlocked free shipping!'
+              : isSiteAr
+                ? `زوّد ${formatMarketPrice(remainingFree)} عشان تاخد شحن مجاني`
+                : `Add ${formatMarketPrice(remainingFree)} more for free shipping`}
+          </div>
+        )}
+
+        {orderError && (
+          <p className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+            {orderError}
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label className="block text-[11px] font-semibold mb-1">
+              {isSiteAr ? 'الاسم بالكامل' : 'Full Name'}
+            </label>
+            <input
+              type="text"
+              required
+              value={custName}
+              onChange={(e) => setCustName(e.target.value)}
+              placeholder={isSiteAr ? 'أحمد محمد' : 'Omar Hassan'}
+              className="w-full px-3 py-2 text-xs border border-black/15 rounded-lg bg-white text-slate-900"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold mb-1">
+              {isSiteAr ? 'رقم الموبايل / واتساب' : 'Phone / WhatsApp'}
+            </label>
+            <input
+              type="tel"
+              dir="ltr"
+              required
+              value={custPhone}
+              onChange={(e) => setCustPhone(e.target.value)}
+              placeholder="01001234567"
+              className={`w-full px-3 py-2 text-xs border border-black/15 rounded-lg bg-white text-slate-900 ${isSiteAr ? 'text-right' : ''}`}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold mb-1">
+            {isSiteAr ? 'المحافظة' : 'Governorate'}
+          </label>
+          <select
+            value={custGov}
+            onChange={(e) => setCustGov(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-black/15 rounded-lg bg-white text-slate-900"
+          >
+            {EGYPT_GOVERNORATES.map((g) => (
+              <option key={g.id} value={isSiteAr ? g.ar : g.en}>
+                {isSiteAr ? g.ar : g.en} ({formatCurrencyPriceLocalized(commerce.shippingRates[g.zone], project.currency, isSiteAr)})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold mb-1">
+            {isSiteAr ? 'العنوان بالتفصيل' : 'Delivery Address'}
+          </label>
+          <input
+            type="text"
+            required
+            value={custAddress}
+            onChange={(e) => setCustAddress(e.target.value)}
+            placeholder={isSiteAr ? 'الشارع، رقم العمارة، الدور، الشقة' : 'Street, building, floor, apartment'}
+            className="w-full px-3 py-2 text-xs border border-black/15 rounded-lg bg-white text-slate-900"
+          />
+        </div>
+
+        {/* Coupon code input */}
+        <div className="space-y-1">
+          <label className="block text-[11px] font-semibold">
+            {isSiteAr ? 'كود الخصم (اختياري)' : 'Coupon code (optional)'}
+          </label>
+          <div className="flex gap-1.5">
+            <input
+              type="text"
+              dir="ltr"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value)}
+              placeholder={commerce.coupons[0]?.code || 'WELCOME10'}
+              className="flex-1 px-3 py-2 text-xs font-mono border border-black/15 rounded-lg bg-white text-slate-900 uppercase"
+            />
+            <button
+              type="button"
+              onClick={() => handleApplyCoupon(subtotal)}
+              className="px-3 py-2 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-700 inline-flex items-center gap-1"
+            >
+              <Tag className="w-3 h-3" />
+              {isSiteAr ? 'تطبيق' : 'Apply'}
+            </button>
+          </div>
+          {couponFeedback && (
+            <p className={`text-[11px] font-medium ${couponFeedback.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+              {couponFeedback.msg}
+            </p>
+          )}
+        </div>
+
+        {/* Payment method (including Partial COD shipping deposit!) */}
+        <div>
+          <p className="text-[11px] font-semibold mb-1.5">
+            {isSiteAr ? 'طريقة الدفع' : 'Payment Method'}
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {paymentMethods.map((pm) => (
+              <button
+                key={pm}
+                type="button"
+                onClick={() => setCustPayment(pm)}
+                className={`px-2 py-2 text-[10.5px] font-bold rounded-lg border transition-colors ${
+                  custPayment === pm
+                    ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                    : 'border-black/15 bg-white text-slate-700'
+                }`}
+              >
+                {PAYMENT_METHOD_LABELS[pm][isSiteAr ? 'ar' : 'en']}
+              </button>
+            ))}
+          </div>
+          {custPayment === 'partial_cod' && (() => {
+            const split = calculatePartialCod(effectiveTotals.total, effectiveTotals.shippingFee);
+            return (
+              <div className="mt-2 p-2.5 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-[11px] text-[#312E81] flex justify-between gap-2">
+                <span>
+                  {isSiteAr ? 'تحويل الآن (عربون الشحن):' : 'Pay deposit now:'}{' '}
+                  <strong>{formatCurrencyPriceLocalized(split.depositNow, project.currency, isSiteAr)}</strong>
+                </span>
+                <span>
+                  {isSiteAr ? 'عند الاستلام:' : 'On delivery:'}{' '}
+                  <strong>{formatCurrencyPriceLocalized(split.remainingOnDelivery, project.currency, isSiteAr)}</strong>
+                </span>
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Cross-Store Buyer Trust Warning / Verified Badge */}
+        {commerce.buyerTrustShieldEnabled !== false && trustCheck && (
+          <div
+            className={`p-2.5 rounded-xl border text-[11px] flex items-start justify-between gap-2 ${
+              trustCheck.requireDeposit
+                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : trustCheck.tier === 'trusted'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#1E1B4B]'
+            }`}
+          >
+            <div className="flex items-start gap-2">
+              {trustCheck.requireDeposit ? (
+                <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              ) : (
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              )}
+              <div className="space-y-0.5">
+                <p className="font-bold">
+                  {isSiteAr
+                    ? `تقييم الاستلام: ${trustCheck.score}/100`
+                    : `Delivery Trust Score: ${trustCheck.score}/100`}
+                </p>
+                <p className="opacity-90">{isSiteAr ? trustCheck.messageAr : trustCheck.messageEn}</p>
+              </div>
+            </div>
+            {trustCheck.requireDeposit && custPayment !== 'partial_cod' && (
+              <button
+                type="button"
+                onClick={() => setCustPayment('partial_cod')}
+                className="px-2 py-1 rounded bg-amber-600 text-white text-[10px] font-bold shrink-0"
+              >
+                {isSiteAr ? 'تفعيل العربون' : 'Use Deposit'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Voice Note Checkout (MediaRecorder with clean text fallback) */}
+        {commerce.voiceCheckoutEnabled !== false && (
+          <div className="p-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0B1120]">
+                <Mic className="w-3.5 h-3.5 text-[#4F46E5]" />
+                {isSiteAr ? 'اشرح طلبك أو عنوانك بفويس نوت (اختياري)' : 'Record Voice Note (optional)'}
+              </span>
+              {!isRecording ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+                      setVoiceUnsupported(true);
+                      return;
+                    }
+                    try {
+                      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                      const recorder = new MediaRecorder(stream);
+                      voiceChunksRef.current = [];
+                      recorder.ondataavailable = (ev) => {
+                        if (ev.data.size > 0) voiceChunksRef.current.push(ev.data);
+                      };
+                      recorder.onstop = () => {
+                        stream.getTracks().forEach((t) => t.stop());
+                        const blob = new Blob(voiceChunksRef.current, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          if (typeof reader.result === 'string') setVoiceDataUrl(reader.result);
+                        };
+                        reader.readAsDataURL(blob);
+                      };
+                      mediaRecorderRef.current = recorder;
+                      recorder.start();
+                      setVoiceDurationSec(0);
+                      setIsRecording(true);
+                      voiceTimerRef.current = window.setInterval(() => {
+                        setVoiceDurationSec((s) => s + 1);
+                      }, 1000);
+                    } catch {
+                      setVoiceUnsupported(true);
+                    }
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#4F46E5] text-white text-[10.5px] font-bold inline-flex items-center gap-1"
+                >
+                  <Mic className="w-3 h-3" />
+                  {voiceDataUrl
+                    ? isSiteAr ? 'إعادة التسجيل' : 'Re-record'
+                    : isSiteAr ? 'سجّل صوتك' : 'Record'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    mediaRecorderRef.current?.stop();
+                    setIsRecording(false);
+                    if (voiceTimerRef.current) window.clearInterval(voiceTimerRef.current);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-bold inline-flex items-center gap-1"
+                >
+                  <Square className="w-3 h-3" />
+                  {formatLiveTimer(voiceDurationSec)} · {isSiteAr ? 'إيقاف' : 'Stop'}
+                </button>
+              )}
+            </div>
+            {voiceDataUrl && (
+              <div className="flex items-center justify-between gap-2 text-[10.5px] text-emerald-700 font-semibold">
+                <span>
+                  {isSiteAr
+                    ? `تم تسجيل رسالة صوتية (${formatLiveTimer(voiceDurationSec)})`
+                    : `Voice note attached (${formatLiveTimer(voiceDurationSec)})`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVoiceDataUrl('');
+                    setVoiceDurationSec(0);
+                  }}
+                  className="text-rose-600 underline"
+                >
+                  {isSiteAr ? 'حذف' : 'Remove'}
+                </button>
+              </div>
+            )}
+            {(voiceUnsupported || voiceSummary) && (
+              <div className="space-y-1">
+                {voiceUnsupported && (
+                  <p className="text-[10px] text-slate-500 inline-flex items-center gap-1">
+                    <MicOff className="w-3 h-3" />
+                    {isSiteAr
+                      ? 'المايك غير متاح هنا — اكتب وصفك الصوتي السريع وهنوصله للمندوب.'
+                      : 'Microphone unavailable — type a quick voice note summary instead.'}
+                  </p>
+                )}
+                <input
+                  type="text"
+                  value={voiceSummary}
+                  onChange={(e) => setVoiceSummary(e.target.value)}
+                  placeholder={isSiteAr ? 'مثال: العنوان جنب صيدلية كذا والاتصال بعد 6 مساءً' : 'e.g. Call after 6 PM near main gate'}
+                  className="w-full px-2.5 py-1.5 text-[11px] border border-black/15 rounded-lg bg-white text-slate-900"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Vertical-Smart Checkout Widgets */}
+        {(verticalMode === 'gift_store' || commerce.giftWrapEnabled) && (
+          <div className="p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] space-y-1.5">
+            <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#4C1D95]">
+              <Gift className="w-3.5 h-3.5" />
+              {isSiteAr ? 'رسالة كارت الإهداء والتغليف (اختياري)' : 'Gift Card Message (optional)'}
+            </label>
+            <input
+              type="text"
+              value={giftMessage}
+              onChange={(e) => setGiftMessage(e.target.value)}
+              placeholder={isSiteAr ? 'اكتب رسالتك هنا...' : 'Write your gift note...'}
+              className="w-full px-3 py-1.5 text-xs border border-[#C4B5FD] rounded-lg bg-white text-slate-900"
+            />
+          </div>
+        )}
+
+        {verticalMode === 'clinic_booking' && (
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold">
+              {isSiteAr ? 'اختر الموعد المناسب' : 'Preferred Appointment Slot'}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {(isSiteAr
+                ? ['غدًا 5:00 مساءً', 'غدًا 7:00 مساءً', 'بعد غد 3:00 مساءً']
+                : ['Tomorrow 5 PM', 'Tomorrow 7 PM', 'In 2 days 3 PM']
+              ).map((slot) => (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setBookingSlot(slot)}
+                  className={`px-2.5 py-1.5 text-[10.5px] font-bold rounded-lg border ${
+                    bookingSlot === slot
+                      ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                      : 'border-black/15 bg-white text-slate-700'
+                  }`}
+                >
+                  {slot}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Smart Upsell / Order Bump */}
+        {commerce.upsellEnabled !== false && (() => {
+          const bump = pickUpsellProduct(
+            project.products,
+            bag.length > 0 ? bag.map((i) => i.product.id) : selectedProduct ? [selectedProduct.id] : [],
+            commerce.upsellDiscountPercent ?? 15
+          );
+          if (!bump) return null;
+          return (
+            <label className="flex items-start gap-2.5 p-3 rounded-xl border-2 border-dashed border-[#6D28D9]/45 bg-[#F5F3FF] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={upsellAdded}
+                onChange={(e) => setUpsellAdded(e.target.checked)}
+                className="mt-0.5 accent-[#6D28D9]"
+              />
+              <div className="text-[11px] leading-relaxed">
+                <p className="font-bold text-[#312E81]">
+                  {isSiteAr
+                    ? `عرض خاص: أضف «${bump.product.name}» بخصم ${commerce.upsellDiscountPercent ?? 15}%`
+                    : `Special offer: Add ${bump.product.name} (${commerce.upsellDiscountPercent ?? 15}% off)`}
+                </p>
+                <p className="text-[#475569]">
+                  <span className="line-through opacity-70 me-1">
+                    {formatCurrencyPriceLocalized(bump.originalPrice, project.currency, isSiteAr)}
+                  </span>
+                  <strong className="text-[#4F46E5]">
+                    {formatCurrencyPriceLocalized(bump.discountedPrice, project.currency, isSiteAr)}
+                  </strong>
+                </p>
+              </div>
+            </label>
+          );
+        })()}
+
+        <div>
+          <input
+            type="text"
+            value={custNotes}
+            onChange={(e) => setCustNotes(e.target.value)}
+            placeholder={
+              verticalMode === 'restaurant_qr'
+                ? isSiteAr ? 'رقم الترابيزة أو ملاحظات الطلب' : 'Table # or kitchen notes'
+                : isSiteAr ? 'ملاحظات للمندوب (اختياري)' : 'Delivery notes (optional)'
+            }
+            className="w-full px-3 py-2 text-xs border border-black/15 rounded-lg bg-white text-slate-900"
+          />
+        </div>
+
+        {/* Totals breakdown */}
+        <div className="p-3 rounded-xl bg-black/[0.03] border border-black/10 text-xs space-y-1.5">
+          <div className="flex justify-between">
+            <span className="opacity-75">{isSiteAr ? 'قيمة المنتجات' : 'Subtotal'}</span>
+            <span className="font-mono tabular-nums">
+              {formatCurrencyPriceLocalized(effectiveTotals.subtotal, project.currency, isSiteAr)}
+            </span>
+          </div>
+          {effectiveTotals.discountAmount > 0 && (
+            <div className="flex justify-between text-emerald-700 font-semibold">
+              <span>{isSiteAr ? `خصم (${effectiveTotals.appliedCoupon})` : `Discount (${effectiveTotals.appliedCoupon})`}</span>
+              <span className="font-mono tabular-nums">
+                -{formatCurrencyPriceLocalized(effectiveTotals.discountAmount, project.currency, isSiteAr)}
+              </span>
+            </div>
+          )}
+          <div className="flex justify-between">
+            <span className="opacity-75">{isSiteAr ? 'مصاريف الشحن' : 'Shipping'}</span>
+            <span className="font-mono tabular-nums">
+              {effectiveTotals.shippingFee === 0
+                ? isSiteAr
+                  ? 'مجاني'
+                  : 'Free'
+                : formatCurrencyPriceLocalized(effectiveTotals.shippingFee, project.currency, isSiteAr)}
+            </span>
+          </div>
+          <div className="flex justify-between pt-1.5 border-t border-black/10 text-sm font-extrabold">
+            <span>{isSiteAr ? 'الإجمالي النهائي' : 'Total'}</span>
+            <span className="font-mono tabular-nums">
+              {formatCurrencyPriceLocalized(effectiveTotals.total, project.currency, isSiteAr)}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={orderBusy}
+          style={{ backgroundColor: colors.primary }}
+          className="w-full py-3 px-4 text-xs sm:text-sm font-bold text-white rounded-xl hover:opacity-90 disabled:opacity-60 transition-opacity"
+        >
+          {orderBusy ? (isSiteAr ? 'جاري تسجيل الطلب...' : 'Placing order...') : submitLabel}
+        </button>
+      </form>
+    );
+  };
+
   return (
-    <div dir={isUiAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#EDE8F4] flex flex-col">
+    <div
+      dir={isUiAr ? 'rtl' : 'ltr'}
+      data-meta-pixel={commerce.metaPixelId || undefined}
+      data-tiktok-pixel={commerce.tiktokPixelId || undefined}
+      className="min-h-screen bg-[#E2E8F0] flex flex-col"
+    >
       {/* Sticky Agency Preview Chrome */}
-      <div className="sticky top-0 z-40 bg-[#1B1023] text-white border-b border-[#2E203B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-40 bg-[#0B1120] text-white border-b border-[#1E293B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => onNavigate({ page: 'website-builder', projectId: project.id })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D6CBE3] hover:text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#CBD5E1] hover:text-white whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
             {isUiAr ? 'المحرر' : 'Editor'}
           </button>
-          <span className="text-[#4A3F55] hidden sm:inline">|</span>
-          <span dir="ltr" className="font-mono text-xs text-[#D6CBE3] truncate max-w-[200px] sm:max-w-xs inline-block">
-            {previewDomain}/{project.preview.slug}
+          <span className="text-[#334155] hidden sm:inline">|</span>
+          <span dir="ltr" className="font-mono text-xs text-[#CBD5E1] truncate max-w-[200px] sm:max-w-xs inline-block">
+            {commerce.customDomain || `${previewDomain}/${project.preview.slug}`}
           </span>
           <button
             type="button"
             onClick={handleCopyLink}
             aria-label={isUiAr ? 'نسخ رابط المعاينة' : 'Copy preview link'}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C4B5FD] hover:text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#93C5FD] hover:text-white whitespace-nowrap"
           >
             {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
             {isUiAr ? (copied ? 'تم النسخ' : 'نسخ اللينك') : copied ? 'Copied' : 'Copy link'}
@@ -306,7 +1248,7 @@ export function StorePreview({
         </div>
 
         <div
-          className="hidden md:flex items-center gap-1 bg-[#271834] p-1 rounded-lg border border-[#3E2B4F]"
+          className="hidden md:flex items-center gap-1 bg-[#111827] p-1 rounded-lg border border-[#334155]"
           role="group"
           aria-label={isUiAr ? 'حجم الشاشة' : 'Preview viewport'}
         >
@@ -321,42 +1263,313 @@ export function StorePreview({
               onClick={() => setViewport(id)}
               aria-label={label}
               className={`px-2.5 py-1 rounded text-xs inline-flex items-center gap-1 transition-colors ${
-                viewport === id ? 'bg-[#6D28D9] text-white' : 'text-[#B7A8C8] hover:text-white'
+                viewport === id ? 'bg-[#4F46E5] text-white' : 'text-[#94A3B8] hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">{label}</span>
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setBioMode((prev) => !prev);
+              setLiveMode(false);
+            }}
+            className={`px-3 py-1 rounded text-xs font-semibold transition-colors ${
+              bioMode
+                ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white'
+                : 'text-[#CBD5E1] hover:text-white border border-[#334155]'
+            }`}
+          >
+            {isUiAr ? 'Bio Link' : 'Bio Link'}
+          </button>
+          {!isWebsite && commerce.liveModeEnabled !== false && (
+            <button
+              type="button"
+              onClick={() => {
+                setLiveMode((prev) => !prev);
+                setBioMode(false);
+              }}
+              className={`px-3 py-1 rounded text-xs font-semibold transition-colors inline-flex items-center gap-1 ${
+                liveMode
+                  ? 'bg-rose-600 text-white'
+                  : 'text-[#FDA4AF] hover:text-white border border-rose-500/40'
+              }`}
+            >
+              <Radio className="w-3 h-3" />
+              {isUiAr ? 'لايف' : 'Live'}
+            </button>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
-          className="px-4 py-1.5 text-xs font-semibold text-[#1B1023] bg-white hover:bg-[#F3EEFF] rounded-lg transition-colors whitespace-nowrap shrink-0"
-        >
-          {ctaBtnLabel}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {!isWebsite && (commerce.enabledMarkets || ['EG', 'SA', 'AE']).length > 1 && (
+            <div className="hidden sm:flex items-center gap-0.5 bg-[#111827] p-0.5 rounded-lg border border-[#334155]">
+              {(commerce.enabledMarkets || ['EG', 'SA', 'AE']).map((mId) => {
+                const m = MARKET_REGIONS[mId];
+                return (
+                  <button
+                    key={mId}
+                    type="button"
+                    onClick={() => setActiveMarket(mId)}
+                    className={`px-2 py-1 rounded text-[11px] font-bold transition-colors ${
+                      activeMarket === mId ? 'bg-[#4F46E5] text-white' : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    {m.flag} {mId}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {commerce.pwaEnabled !== false && !pwaInstalled && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (installPromptEvent) {
+                  await installPromptEvent.prompt();
+                  setPwaInstalled(true);
+                } else {
+                  setPwaInstalled(true);
+                }
+              }}
+              className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-[#93C5FD] border border-[#334155] hover:border-[#4F46E5] rounded-lg transition-colors whitespace-nowrap"
+            >
+              <Download className="w-3 h-3" />
+              {isUiAr ? 'تثبيت التطبيق' : 'Install App'}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
+            className="px-4 py-1.5 text-xs font-semibold text-[#0B1120] bg-white hover:bg-[#EEF2FF] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            {ctaBtnLabel}
+          </button>
+        </div>
       </div>
 
+      {/* Shoppable Link-in-Bio Mode (Instagram/TikTok Mobile-First Grid!) */}
+      {bioMode && (
+        <div dir={isSiteAr ? 'rtl' : 'ltr'} className="flex-1 bg-gradient-to-b from-[#0B1120] via-[#111827] to-[#1E1B4B] py-10 px-4">
+          <div className="max-w-md mx-auto space-y-5">
+            <div className="text-center text-white space-y-2">
+              <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-l from-[#2563EB] to-[#6D28D9] flex items-center justify-center text-2xl font-extrabold shadow-xl">
+                {project.analysis.brandName.slice(0, 2).toUpperCase()}
+              </div>
+              <h1 className="text-xl font-extrabold">{project.analysis.brandName}</h1>
+              <p className="text-xs text-[#CBD5E1]">{project.analysis.businessCategory}</p>
+              <span className="inline-block px-2.5 py-0.5 text-[11px] font-bold rounded bg-white/10 text-[#93C5FD]">
+                {VERTICAL_MODE_META[verticalMode][isSiteAr ? 'arBadge' : 'enBadge']}
+              </span>
+              <div className="flex justify-center gap-2 pt-2">
+                {whatsAppHref && (
+                  <a
+                    href={whatsAppHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2 text-xs font-bold rounded-full bg-[#16A34A] text-white inline-flex items-center gap-1.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    {isSiteAr ? 'واتساب' : 'WhatsApp'}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setBioMode(false)}
+                  className="px-4 py-2 text-xs font-bold rounded-full bg-white text-[#0B1120]"
+                >
+                  {isSiteAr ? 'افتح المتجر الكامل' : 'Full Store'}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {project.products.map((prod, idx) => {
+                const spanFull = project.products.length % 2 === 1 && idx === project.products.length - 1;
+                return (
+                  <div
+                    key={prod.id}
+                    className={`bg-white rounded-2xl overflow-hidden shadow-lg flex flex-col ${spanFull ? 'col-span-2' : ''}`}
+                  >
+                    <div className={`${spanFull ? 'aspect-[16/9]' : 'aspect-square'} relative bg-slate-100`}>
+                      <SafeImage src={prod.images[0] || project.pages.heroImage} alt={prod.name} className="w-full h-full object-cover" />
+                      {!isWebsite && (
+                        <span className="absolute bottom-2 start-2 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0B1120]/85 text-white">
+                          {formatCurrencyPriceLocalized(prod.price, prod.currency, isSiteAr)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3 flex flex-col gap-2 flex-1">
+                      <p dir="auto" className="text-xs font-bold text-[#0B1120] line-clamp-2">{prod.name}</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBioMode(false);
+                          openProduct(prod, !isWebsite);
+                        }}
+                        className="mt-auto w-full py-2 text-[11px] font-bold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] rounded-lg"
+                      >
+                        {isWebsite ? (isSiteAr ? 'التفاصيل' : 'Details') : isSiteAr ? 'اطلب الآن' : 'Buy Now'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Commerce Mode (TikTok / Instagram Live numbered codes & 5-minute reservation countdown!) */}
+      {liveMode && !isWebsite && (
+        <div dir={isSiteAr ? 'rtl' : 'ltr'} className="flex-1 bg-[#0B1120] text-white py-8 px-4 sm:px-6">
+          <div className="max-w-5xl mx-auto space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-l from-[#1E1B4B] to-[#0F172A] border border-white/10">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-rose-300">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
+                  {isSiteAr ? `بث مباشر — ${project.analysis.brandName}` : `LIVE DROP — ${project.analysis.brandName}`}
+                </div>
+                <h1 className="text-xl sm:text-2xl font-extrabold">
+                  {isSiteAr ? 'اكتب كود القطعة أو اضغط عليها للحجز السريع' : 'Enter a drop code or tap an item to claim'}
+                </h1>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="px-4 py-2 rounded-xl bg-black/40 border border-rose-400/40 text-center">
+                  <p className="text-[10px] text-rose-200 flex items-center justify-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {isSiteAr ? 'مؤقت الحجز' : 'Hold timer'}
+                  </p>
+                  <p className="text-xl font-black tabular-nums text-white">{formatLiveTimer(liveSecondsLeft)}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLiveMode(false)}
+                  className="px-3.5 py-2 rounded-xl bg-white text-[#0B1120] text-xs font-bold"
+                >
+                  {isSiteAr ? 'المتجر الكامل' : 'Full Store'}
+                </button>
+              </div>
+            </div>
+
+            {/* Fast Code Lookup */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const match = findProductByLiveCode(project.products, liveCodeInput);
+                if (match) {
+                  setLiveMode(false);
+                  openProduct(match.product, true);
+                }
+              }}
+              className="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-[#111827] border border-white/10"
+            >
+              <input
+                type="text"
+                dir="auto"
+                value={liveCodeInput}
+                onChange={(e) => setLiveCodeInput(e.target.value)}
+                placeholder={isSiteAr ? 'اكتب الكود (#1، #2...)' : 'Type code (#1, #2...)'}
+                className="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl bg-[#0B1120] border border-[#334155] text-sm text-white text-start focus:outline-none focus:border-[#6D28D9]"
+              />
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold"
+              >
+                {isSiteAr ? 'احجز الكود فوراً' : 'Claim Code Now'}
+              </button>
+            </form>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {project.products.map((prod, idx) => (
+                <div
+                  key={prod.id}
+                  className="rounded-2xl bg-[#111827] border border-white/10 overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[4/3] relative bg-slate-900">
+                    <SafeImage
+                      src={prod.images[0] || project.pages.heroImage}
+                      alt={prod.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-2.5 start-2.5 px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white shadow-lg">
+                      #{idx + 1}
+                    </span>
+                    <span className="absolute bottom-2.5 end-2.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#0B1120]/85 text-white tabular-nums">
+                      {formatMarketPrice(prod.price, prod.currency)}
+                    </span>
+                  </div>
+                  <div className="p-4 flex flex-col gap-3 flex-1">
+                    <p dir="auto" className="text-sm font-bold text-white line-clamp-2">{prod.name}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLiveMode(false);
+                        openProduct(prod, true);
+                      }}
+                      className="mt-auto w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white hover:opacity-95"
+                    >
+                      {isSiteAr ? `اطلب كود #${idx + 1} الآن` : `Claim #${idx + 1} Now`}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Rendered Independent Storefront / Website */}
-      <div className="flex-1">
+      <div className={`flex-1 ${bioMode || liveMode ? 'hidden' : ''}`}>
+        {affiliateCode && !isWebsite && (
+          <div className="bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-center py-2 px-4 text-xs font-bold">
+            {isSiteAr
+              ? `أنت تتسوق عبر متجر صانع المحتوى بكود: ${affiliateCode}`
+              : `Shopping via creator store code: ${affiliateCode}`}
+          </div>
+        )}
         <div
           dir={isSiteAr ? 'rtl' : 'ltr'}
           style={{
             backgroundColor: colors.surface,
             color: colors.text,
-            fontFamily: isSiteAr ? '"Cairo", "Tajawal", ui-sans-serif, system-ui, sans-serif' : undefined,
+            fontFamily: isSiteAr ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif' : undefined,
           }}
           className={`min-h-[calc(100vh-52px)] flex flex-col transition-all duration-200 ${frameWidthClass}`}
         >
+          {/* Seasonal Campaign Banner */}
+          {commerce.seasonalPack && commerce.seasonalPack !== 'none' && (() => {
+            const season = SEASONAL_PACKS[commerce.seasonalPack];
+            return (
+              <div className={`bg-gradient-to-l ${season.bgClass} text-white px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-bold`}>
+                <span className="px-2 py-0.5 rounded bg-white/20 text-[10.5px]">
+                  {isSiteAr ? season.badgeAr : season.badgeEn}
+                </span>
+                <span>{isSiteAr ? season.bannerAr : season.bannerEn}</span>
+                <span className="px-2 py-0.5 rounded-full bg-black/25 text-[10.5px]">
+                  {isSiteAr ? `متبقي ${season.countdownHours}:00:00` : `${season.countdownHours}h left`}
+                </span>
+              </div>
+            );
+          })()}
+
           {/* Announcement */}
-          {project.pages.announcementText && (
+          {(project.pages.announcementText || (!isWebsite && commerce.coupons.some((c) => c.active))) && (
             <div
               style={{ backgroundColor: colors.primary }}
-              className="text-white text-xs text-center py-2 px-4"
+              className="text-white text-xs text-center py-2 px-4 font-medium"
             >
               {project.pages.announcementText}
+              {!isWebsite && commerce.coupons.some((c) => c.active) && (
+                <span className="ms-2 opacity-90">
+                  · {isSiteAr ? `كود خصم ${commerce.coupons.find((c) => c.active)?.code}` : `Use code ${commerce.coupons.find((c) => c.active)?.code}`}
+                </span>
+              )}
             </div>
           )}
 
@@ -397,9 +1610,12 @@ export function StorePreview({
             ) : (
               <button
                 type="button"
-                onClick={() => setBagOpen(true)}
+                onClick={() => {
+                  setBagStep('bag');
+                  setBagOpen(true);
+                }}
                 aria-label={isSiteAr ? `افتح سلة التسوق (${bagCount})` : `Open shopping bag with ${bagCount} items`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap px-3 py-1.5 rounded-lg border border-black/15 hover:bg-black/5"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span className="font-mono text-xs tabular-nums">{bagCount}</span>
@@ -407,7 +1623,7 @@ export function StorePreview({
             )}
           </header>
 
-          {/* Compact mobile/tablet-frame navigation strip */}
+          {/* Mobile navigation strip */}
           <nav
             aria-label={isSiteAr ? 'صفحات الموقع' : 'Storefront pages'}
             className={`${viewport === 'mobile' ? 'flex' : 'flex sm:hidden'} items-center gap-5 px-6 py-2.5 border-b border-black/10 text-xs overflow-x-auto`}
@@ -463,6 +1679,16 @@ export function StorePreview({
                       >
                         {project.pages.heroCtaText}
                       </button>
+                      {!isWebsite && (
+                        <button
+                          type="button"
+                          onClick={() => setStorePage('track')}
+                          className="px-4 py-3 text-sm font-medium border border-black/20 rounded-md hover:bg-black/5 inline-flex items-center gap-1.5"
+                        >
+                          <Package className="w-4 h-4" />
+                          {isSiteAr ? 'تتبع طلبك' : 'Track Order'}
+                        </button>
+                      )}
                       {whatsAppHref && (
                         <a
                           href={whatsAppHref}
@@ -533,9 +1759,29 @@ export function StorePreview({
                           {p.name}
                         </button>
                         {!isWebsite && (
-                          <p className="text-sm font-mono tabular-nums mt-1 opacity-80">
-                            {formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}
-                          </p>
+                          <>
+                            <p className="text-sm font-mono tabular-nums mt-1 opacity-80">
+                              {formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}
+                            </p>
+                            <div className="flex gap-2 mt-3">
+                              <button
+                                type="button"
+                                onClick={() => addToBag(p, p.variations[0] || '')}
+                                className="flex-1 py-2 text-xs font-semibold border border-black/20 rounded-lg hover:bg-black/5"
+                              >
+                                {isSiteAr ? 'أضف للسلة' : 'Add to bag'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openProduct(p, true)}
+                                style={{ backgroundColor: colors.primary }}
+                                className="px-3 py-2 text-xs font-bold text-white rounded-lg hover:opacity-90 inline-flex items-center gap-1"
+                              >
+                                <Zap className="w-3 h-3" />
+                                {isSiteAr ? 'اطلب فوراً' : 'Buy now'}
+                              </button>
+                            </div>
+                          </>
                         )}
                       </div>
                     ))}
@@ -563,8 +1809,8 @@ export function StorePreview({
                     </div>
                     <div className="space-y-4">
                       <p className="text-xs opacity-60">{isSiteAr ? 'حكايتنا' : 'Our Story'}</p>
-                      <h2 className={`text-3xl font-bold ${headingFont}`}>{project.pages.aboutTitle}</h2>
-                      <p className="text-sm leading-relaxed opacity-80">{resolvedPreview.aboutStory}</p>
+                      <h2 dir="auto" className={`text-3xl font-bold ${headingFont}`}>{project.pages.aboutTitle}</h2>
+                      <p dir="auto" className="text-sm leading-relaxed opacity-80">{resolvedPreview.aboutStory}</p>
                       <button
                         type="button"
                         onClick={() => setStorePage('about')}
@@ -577,6 +1823,109 @@ export function StorePreview({
                     </div>
                   </div>
                 </section>
+
+                {/* Verified Customer Reviews */}
+                {commerce.reviews && commerce.reviews.length > 0 && (
+                  <section className="max-w-6xl mx-auto px-6 py-12 space-y-6">
+                    <div className="flex items-end justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold opacity-60">
+                          {isSiteAr ? 'آراء عملائنا الحقيقيين' : 'Customer Reviews'}
+                        </p>
+                        <h2 className={`text-2xl font-bold ${headingFont}`}>
+                          {isSiteAr ? 'ماذا يقول المشترون؟' : 'What Buyers Say'}
+                        </h2>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      {commerce.reviews.slice(0, 6).map((rev) => (
+                        <div
+                          key={rev.id}
+                          className="p-5 rounded-2xl bg-white border border-black/10 space-y-2.5 text-slate-900"
+                        >
+                          <div className="flex items-center gap-0.5 text-amber-500">
+                            {Array.from({ length: Math.max(1, Math.min(5, rev.rating)) }).map((_, i) => (
+                              <Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
+                            ))}
+                          </div>
+                          <p className="text-xs leading-relaxed text-slate-700">{rev.comment}</p>
+                          <p className="text-[11px] font-bold text-slate-900">
+                            {rev.authorName} · <span className="font-normal text-slate-500">{rev.city}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                {/* Complete the Look / Outfit Builder (Brand OS) */}
+                {!isWebsite && commerce.outfitBuilderEnabled !== false && previewItems.length >= 2 && (() => {
+                  const bundleItems = previewItems.slice(0, 3);
+                  const calc = calculateOutfitBundle(
+                    bundleItems,
+                    commerce.outfitDiscountPercent ?? 15
+                  );
+                  return (
+                    <section className="max-w-6xl mx-auto px-6 pb-14">
+                      <div className="rounded-3xl bg-[#0B1120] text-white p-6 sm:p-8 space-y-6 border border-white/10">
+                        <div className="flex flex-wrap items-end justify-between gap-4">
+                          <div className="space-y-1">
+                            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#93C5FD]">
+                              <Layers className="w-4 h-4" />
+                              {isSiteAr
+                                ? `وفّر ${commerce.outfitDiscountPercent ?? 15}% مع اللوك الكامل`
+                                : `Save ${commerce.outfitDiscountPercent ?? 15}% on the Complete Look`}
+                            </p>
+                            <h2 className={`text-2xl font-extrabold ${headingFont}`}>
+                              {isSiteAr ? 'نسّق اللوك الكامل بضغطة واحدة' : 'Complete the Look'}
+                            </h2>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-4">
+                            <div className="text-end">
+                              <p className="text-xs line-through text-slate-400 tabular-nums">
+                                {formatMarketPrice(calc.regularTotal)}
+                              </p>
+                              <p className="text-2xl font-black text-white tabular-nums">
+                                {formatMarketPrice(calc.finalTotal)}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                bundleItems.forEach((item, i) => {
+                                  addToBag(item, item.variations[0] || '', i === bundleItems.length - 1);
+                                });
+                              }}
+                              className="px-5 py-3 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-extrabold hover:opacity-95 whitespace-nowrap"
+                            >
+                              {isSiteAr ? 'أضف اللوك كامل للسلة' : 'Add Full Look to Bag'}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          {bundleItems.map((it) => (
+                            <div
+                              key={it.id}
+                              className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden flex items-center gap-3 p-3"
+                            >
+                              <SafeImage
+                                src={it.images[0] || project.pages.heroImage}
+                                alt={it.name}
+                                className="w-16 h-16 rounded-xl object-cover shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <p dir="auto" className="text-xs font-bold text-white truncate">{it.name}</p>
+                                <p className="text-[11px] font-semibold text-[#93C5FD] tabular-nums">
+                                  {formatMarketPrice(it.price, it.currency)}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </section>
+                  );
+                })()}
               </>
             )}
 
@@ -611,7 +1960,40 @@ export function StorePreview({
                       </button>
                     ))}
                   </div>
+                  {verticalMode === 'fashion_sizing' && (
+                    <button
+                      type="button"
+                      onClick={() => setSizeGuideOpen((prev) => !prev)}
+                      className="text-xs font-bold text-[#4F46E5] underline underline-offset-4"
+                    >
+                      {isSiteAr ? 'جدول المقاسات' : 'Size Guide'}
+                    </button>
+                  )}
+                  {verticalMode === 'restaurant_qr' && (
+                    <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-[#EEF2FF] text-[#4F46E5]">
+                      {isSiteAr ? 'منيو QR سريع' : 'QR Menu Ready'}
+                    </span>
+                  )}
                 </div>
+                {sizeGuideOpen && verticalMode === 'fashion_sizing' && (
+                  <div className="p-4 rounded-xl bg-white border border-[#CBD5E1] text-xs overflow-x-auto">
+                    <table className="w-full text-start">
+                      <thead>
+                        <tr className="border-b border-[#E2E8F0] text-[#475569]">
+                          <th className="py-1.5 text-start">{isSiteAr ? 'المقاس' : 'Size'}</th>
+                          <th className="py-1.5 text-start">{isSiteAr ? 'الوزن (كجم)' : 'Weight (kg)'}</th>
+                          <th className="py-1.5 text-start">{isSiteAr ? 'الطول (سم)' : 'Length (cm)'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E8F0]">
+                        <tr><td className="py-1.5 font-bold">M</td><td>55 – 70</td><td>68</td></tr>
+                        <tr><td className="py-1.5 font-bold">L</td><td>70 – 85</td><td>71</td></tr>
+                        <tr><td className="py-1.5 font-bold">XL</td><td>85 – 100</td><td>74</td></tr>
+                        <tr><td className="py-1.5 font-bold">XXL</td><td>100 – 115</td><td>77</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 <div
                   className={
                     viewport === 'mobile'
@@ -637,21 +2019,557 @@ export function StorePreview({
                         )}
                       </p>
                       <h2 className="text-base font-semibold mt-0.5">{p.name}</h2>
-                      {!isWebsite && (
-                        <p className="text-sm font-mono tabular-nums mt-1 mb-3 opacity-85">
-                          {formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}
-                        </p>
+                      {!isWebsite && (() => {
+                        const badge = getStockBadge(p, isSiteAr);
+                        return (
+                          <div className="mt-1 mb-3 flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-mono tabular-nums opacity-85">
+                              {formatMarketPrice(p.price, p.currency)}
+                            </p>
+                            {badge.show && (
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  badge.tone === 'amber'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : badge.tone === 'rose'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-[#EEF2FF] text-[#4F46E5]'
+                                }`}
+                              >
+                                {badge.text}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
+                      {isWebsite ? (
+                        <button
+                          type="button"
+                          onClick={() => openProduct(p)}
+                          className="mt-auto py-2.5 text-xs font-semibold border border-black/20 rounded-md hover:bg-black/5"
+                        >
+                          {isSiteAr ? 'شوف التفاصيل' : 'View Details'}
+                        </button>
+                      ) : (
+                        <div className="mt-auto flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => addToBag(p, p.variations[0] || '')}
+                            className="flex-1 py-2.5 text-xs font-semibold border border-black/20 rounded-md hover:bg-black/5"
+                          >
+                            {isSiteAr ? 'أضف للسلة' : 'Add to bag'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openProduct(p, true)}
+                            style={{ backgroundColor: colors.primary }}
+                            className="px-3.5 py-2.5 text-xs font-bold text-white rounded-md hover:opacity-90 inline-flex items-center gap-1"
+                          >
+                            <Zap className="w-3.5 h-3.5" />
+                            {isSiteAr ? 'صفحة بيع' : 'Quick Buy'}
+                          </button>
+                        </div>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => openProduct(p)}
-                        className="mt-auto py-2.5 text-xs font-semibold border border-black/20 rounded-md hover:bg-black/5"
-                      >
-                        {isSiteAr ? 'شوف التفاصيل' : 'View Details'}
-                      </button>
                     </article>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {/* SINGLE PRODUCT LANDING PAGE FUNNEL (Built for FB/TikTok Ads!) */}
+            {storePage === 'funnel' && selectedProduct && !isWebsite && (
+              <section className="max-w-5xl mx-auto px-6 py-10 space-y-6">
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setStorePage('shop')}
+                    className="text-xs font-medium opacity-70 hover:opacity-100 inline-flex items-center gap-1"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                    {isSiteAr ? 'رجوع لكل المنتجات' : 'Back to shop'}
+                  </button>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                    {isSiteAr ? 'عرض شراء مباشر · دفع عند الاستلام' : 'Direct Offer · Cash on Delivery'}
+                  </span>
+                </div>
+
+                <div className={`grid ${viewport === 'mobile' ? 'grid-cols-1 gap-6' : 'grid-cols-1 lg:grid-cols-12 gap-8 items-start'}`}>
+                  <div className="lg:col-span-6 space-y-4">
+                    <div className="aspect-[4/3] relative rounded-2xl overflow-hidden bg-black/5 border border-black/10">
+                      <SafeImage
+                        src={selectedProduct.images[0]}
+                        alt={selectedProduct.name}
+                        className="w-full h-full object-cover"
+                        fallbackTitle={selectedProduct.name}
+                      />
+                      {verticalMode === 'custom_gift' && customEngravingText.trim() && (
+                        <div className="absolute inset-x-6 bottom-5 px-4 py-2.5 rounded-xl bg-[#0B1120]/85 backdrop-blur text-center border border-amber-300/60 shadow-xl">
+                          <p className="text-[10px] text-amber-200 font-semibold">
+                            {isSiteAr ? 'معاينة الحفر / الاسم المطبوع' : 'Live Engraving Preview'}
+                          </p>
+                          <p dir="auto" className="text-base font-extrabold text-amber-100 mt-0.5">
+                            {customEngravingText}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                      <div className="p-3 rounded-xl bg-white/80 border border-black/10">
+                        <Truck className="w-4 h-4 mx-auto mb-1 text-emerald-700" />
+                        {isSiteAr ? 'شحن لجميع المحافظات' : 'All Egypt delivery'}
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/80 border border-black/10">
+                        <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-emerald-700" />
+                        {isSiteAr ? 'معاينة قبل الاستلام' : 'Inspect on delivery'}
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/80 border border-black/10">
+                        <MessageCircle className="w-4 h-4 mx-auto mb-1 text-emerald-700" />
+                        {isSiteAr ? 'دعم واتساب سريع' : 'Fast WhatsApp help'}
+                      </div>
+                    </div>
+                    <div className="p-4 rounded-xl bg-white/75 border border-black/10 space-y-1.5">
+                      <p className="text-xs font-bold">{isSiteAr ? 'وصف المنتج' : 'Product details'}</p>
+                      <p dir="auto" className="text-xs opacity-80 leading-relaxed">{selectedProduct.description}</p>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-6 p-6 rounded-2xl bg-white border border-black/10 shadow-sm space-y-4">
+                    <div>
+                      <p className="text-xs opacity-60">{selectedProduct.category}</p>
+                      <h1 dir="auto" className={`text-2xl font-extrabold mt-0.5 ${headingFont}`}>{selectedProduct.name}</h1>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <p className={`text-2xl font-black tabular-nums ${isSiteAr ? '' : 'font-mono'}`} style={{ color: colors.primary }}>
+                          {formatMarketPrice(selectedProduct.price, selectedProduct.currency)}
+                        </p>
+                        {(() => {
+                          const badge = getStockBadge(selectedProduct, isSiteAr);
+                          if (!badge.show) return null;
+                          return (
+                            <span
+                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                badge.tone === 'amber'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : badge.tone === 'rose'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : 'bg-[#EEF2FF] text-[#4F46E5]'
+                              }`}
+                            >
+                              {badge.text}
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    </div>
+
+                    {activeMarket !== 'EG' && (
+                      <div className="p-2.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] space-y-1">
+                        <p className="text-[10.5px] font-bold text-[#312E81]">
+                          {isSiteAr
+                            ? `طرق الدفع المتاحة في ${MARKET_REGIONS[activeMarket].ar}:`
+                            : `Available payments in ${MARKET_REGIONS[activeMarket].en}:`}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(isSiteAr
+                            ? MARKET_REGIONS[activeMarket].paymentsAr
+                            : MARKET_REGIONS[activeMarket].paymentsEn
+                          ).map((pm) => (
+                            <span key={pm} className="px-2 py-0.5 rounded bg-white text-[10px] font-bold text-[#0B1120] border border-[#CBD5E1]">
+                              {pm}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedProduct.variations.length > 0 && (
+                      <div>
+                        <p className="text-xs font-bold mb-1.5">{isSiteAr ? 'اختار المقاس / اللون' : 'Choose option'}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedProduct.variations.map((v) => (
+                            <button
+                              key={v}
+                              type="button"
+                              onClick={() => setSelectedVariant(v)}
+                              className={`px-3.5 py-2 text-xs font-bold rounded-lg border ${
+                                selectedVariant === v
+                                  ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                                  : 'border-black/15 opacity-75'
+                              }`}
+                            >
+                              <span dir="auto">{v}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Tiered Quantity Bundles */}
+                    {commerce.bundlesEnabled !== false && (selectedProduct.price || 0) > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold">
+                          {isSiteAr ? 'عروض التوفير (اختار الباقة)' : 'Bundle & Save'}
+                        </p>
+                        <div className="space-y-1.5">
+                          {activeBundles.map((b) => {
+                            const priceInfo = calculateTieredBundlePrice(funnelUnitPrice, b);
+                            const active = selectedBundleQty === b.qty;
+                            return (
+                              <button
+                                key={b.qty}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedBundleQty(b.qty);
+                                  setFunnelQty(b.qty);
+                                }}
+                                className={`w-full p-3 rounded-xl border text-start flex items-center justify-between gap-2 transition-all ${
+                                  active
+                                    ? 'border-[#4F46E5] bg-[#EEF2FF] ring-2 ring-[#4F46E5]/20'
+                                    : 'border-black/15 bg-white hover:border-[#4F46E5]/40'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                                      active ? 'border-[#4F46E5]' : 'border-slate-300'
+                                    }`}
+                                  >
+                                    {active && <span className="w-2 h-2 rounded-full bg-[#4F46E5]" />}
+                                  </span>
+                                  <div>
+                                    <p className="text-xs font-bold text-[#0B1120]">
+                                      {isSiteAr ? b.labelAr : b.labelEn}
+                                    </p>
+                                    {priceInfo.savings > 0 && (
+                                      <p className="text-[10.5px] font-semibold text-emerald-700">
+                                        {isSiteAr
+                                          ? `توفير ${formatMarketPrice(priceInfo.savings)}`
+                                          : `Save ${formatMarketPrice(priceInfo.savings)}`}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="text-end">
+                                  <p className="text-xs font-extrabold text-[#0B1120]">
+                                    {formatMarketPrice(priceInfo.finalTotal)}
+                                  </p>
+                                  {priceInfo.savings > 0 && (
+                                    <p className="text-[10px] line-through text-slate-400">
+                                      {formatMarketPrice(priceInfo.regularTotal)}
+                                    </p>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Digital Courses Instant Delivery Zero-Shipping Badge */}
+                    {verticalMode === 'digital_courses' && (
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2">
+                        <Zap className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span>
+                          {isSiteAr
+                            ? 'منتج رقمي فوري — الشحن مجاني (0 ج.م) ويصلك رابط الوصول فوراً بعد التأكيد.'
+                            : 'Instant digital access — zero shipping fee, delivered immediately after confirmation.'}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Custom Name / Engraving Input (when verticalMode === 'custom_gift') */}
+                    {verticalMode === 'custom_gift' && (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                        <label className="text-xs font-bold text-amber-900 block">
+                          {isSiteAr ? 'اكتب الاسم أو الجملة للحفر المباشر على الهدية' : 'Custom Name / Engraving Text'}
+                        </label>
+                        <input
+                          type="text"
+                          value={customEngravingText}
+                          onChange={(e) => setCustomEngravingText(e.target.value.slice(0, 40))}
+                          placeholder={isSiteAr ? 'مثال: سارة ❤️ أو 2026' : 'e.g. Sara or 2026'}
+                          className="w-full px-3 py-2 text-xs border border-amber-300 rounded-lg bg-white text-slate-900"
+                        />
+                      </div>
+                    )}
+
+                    {/* Group Buy Toggle (اشترِ مع صاحبك ووفّر) */}
+                    {commerce.groupBuyEnabled !== false && (selectedProduct.price || 0) > 0 && (
+                      <div className="p-3 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF]/60 space-y-2">
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setIsGroupBuy(false)}
+                            className={`py-2 px-2 rounded-lg text-[11px] font-bold border transition-colors ${
+                              !isGroupBuy
+                                ? 'bg-white border-[#4F46E5] text-[#4F46E5]'
+                                : 'bg-transparent border-transparent text-slate-600'
+                            }`}
+                          >
+                            {isSiteAr ? 'شراء فردي' : 'Buy Alone'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsGroupBuy(true);
+                              setAcceptedOfferPrice(null);
+                            }}
+                            className={`py-2 px-2 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center gap-1 transition-colors ${
+                              isGroupBuy
+                                ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white border-transparent'
+                                : 'bg-white border-[#C7D2FE] text-[#312E81]'
+                            }`}
+                          >
+                            <Users className="w-3.5 h-3.5" />
+                            {isSiteAr
+                              ? `مع صاحبك (-${commerce.groupBuyDiscountPercent ?? 20}%)`
+                              : `Group Buy (-${commerce.groupBuyDiscountPercent ?? 20}%)`}
+                          </button>
+                        </div>
+                        {isGroupBuy && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#312E81]">
+                            <span>
+                              {isSiteAr
+                                ? `وفّرت ${formatMarketPrice(groupBuyCalc.savings)}! شارك الرابط مع صديق:`
+                                : `Save ${formatMarketPrice(groupBuyCalc.savings)}! Invite a friend:`}
+                            </span>
+                            <a
+                              href={`https://wa.me/?text=${encodeURIComponent(
+                                `${isSiteAr ? 'تعالى نطلب سوا بخصم جماعي' : 'Join my group buy deal'}: ${window.location.origin}/?preview=${encodeURIComponent(project.preview.slug)}&group=${encodeURIComponent(selectedProduct.id)}`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white font-bold inline-flex items-center gap-1"
+                            >
+                              <MessageCircle className="w-3 h-3" />
+                              {isSiteAr ? 'دعوة واتساب' : 'Invite on WhatsApp'}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Smart Bargaining (Make an Offer) */}
+                    {commerce.makeOfferEnabled !== false && !isGroupBuy && (selectedProduct.price || 0) > 0 && (
+                      <div className="rounded-xl border border-black/15 bg-[#F8FAFC] p-3 space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => setOfferOpen((v) => !v)}
+                          className="w-full flex items-center justify-between text-xs font-bold text-[#0B1120]"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <Handshake className="w-4 h-4 text-[#4F46E5]" />
+                            {isSiteAr ? 'فصال ذكي — قدّم عرض سعر بنفسك' : 'Make an Offer (Smart Bargaining)'}
+                          </span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${offerOpen ? 'rotate-180' : ''}`} />
+                        </button>
+                        {offerOpen && (
+                          <div className="space-y-2 pt-1">
+                            <div className="flex gap-2">
+                              <input
+                                type="number"
+                                min={1}
+                                value={offerInput}
+                                onChange={(e) => setOfferInput(e.target.value)}
+                                placeholder={isSiteAr ? 'اكتب السعر اللي يناسبك' : 'Your price offer'}
+                                className="flex-1 px-3 py-1.5 text-xs border border-[#CBD5E1] rounded-lg bg-white text-slate-900"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const res = evaluateOffer(
+                                    rawFunnelSubtotal,
+                                    Number(offerInput),
+                                    commerce.makeOfferMinPercent ?? 75
+                                  );
+                                  setOfferResult(res);
+                                  if (res.status === 'accepted') {
+                                    setAcceptedOfferPrice(res.finalPrice);
+                                  }
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-[#0B1120] text-white text-xs font-bold shrink-0"
+                              >
+                                {isSiteAr ? 'أرسل العرض' : 'Send Offer'}
+                              </button>
+                            </div>
+                            {offerResult && (
+                              <div
+                                className={`p-2.5 rounded-lg text-[11px] font-semibold flex flex-wrap items-center justify-between gap-2 ${
+                                  offerResult.status === 'accepted'
+                                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                    : 'bg-amber-50 text-amber-900 border border-amber-200'
+                                }`}
+                              >
+                                <span>{isSiteAr ? offerResult.messageAr : offerResult.messageEn}</span>
+                                {offerResult.status === 'counter' && offerResult.counterPrice && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setAcceptedOfferPrice(offerResult.counterPrice!);
+                                      setOfferResult({
+                                        status: 'accepted',
+                                        finalPrice: offerResult.counterPrice!,
+                                        messageAr: `تم تثبيت السعر على ${offerResult.counterPrice}!`,
+                                        messageEn: `Price locked at ${offerResult.counterPrice}!`,
+                                      });
+                                    }}
+                                    className="px-2.5 py-1 rounded bg-[#4F46E5] text-white text-[10.5px] font-bold"
+                                  >
+                                    {isSiteAr ? 'اقبل العرض الوسط' : 'Accept Counter'}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {confirmedOrder
+                      ? renderOrderConfirmationCard(confirmedOrder, () => setConfirmedOrder(null))
+                      : renderCheckoutFormFields(
+                          funnelSubtotal,
+                          funnelTotals,
+                          selectedProduct.availability === 'preorder'
+                            ? isSiteAr
+                              ? `حجز مسبق الآن — ${formatMarketPrice(funnelTotals.total)}`
+                              : `Pre-order Now — ${formatMarketPrice(funnelTotals.total)}`
+                            : isSiteAr
+                              ? `أكد طلبك الآن — ${formatMarketPrice(funnelTotals.total)}`
+                              : `Confirm Order — ${formatMarketPrice(funnelTotals.total)}`,
+                          () =>
+                            void submitOrder(
+                              [
+                                {
+                                  productId: selectedProduct.id,
+                                  name: selectedProduct.name,
+                                  variant: selectedVariant,
+                                  qty: funnelQty,
+                                  unitPrice:
+                                    commerce.bundlesEnabled !== false
+                                      ? bundleCalc.effectiveUnitPrice
+                                      : selectedProduct.price || 0,
+                                },
+                              ],
+                              'funnel'
+                            )
+                        )}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* ORDER TRACKING BY PHONE NUMBER */}
+            {storePage === 'track' && !isWebsite && (
+              <section className="max-w-2xl mx-auto px-6 py-12 space-y-6">
+                <div className="text-center space-y-2">
+                  <Package className="w-10 h-10 mx-auto opacity-75" />
+                  <h1 className={`text-3xl font-bold ${headingFont}`}>
+                    {isSiteAr ? 'تتبع حالة طلبك' : 'Track Your Order'}
+                  </h1>
+                  <p className="text-xs opacity-75">
+                    {isSiteAr
+                      ? 'اكتب رقم الموبايل اللي طلبت بيه وشوف حالة الأوردر فوراً من غير تسجيل دخول.'
+                      : 'Enter the phone number used at checkout to check your live order status.'}
+                  </p>
+                </div>
+
+                <form onSubmit={handleTrackSubmit} className="flex gap-2 p-2 rounded-2xl bg-white border border-black/15">
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    required
+                    value={trackPhone}
+                    onChange={(e) => setTrackPhone(e.target.value)}
+                    placeholder="01001234567"
+                    className={`flex-1 px-3 py-2 text-sm focus:outline-none text-slate-900 ${isSiteAr ? 'text-right' : ''}`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={trackBusy}
+                    style={{ backgroundColor: colors.primary }}
+                    className="px-5 py-2.5 text-xs font-bold text-white rounded-xl inline-flex items-center gap-1.5"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    {isSiteAr ? (trackBusy ? 'جاري البحث...' : 'ابحث') : trackBusy ? 'Searching...' : 'Track'}
+                  </button>
+                </form>
+
+                {trackError && (
+                  <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
+                    {trackError}
+                  </p>
+                )}
+
+                {trackResults !== null && trackResults.length === 0 && (
+                  <p className="text-sm text-center opacity-70 py-8">
+                    {isSiteAr ? 'مفيش طلبات مسجلة بالرقم ده لسه.' : 'No orders found for this phone number yet.'}
+                  </p>
+                )}
+
+                {trackResults && trackResults.length > 0 && (
+                  <div className="space-y-4">
+                    {commerce.loyaltyEnabled !== false && loyaltyInfo && loyaltyInfo.pointsEarned > 0 && (
+                      <div className="p-4 rounded-2xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] font-semibold opacity-90">
+                            {isSiteAr ? 'رصيد نقاط الولاء الخاص بك' : 'Your Loyalty Points Balance'}
+                          </p>
+                          <p className="text-lg font-extrabold">
+                            {isSiteAr
+                              ? `${loyaltyInfo.pointsEarned} نقطة = ${loyaltyInfo.creditValue} ج.م خصم`
+                              : `${loyaltyInfo.pointsEarned} pts = ${loyaltyInfo.creditValue} EGP credit`}
+                          </p>
+                        </div>
+                        <Gift className="w-7 h-7 opacity-90 shrink-0" />
+                      </div>
+                    )}
+                    {trackResults.map((ord) => {
+                      const steps = ['new', 'confirmed', 'shipped', 'delivered'] as const;
+                      const currentIdx = steps.indexOf(ord.status as (typeof steps)[number]);
+                      const meta = ORDER_STATUS_META[ord.status];
+                      return (
+                        <div key={ord.id} className="p-5 rounded-2xl bg-white border border-black/10 space-y-4 text-slate-900">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <p dir="ltr" className="font-mono text-sm font-black">#{ord.orderCode}</p>
+                              <p className="text-[11px] text-slate-500">{ord.governorate} · {ord.address}</p>
+                            </div>
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${meta.colorClass}`}>
+                              {meta[isSiteAr ? 'ar' : 'en']}
+                            </span>
+                          </div>
+
+                          {ord.status !== 'cancelled' && (
+                            <div className="grid grid-cols-4 gap-1.5 text-[10px] text-center">
+                              {steps.map((s, idx) => (
+                                <div key={s} className="space-y-1">
+                                  <div className={`h-1.5 rounded-full ${idx <= currentIdx ? 'bg-emerald-500' : 'bg-slate-200'}`} />
+                                  <span className={idx <= currentIdx ? 'font-bold text-slate-900' : 'text-slate-400'}>
+                                    {ORDER_STATUS_META[s][isSiteAr ? 'ar' : 'en']}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="text-xs border-t border-slate-100 pt-3 space-y-1">
+                            {ord.items.map((it, i) => (
+                              <div key={i} className="flex justify-between">
+                                <span>{it.name}{it.variant ? ` (${it.variant})` : ''} × {it.qty}</span>
+                                <span className="font-mono">{formatCurrencyPriceLocalized(it.unitPrice * it.qty, ord.currency, isSiteAr)}</span>
+                              </div>
+                            ))}
+                            <div className="flex justify-between font-bold pt-2 border-t border-slate-100">
+                              <span>{isSiteAr ? 'الإجمالي' : 'Total'}</span>
+                              <span className="font-mono">{formatCurrencyPriceLocalized(ord.total, ord.currency, isSiteAr)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             )}
 
@@ -710,7 +2628,7 @@ export function StorePreview({
                                   : 'border-black/15 opacity-75'
                               }`}
                             >
-                              {v}
+                              <span dir="auto">{v}</span>
                             </button>
                           ))}
                         </div>
@@ -728,14 +2646,24 @@ export function StorePreview({
                           {isSiteAr ? 'اطلب استشارة / عرض سعر' : 'Request Quote'}
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => addToBag(selectedProduct, selectedVariant)}
-                          style={{ backgroundColor: colors.primary }}
-                          className="flex-1 min-w-[180px] py-3 px-6 text-sm font-semibold text-white rounded-md hover:opacity-90"
-                        >
-                          {isSiteAr ? 'أضف للسلة' : 'Add to Bag'}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openProduct(selectedProduct, true)}
+                            style={{ backgroundColor: colors.primary }}
+                            className="flex-1 min-w-[170px] py-3 px-6 text-sm font-bold text-white rounded-md hover:opacity-90 inline-flex items-center justify-center gap-1.5"
+                          >
+                            <Zap className="w-4 h-4" />
+                            {isSiteAr ? 'اطلب الآن (دفع عند الاستلام)' : 'Buy Now (COD)'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => addToBag(selectedProduct, selectedVariant)}
+                            className="py-3 px-5 text-sm font-semibold border border-black/20 rounded-md hover:bg-black/5"
+                          >
+                            {isSiteAr ? 'أضف للسلة' : 'Add to Bag'}
+                          </button>
+                        </>
                       )}
                       {whatsAppHref && (
                         <a
@@ -783,21 +2711,12 @@ export function StorePreview({
                       : `Reach ${project.analysis.brandName} directly for product questions, bulk inquiries, or order assistance.`}
                   </p>
                   <div className="space-y-2 text-sm pt-2">
-                    <p>
-                      <strong>{isSiteAr ? 'المكان: ' : 'Location: '}</strong>
-                      {displayLocation}
-                    </p>
+                    <p><strong>{isSiteAr ? 'المكان: ' : 'Location: '}</strong>{displayLocation}</p>
                     {project.pages.contactEmail && (
-                      <p>
-                        <strong>{isSiteAr ? 'الإيميل: ' : 'Email: '}</strong>
-                        <span dir="ltr" className="inline-block">{project.pages.contactEmail}</span>
-                      </p>
+                      <p><strong>{isSiteAr ? 'الإيميل: ' : 'Email: '}</strong><span dir="ltr" className="inline-block">{project.pages.contactEmail}</span></p>
                     )}
                     {project.pages.contactPhone && (
-                      <p>
-                        <strong>{isSiteAr ? 'التليفون: ' : 'Phone: '}</strong>
-                        <span dir="ltr" className="inline-block">{project.pages.contactPhone}</span>
-                      </p>
+                      <p><strong>{isSiteAr ? 'التليفون: ' : 'Phone: '}</strong><span dir="ltr" className="inline-block">{project.pages.contactPhone}</span></p>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-3 pt-2">
@@ -859,7 +2778,7 @@ export function StorePreview({
             )}
           </div>
 
-          {/* Storefront Footer + Conversion Banner */}
+          {/* Storefront Footer */}
           <footer className="border-t border-black/10 mt-12">
             <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-75">
               <span>© {new Date().getFullYear()} {project.analysis.brandName} · {displayLocation}</span>
@@ -869,6 +2788,11 @@ export function StorePreview({
                     {isSiteAr ? 'إنستجرام' : 'Instagram'}
                   </a>
                 )}
+                {!isWebsite && (
+                  <button type="button" onClick={() => setStorePage('track')} className="hover:underline">
+                    {isSiteAr ? 'تتبع طلبك' : 'Track Order'}
+                  </button>
+                )}
                 <button type="button" onClick={() => setStorePage('faq')} className="hover:underline">
                   {isSiteAr ? 'الأسئلة الشائعة' : 'FAQ'}
                 </button>
@@ -877,38 +2801,108 @@ export function StorePreview({
                 </button>
               </div>
             </div>
-            <div className="bg-[#1B1023] text-white px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <span>
-                {isUiAr
-                  ? `عايز تطلق ${isWebsite ? 'موقعك التعريفي' : 'متجرك الإلكتروني'}؟ من تطوير ${agencyName}.`
-                  : `Want to launch your online store? Powered by ${agencyName}.`}
-              </span>
-              <button
-                type="button"
-                onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
-                className="px-4 py-1.5 font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-md whitespace-nowrap"
-              >
-                {ctaBtnLabel}
-              </button>
-            </div>
+            {!commerce.removeBranding && (
+              <div className="bg-[#0B1120] text-white px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <span>
+                  {commerce.whiteLabelEnabled && commerce.whiteLabelBrandName
+                    ? isUiAr
+                      ? `تم التصميم والتطوير بواسطة ${commerce.whiteLabelBrandName}.`
+                      : `Designed & built by ${commerce.whiteLabelBrandName}.`
+                    : isUiAr
+                      ? `عايز تطلق ${isWebsite ? 'موقعك التعريفي' : 'متجرك الإلكتروني'}؟ من تطوير ${agencyName}.`
+                      : `Want to launch your online store? Powered by ${agencyName}.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
+                  className="px-4 py-1.5 font-semibold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] rounded-md whitespace-nowrap"
+                >
+                  {ctaBtnLabel}
+                </button>
+              </div>
+            )}
           </footer>
         </div>
       </div>
 
-      {/* Bag Slide-Over (only for ecommerce stores) */}
+      {/* Floating WhatsApp Quick-Chat Button */}
+      {whatsAppHref && !bagOpen && (
+        <a
+          href={whatsAppHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={isSiteAr ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}
+          className="fixed bottom-20 end-5 z-30 w-12 h-12 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white shadow-xl flex items-center justify-center transition-transform hover:scale-105"
+        >
+          <MessageCircle className="w-6 h-6" />
+        </a>
+      )}
+
+      {/* Shopping Bag + Real Egypt Checkout Slide-Over */}
       {!isWebsite && bagOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/50">
-          <div dir={isSiteAr ? 'rtl' : 'ltr'} className="bg-white w-full max-w-sm h-full flex flex-col text-slate-900 shadow-2xl">
+          <div dir={isSiteAr ? 'rtl' : 'ltr'} className="bg-white w-full max-w-md h-full flex flex-col text-slate-900 shadow-2xl">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h2 className="text-base font-bold">
-                {isSiteAr ? `سلة التسوق (${bagCount})` : `Shopping Bag (${bagCount})`}
+                {bagStep === 'checkout'
+                  ? isSiteAr
+                    ? 'إتمام الطلب'
+                    : 'Egypt Checkout'
+                  : bagStep === 'done'
+                    ? isSiteAr
+                      ? 'تم الطلب بنجاح'
+                      : 'Order Confirmed'
+                    : isSiteAr
+                      ? `سلة التسوق (${bagCount})`
+                      : `Shopping Bag (${bagCount})`}
               </h2>
-              <button type="button" aria-label={isSiteAr ? 'اقفل السلة' : 'Close shopping bag'} onClick={() => setBagOpen(false)} className="p-1.5 text-slate-500 hover:text-slate-900">
+              <button
+                type="button"
+                aria-label={isSiteAr ? 'اقفل السلة' : 'Close shopping bag'}
+                onClick={() => setBagOpen(false)}
+                className="p-1.5 text-slate-500 hover:text-slate-900"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
+
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {bag.length === 0 ? (
+              {bagStep === 'done' && confirmedOrder ? (
+                renderOrderConfirmationCard(confirmedOrder, () => {
+                  setConfirmedOrder(null);
+                  setBagStep('bag');
+                  setBagOpen(false);
+                })
+              ) : bagStep === 'checkout' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setBagStep('bag')}
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                    {isSiteAr ? 'رجوع لمراجعة السلة' : 'Back to bag'}
+                  </button>
+                  {renderCheckoutFormFields(
+                    bagSubtotal,
+                    bagTotals,
+                    isSiteAr
+                      ? `تأكيد الطلب — ${formatCurrencyPriceLocalized(bagTotals.total, project.currency, true)}`
+                      : `Place Order — ${formatCurrencyPriceLocalized(bagTotals.total, project.currency, false)}`,
+                    () =>
+                      void submitOrder(
+                        bag.map((it) => ({
+                          productId: it.product.id,
+                          name: it.product.name,
+                          variant: it.variant,
+                          qty: it.qty,
+                          unitPrice: it.product.price || 0,
+                        })),
+                        'bag'
+                      )
+                  )}
+                </>
+              ) : bag.length === 0 ? (
                 <p className="text-sm text-slate-500 text-center py-10">
                   {isSiteAr ? 'السلة فاضية دلوقتي.' : 'Your bag is empty.'}
                 </p>
@@ -934,27 +2928,26 @@ export function StorePreview({
                 ))
               )}
             </div>
-            {bag.length > 0 && (
+
+            {bagStep === 'bag' && bag.length > 0 && (
               <div className="p-5 border-t border-slate-200 space-y-3">
                 <div className="flex justify-between text-sm font-semibold">
-                  <span>{isSiteAr ? 'الإجمالي' : 'Subtotal'}</span>
+                  <span>{isSiteAr ? 'إجمالي المنتجات' : 'Subtotal'}</span>
                   <span className="font-mono tabular-nums">
-                    {hasUnpricedItems
-                      ? isSiteAr
-                        ? 'فيه منتج سعره عند الطلب'
-                        : 'Includes unpriced item'
-                      : formatCurrencyPriceLocalized(bagSubtotal, project.currency, isSiteAr)}
+                    {formatCurrencyPriceLocalized(bagSubtotal, project.currency, isSiteAr)}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    setBagOpen(false);
-                    onOpenLeadModal(project.analysis.brandName, project.id);
+                    setConfirmedOrder(null);
+                    setOrderError('');
+                    setBagStep('checkout');
                   }}
-                  className="w-full py-2.5 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-lg"
+                  style={{ backgroundColor: colors.primary }}
+                  className="w-full py-3 text-sm font-bold text-white rounded-xl hover:opacity-90"
                 >
-                  {isSiteAr ? 'اطلب تفعيل المتجر والدفع' : 'Request Live Store Checkout'}
+                  {isSiteAr ? 'كمّل لإتمام الطلب (واتساب / عند الاستلام)' : 'Proceed to Checkout'}
                 </button>
               </div>
             )}

@@ -1,0 +1,11 @@
+{
+  "name": "Swift Store",
+  "short_name": "Swift Store",
+  "description": "حوّل صفحتك على إنستجرام أو تيك توك لمتجر إلكتروني أو موقع احترافي خلال دقائق",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#4F46E5",
+  "dir": "rtl",
+  "lang": "ar"
+}

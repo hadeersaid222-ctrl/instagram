@@ -132,11 +132,11 @@ export function BrandAnalysisPanel({
     <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-[#6B5F78]">
+          <p className="text-xs text-[#64748B]">
             {isAr ? `المصدر: ${sourceLabel} · آخر تحديث ` : `Source: ${sourceLabel} · Last updated `}
             {new Date(draft.analyzedAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}
           </p>
-          <h2 className="text-2xl font-bold text-[#1B1023] mt-1">
+          <h2 className="text-2xl font-bold text-[#0B1120] mt-1">
             {isAr ? 'تحليل البراند والهوية' : 'Brand Analysis'}
           </h2>
         </div>
@@ -146,7 +146,7 @@ export function BrandAnalysisPanel({
             type="button"
             disabled={regenerating}
             onClick={handleRegenerate}
-            className="px-4 py-2 text-sm font-medium text-[#1B1023] bg-white border border-[#DCD2EA] hover:bg-[#F8F6FB] disabled:opacity-60 rounded-lg inline-flex items-center gap-2"
+            className="px-4 py-2 text-sm font-medium text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#F6F7FB] disabled:opacity-60 rounded-lg inline-flex items-center gap-2"
           >
             <RefreshCw className={`w-4 h-4 ${regenerating ? 'animate-spin' : ''}`} />
             {isAr
@@ -161,7 +161,7 @@ export function BrandAnalysisPanel({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="px-4 py-2 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-60 rounded-lg inline-flex items-center gap-2 transition-colors"
+            className="px-4 py-2 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-lg inline-flex items-center gap-2 transition-colors"
           >
             <Save className="w-4 h-4" />
             {isAr ? (saving ? 'جاري الحفظ...' : 'حفظ التعديلات') : saving ? 'Saving...' : 'Save Changes'}
@@ -177,10 +177,10 @@ export function BrandAnalysisPanel({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-5">
+        <div className="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="ba-name" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-name" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'اسم البراند' : 'Brand Name'}
               </label>
               <input
@@ -188,11 +188,11 @@ export function BrandAnalysisPanel({
                 type="text"
                 value={draft.brandName}
                 onChange={(e) => setDraft({ ...draft, brandName: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
             <div>
-              <label htmlFor="ba-category" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-category" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'مجال الشغل' : 'Business Category'}
               </label>
               <input
@@ -200,13 +200,13 @@ export function BrandAnalysisPanel({
                 type="text"
                 value={draft.businessCategory}
                 onChange={(e) => setDraft({ ...draft, businessCategory: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="ba-description" className="block text-xs font-medium text-[#4A3F55] mb-1">
+            <label htmlFor="ba-description" className="block text-xs font-medium text-[#334155] mb-1">
               {isAr ? 'وصف البراند' : 'Brand Description'}
             </label>
             <textarea
@@ -214,12 +214,12 @@ export function BrandAnalysisPanel({
               rows={3}
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9] resize-none"
+              className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
             />
           </div>
 
           <div>
-            <label htmlFor="ba-visual" className="block text-xs font-medium text-[#4A3F55] mb-1">
+            <label htmlFor="ba-visual" className="block text-xs font-medium text-[#334155] mb-1">
               {isAr ? 'اتجاه الهوية البصرية' : 'Visual Identity Direction'}
             </label>
             <textarea
@@ -227,13 +227,13 @@ export function BrandAnalysisPanel({
               rows={2}
               value={draft.visualIdentity}
               onChange={(e) => setDraft({ ...draft, visualIdentity: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9] resize-none"
+              className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="ba-audience" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-audience" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'الجمهور المستهدف' : 'Target Audience'}
               </label>
               <textarea
@@ -241,11 +241,11 @@ export function BrandAnalysisPanel({
                 rows={2}
                 value={draft.targetAudience}
                 onChange={(e) => setDraft({ ...draft, targetAudience: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9] resize-none"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
               />
             </div>
             <div>
-              <label htmlFor="ba-tone" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-tone" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'أسلوب الكلام (Tone)' : 'Brand Tone'}
               </label>
               <textarea
@@ -253,13 +253,13 @@ export function BrandAnalysisPanel({
                 rows={2}
                 value={draft.brandTone}
                 onChange={(e) => setDraft({ ...draft, brandTone: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9] resize-none"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="ba-categories" className="block text-xs font-medium text-[#4A3F55] mb-1">
+            <label htmlFor="ba-categories" className="block text-xs font-medium text-[#334155] mb-1">
               {isAr ? 'تصنيفات المنتجات أو الخدمات (مفصولة بفاصلة)' : 'Product Categories (comma-separated)'}
             </label>
             <input
@@ -267,19 +267,19 @@ export function BrandAnalysisPanel({
               type="text"
               value={categoriesText}
               onChange={(e) => setCategoriesText(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+              className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
             />
           </div>
         </div>
 
         <div className="space-y-5">
-          <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-[#1B1023]">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-[#0B1120]">
               {isAr ? 'ألوان البراند' : 'Brand Palette'}
             </h3>
             {(['primary', 'secondary', 'accent', 'surface', 'text'] as const).map((key) => (
               <div key={key} className="flex items-center justify-between gap-3">
-                <label htmlFor={`color-${key}`} className="text-xs font-medium text-[#4A3F55]">
+                <label htmlFor={`color-${key}`} className="text-xs font-medium text-[#334155]">
                   {isAr ? COLOR_LABELS_AR[key] : `${key} Color`}
                 </label>
                 <div className="flex items-center gap-2">
@@ -290,9 +290,9 @@ export function BrandAnalysisPanel({
                     onChange={(e) =>
                       setDraft({ ...draft, colors: { ...draft.colors, [key]: e.target.value } })
                     }
-                    className="w-8 h-8 rounded border border-[#E6DFF0] cursor-pointer bg-transparent"
+                    className="w-8 h-8 rounded border border-[#E2E8F0] cursor-pointer bg-transparent"
                   />
-                  <span dir="ltr" className="font-mono text-xs text-[#6B5F78] w-16 tabular-nums">
+                  <span dir="ltr" className="font-mono text-xs text-[#64748B] w-16 tabular-nums">
                     {draft.colors[key]}
                   </span>
                 </div>
@@ -300,9 +300,9 @@ export function BrandAnalysisPanel({
             ))}
           </div>
 
-          <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
             <div>
-              <label htmlFor="ba-typography" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-typography" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'ستايل الخطوط' : 'Typography Style'}
               </label>
               <select
@@ -311,16 +311,16 @@ export function BrandAnalysisPanel({
                 onChange={(e) =>
                   setDraft({ ...draft, typography: e.target.value as BrandAnalysis['typography'] })
                 }
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg bg-white"
               >
-                <option value="modern_sans">{isAr ? 'خط عصري واضح (Cairo)' : 'Modern Sans (Plus Jakarta / DM Sans)'}</option>
+                <option value="modern_sans">{isAr ? 'خط عصري واضح (IBM Plex Arabic)' : 'Modern Sans (Plus Jakarta / DM Sans)'}</option>
                 <option value="luxury_serif">{isAr ? 'خط كلاسيكي فخم' : 'Luxury Serif (Playfair Display)'}</option>
                 <option value="editorial_clean">{isAr ? 'خط تحريري بسيط' : 'Editorial Clean (Minimalist)'}</option>
               </select>
             </div>
 
             <div>
-              <label htmlFor="ba-logo-text" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-logo-text" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'اسم اللوجو النصي' : 'Logo Wordmark'}
               </label>
               <input
@@ -328,12 +328,12 @@ export function BrandAnalysisPanel({
                 type="text"
                 value={draft.logoText}
                 onChange={(e) => setDraft({ ...draft, logoText: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg font-semibold"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg font-semibold"
               />
             </div>
 
             <div>
-              <label htmlFor="ba-template" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="ba-template" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'القالب المقترح' : 'Recommended Template'}
               </label>
               <select
@@ -342,7 +342,7 @@ export function BrandAnalysisPanel({
                 onChange={(e) =>
                   setDraft({ ...draft, recommendedTemplate: e.target.value as TemplateId })
                 }
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg bg-white"
               >
                 {(Object.keys(TEMPLATE_META) as TemplateId[]).map((id) => (
                   <option key={id} value={id}>
@@ -356,7 +356,7 @@ export function BrandAnalysisPanel({
           <button
             type="button"
             onClick={() => onNavigate({ page: 'products', projectId: project.id })}
-            className="w-full px-4 py-3 text-sm font-semibold text-[#6D28D9] bg-[#F3EEFF] hover:bg-[#EAE0FF] border border-[#DCD2EA] rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
+            className="w-full px-4 py-3 text-sm font-semibold text-[#4F46E5] bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#CBD5E1] rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
           >
             {isAr ? 'كمّل على المنتجات والأعمال' : 'Continue to Products'}
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />

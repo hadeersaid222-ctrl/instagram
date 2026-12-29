@@ -222,11 +222,11 @@ export function AdminDashboard({
   // Inline first-run Admin claim / login gate
   if (!adminToken) {
     return (
-      <div dir={isAr ? 'rtl' : 'ltr'} className="max-w-md mx-auto mt-10 bg-white border border-[#E6DFF0] rounded-2xl p-8">
-        <div className="w-10 h-10 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center mb-5">
+      <div dir={isAr ? 'rtl' : 'ltr'} className="max-w-md mx-auto mt-10 bg-white border border-[#E2E8F0] rounded-2xl p-8">
+        <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center mb-5">
           {adminConfigured ? <Lock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
         </div>
-        <h2 className="text-xl font-bold text-[#1B1023]">
+        <h2 className="text-xl font-bold text-[#0B1120]">
           {isAr
             ? adminConfigured
               ? 'دخول إدارة الوكالة'
@@ -235,7 +235,7 @@ export function AdminDashboard({
               ? 'Agency Admin Sign In'
               : 'Claim Agency Admin Access'}
         </h2>
-        <p className="text-sm text-[#4A3F55] mt-2 leading-relaxed">
+        <p className="text-sm text-[#334155] mt-2 leading-relaxed">
           {isAr
             ? adminConfigured
               ? 'ادخل كلمة مرور الأدمن عشان تدير المشاريع، روابط المعاينة، طلبات العملاء، وإعدادات الوكالة.'
@@ -252,7 +252,7 @@ export function AdminDashboard({
             </div>
           )}
           <div>
-            <label htmlFor="admin-password" className="block text-xs font-medium text-[#4A3F55] mb-1">
+            <label htmlFor="admin-password" className="block text-xs font-medium text-[#334155] mb-1">
               {isAr
                 ? adminConfigured
                   ? 'كلمة مرور الأدمن'
@@ -269,13 +269,13 @@ export function AdminDashboard({
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-xl text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
             />
           </div>
           <button
             type="submit"
             disabled={authLoading}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-60 rounded-xl transition-colors"
+            className="w-full py-2.5 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-xl transition-colors"
           >
             {authLoading
               ? isAr
@@ -296,7 +296,7 @@ export function AdminDashboard({
 
   if (loading && !state) {
     return (
-      <p className="text-sm text-[#6B5F78] py-10">
+      <p className="text-sm text-[#64748B] py-10">
         {isAr ? 'جاري تحميل لوحة الإدارة...' : 'Loading Swift Mynd agency console...'}
       </p>
     );
@@ -322,10 +322,10 @@ export function AdminDashboard({
     <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-[#1B1023]">
+          <h2 className="text-2xl font-bold text-[#0B1120]">
             {isAr ? `لوحة إدارة ${settingsAgencyName}` : `${settingsAgencyName} Agency Console`}
           </h2>
-          <p className="text-sm text-[#4A3F55] mt-0.5">
+          <p className="text-sm text-[#334155] mt-0.5">
             {isAr
               ? 'تحكم كامل في براندات العملاء، المواقع المولّدة، روابط المعاينة، وطلبات العملاء.'
               : 'Centralized control across client brands, generated storefronts, preview access, and CRM leads.'}
@@ -335,7 +335,7 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={() => fetchAdminState(adminToken)}
-            className="px-3.5 py-2 text-xs font-medium text-[#1B1023] bg-white border border-[#DCD2EA] hover:bg-[#F8F6FB] rounded-lg inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-medium text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#F6F7FB] rounded-lg inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             {isAr ? 'تحديث' : 'Refresh'}
@@ -343,7 +343,7 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={onAdminLogout}
-            className="px-3.5 py-2 text-xs font-medium text-[#1B1023] bg-white border border-[#DCD2EA] hover:bg-[#F8F6FB] rounded-lg inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-medium text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#F6F7FB] rounded-lg inline-flex items-center gap-1.5"
           >
             <LogOut className="w-3.5 h-3.5" />
             {isAr ? 'قفل الإدارة' : 'Lock Admin'}
@@ -352,7 +352,7 @@ export function AdminDashboard({
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-[#E6DFF0] pb-3" role="tablist">
+      <div className="flex flex-wrap gap-1.5 border-b border-[#E2E8F0] pb-3" role="tablist">
         {([
           { id: 'overview', label: isAr ? 'نظرة عامة' : 'Overview' },
           { id: 'clients', label: isAr ? 'العملاء' : 'Clients' },
@@ -369,8 +369,8 @@ export function AdminDashboard({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               tab === t.id
-                ? 'bg-[#6D28D9] text-white'
-                : 'text-[#4A3F55] hover:text-[#1B1023] hover:bg-[#F1ECF8]'
+                ? 'bg-[#4F46E5] text-white'
+                : 'text-[#334155] hover:text-[#0B1120] hover:bg-[#EEF2F7]'
             }`}
           >
             {t.label}
@@ -382,25 +382,25 @@ export function AdminDashboard({
       {tab === 'overview' && (
         <div className="space-y-6">
           {/* 10-Brand Pilot Validation Tracker */}
-          <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#1B1023]">
+                <h3 className="text-base font-bold text-[#0B1120]">
                   {isAr ? 'مؤشر اختبار أول 10 براندات حقيقية' : '10-Brand Pilot Validation Tracker'}
                 </h3>
-                <p className="text-xs text-[#6B5F78] mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   {isAr
                     ? `بيحسب البراندات الحقيقية بس (ومش بيحسب ${pilot.sampleBrandsCount} نماذج تجريبية).`
                     : `Tracks real client brands tested toward the 10-brand market pilot (excludes ${pilot.sampleBrandsCount} sample showcase stores).`}
                 </p>
               </div>
-              <span className="font-mono text-sm font-bold tabular-nums text-[#6D28D9]">
+              <span className="font-mono text-sm font-bold tabular-nums text-[#4F46E5]">
                 {pilot.realBrandsTested} / {pilot.targetBrands} {isAr ? 'براند حقيقي' : 'real brands'}
               </span>
             </div>
 
             <div
-              className="w-full h-2.5 bg-[#F1ECF8] rounded-full overflow-hidden"
+              className="w-full h-2.5 bg-[#EEF2F7] rounded-full overflow-hidden"
               role="progressbar"
               aria-valuenow={pilot.progressPct}
               aria-valuemin={0}
@@ -408,27 +408,27 @@ export function AdminDashboard({
               aria-label={isAr ? 'تقدم اختبار الـ 10 براندات' : '10-brand pilot validation progress'}
             >
               <div
-                className="h-full bg-[#6D28D9] rounded-full transition-all duration-300"
+                className="h-full bg-[#4F46E5] rounded-full transition-all duration-300"
                 style={{ width: `${pilot.progressPct}%` }}
               />
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1 text-xs">
               <div>
-                <p className="text-[#6B5F78]">{isAr ? 'نسبة الإنجاز' : 'Pilot Progress'}</p>
-                <p className="font-mono font-bold text-sm text-[#1B1023] tabular-nums mt-0.5">{pilot.progressPct}%</p>
+                <p className="text-[#64748B]">{isAr ? 'نسبة الإنجاز' : 'Pilot Progress'}</p>
+                <p className="font-mono font-bold text-sm text-[#0B1120] tabular-nums mt-0.5">{pilot.progressPct}%</p>
               </div>
               <div>
-                <p className="text-[#6B5F78]">{isAr ? 'طلبات الاختبار' : 'Pilot Leads'}</p>
-                <p className="font-mono font-bold text-sm text-[#1B1023] tabular-nums mt-0.5">{pilot.pilotLeadsCount}</p>
+                <p className="text-[#64748B]">{isAr ? 'طلبات الاختبار' : 'Pilot Leads'}</p>
+                <p className="font-mono font-bold text-sm text-[#0B1120] tabular-nums mt-0.5">{pilot.pilotLeadsCount}</p>
               </div>
               <div>
-                <p className="text-[#6B5F78]">{isAr ? 'صفقات اتقفلت' : 'Pilot Won'}</p>
-                <p className="font-mono font-bold text-sm text-[#1B1023] tabular-nums mt-0.5">{pilot.pilotWonCount}</p>
+                <p className="text-[#64748B]">{isAr ? 'صفقات اتقفلت' : 'Pilot Won'}</p>
+                <p className="font-mono font-bold text-sm text-[#0B1120] tabular-nums mt-0.5">{pilot.pilotWonCount}</p>
               </div>
               <div>
-                <p className="text-[#6B5F78]">{isAr ? 'معدل التحويل' : 'Pilot Conversion'}</p>
-                <p className="font-mono font-bold text-sm text-[#1B1023] tabular-nums mt-0.5">{pilot.pilotConversionPct}%</p>
+                <p className="text-[#64748B]">{isAr ? 'معدل التحويل' : 'Pilot Conversion'}</p>
+                <p className="font-mono font-bold text-sm text-[#0B1120] tabular-nums mt-0.5">{pilot.pilotConversionPct}%</p>
               </div>
             </div>
           </div>
@@ -440,49 +440,49 @@ export function AdminDashboard({
               { label: isAr ? 'عملاء مهتمين' : 'Interested Leads', value: kpis.interestedLeads },
               { label: isAr ? 'عملاء اتفقوا' : 'Converted Clients', value: kpis.convertedClients },
             ].map((s) => (
-              <div key={s.label} className="bg-white border border-[#E6DFF0] rounded-2xl p-5">
-                <p className="text-xs font-medium text-[#6B5F78]">{s.label}</p>
-                <p className="text-3xl font-bold font-mono tabular-nums text-[#1B1023] mt-2">{s.value}</p>
+              <div key={s.label} className="bg-white border border-[#E2E8F0] rounded-2xl p-5">
+                <p className="text-xs font-medium text-[#64748B]">{s.label}</p>
+                <p className="text-3xl font-bold font-mono tabular-nums text-[#0B1120] mt-2">{s.value}</p>
               </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-4">
-              <h3 className="text-sm font-bold text-[#1B1023]">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-[#0B1120]">
                 {isAr ? 'ملخص المبيعات والمعاينات' : 'Lead Pipeline Summary'}
               </h3>
               <div className="space-y-2.5 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[#4A3F55]">{isAr ? 'إجمالي مشاهدات المعاينة' : 'Total Preview Views'}</span>
+                  <span className="text-[#334155]">{isAr ? 'إجمالي مشاهدات المعاينة' : 'Total Preview Views'}</span>
                   <span className="font-mono font-semibold tabular-nums">{kpis.previewViews}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A3F55]">{isAr ? 'معاينات شغالة' : 'Active Pending Previews'}</span>
+                  <span className="text-[#334155]">{isAr ? 'معاينات شغالة' : 'Active Pending Previews'}</span>
                   <span className="font-mono font-semibold tabular-nums">{kpis.pendingPreviews}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A3F55]">{isAr ? 'نسبة التحويل لعميل' : 'Lead-to-Client Conversion Rate'}</span>
+                  <span className="text-[#334155]">{isAr ? 'نسبة التحويل لعميل' : 'Lead-to-Client Conversion Rate'}</span>
                   <span className="font-mono font-semibold tabular-nums">{kpis.conversionRate}%</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A3F55]">{isAr ? 'عمليات الذكاء الاصطناعي' : 'AI Workflow Calls Logged'}</span>
+                  <span className="text-[#334155]">{isAr ? 'عمليات الذكاء الاصطناعي' : 'AI Workflow Calls Logged'}</span>
                   <span className="font-mono font-semibold tabular-nums">{state.aiLogs.length}</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-3">
-              <h3 className="text-sm font-bold text-[#1B1023]">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-3">
+              <h3 className="text-sm font-bold text-[#0B1120]">
                 {isAr ? 'أحدث طلبات العملاء' : 'Recent Leads'}
               </h3>
               {state.leads.slice(0, 4).map((lead) => (
-                <div key={lead.id} className="flex items-center justify-between gap-3 py-2 border-b border-[#EFEAF6] last:border-0">
+                <div key={lead.id} className="flex items-center justify-between gap-3 py-2 border-b border-[#E2E8F0] last:border-0">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#1B1023] truncate">{lead.brandName}</p>
-                    <p className="text-xs text-[#6B5F78] truncate">{lead.name} · {lead.preferredPackage}</p>
+                    <p className="text-sm font-semibold text-[#0B1120] truncate">{lead.brandName}</p>
+                    <p className="text-xs text-[#64748B] truncate">{lead.name} · {lead.preferredPackage}</p>
                   </div>
-                  <span className="text-xs font-medium text-[#6D28D9] whitespace-nowrap">
+                  <span className="text-xs font-medium text-[#4F46E5] whitespace-nowrap">
                     {leadStatusLabel(lead.status)}
                   </span>
                 </div>
@@ -494,10 +494,10 @@ export function AdminDashboard({
 
       {/* CLIENTS */}
       {tab === 'clients' && (
-        <div className="bg-white border border-[#E6DFF0] rounded-2xl overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="bg-[#F8F6FB] border-b border-[#E6DFF0] text-xs font-semibold text-[#4A3F55]">
+              <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-xs font-semibold text-[#334155]">
                 <tr>
                   <th className="px-5 py-3.5 text-start">{isAr ? 'اسم العميل' : 'Client Name'}</th>
                   <th className="px-4 py-3.5 text-start">{isAr ? 'الشركة / البراند' : 'Company'}</th>
@@ -506,18 +506,18 @@ export function AdminDashboard({
                   <th className="px-5 py-3.5 text-end">{isAr ? 'تاريخ الانضمام' : 'Joined'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFEAF6]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {state.users.map((u) => (
                   <tr key={u.id}>
-                    <td className="px-5 py-3.5 font-semibold text-[#1B1023]">{u.name}</td>
-                    <td className="px-4 py-3.5 text-[#4A3F55]">{u.company}</td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[#4A3F55]">
+                    <td className="px-5 py-3.5 font-semibold text-[#0B1120]">{u.name}</td>
+                    <td className="px-4 py-3.5 text-[#334155]">{u.company}</td>
+                    <td className="px-4 py-3.5 font-mono text-xs text-[#334155]">
                       <span dir="ltr" className="inline-block">{u.email}</span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#4A3F55]">
+                    <td className="px-4 py-3.5 text-xs text-[#334155]">
                       {isAr ? (u.role === 'admin' ? 'أدمن' : 'عميل') : u.role}
                     </td>
-                    <td className="px-5 py-3.5 text-end font-mono text-xs text-[#6B5F78]">
+                    <td className="px-5 py-3.5 text-end font-mono text-xs text-[#64748B]">
                       {new Date(u.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}
                     </td>
                   </tr>
@@ -530,10 +530,10 @@ export function AdminDashboard({
 
       {/* PROJECTS */}
       {tab === 'projects' && (
-        <div className="bg-white border border-[#E6DFF0] rounded-2xl overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="bg-[#F8F6FB] border-b border-[#E6DFF0] text-xs font-semibold text-[#4A3F55]">
+              <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-xs font-semibold text-[#334155]">
                 <tr>
                   <th className="px-5 py-3.5 text-start">{isAr ? 'البراند' : 'Brand'}</th>
                   <th className="px-4 py-3.5 text-start">{isAr ? 'الحالة' : 'Status'}</th>
@@ -543,12 +543,12 @@ export function AdminDashboard({
                   <th className="px-5 py-3.5 text-end">{isAr ? 'فتح' : 'Open'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFEAF6]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {state.projects.map((p) => (
                   <tr key={p.id}>
                     <td className="px-5 py-3.5">
-                      <p className="font-semibold text-[#1B1023]">{p.analysis.brandName}</p>
-                      <p dir="ltr" className="text-xs font-mono text-[#6B5F78] inline-block">/preview/{p.preview.slug}</p>
+                      <p className="font-semibold text-[#0B1120]">{p.analysis.brandName}</p>
+                      <p dir="ltr" className="text-xs font-mono text-[#64748B] inline-block">/preview/{p.preview.slug}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <select
@@ -557,7 +557,7 @@ export function AdminDashboard({
                         onChange={(e) =>
                           handleProjectAdminUpdate(p.id, { status: e.target.value as StoreProject['status'] })
                         }
-                        className="px-2.5 py-1 text-xs border border-[#DCD2EA] rounded-md bg-white"
+                        className="px-2.5 py-1 text-xs border border-[#CBD5E1] rounded-md bg-white"
                       >
                         <option value="draft">{isAr ? PROJECT_STATUS_AR.draft : 'Draft'}</option>
                         <option value="generated">{isAr ? PROJECT_STATUS_AR.generated : 'Generated'}</option>
@@ -577,10 +577,10 @@ export function AdminDashboard({
                         {isAr ? (p.preview.enabled ? 'شغال' : 'متوقف') : p.preview.enabled ? 'Enabled' : 'Disabled'}
                       </button>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#4A3F55]">{p.assignedSalesRep}</td>
+                    <td className="px-4 py-3.5 text-xs text-[#334155]">{p.assignedSalesRep}</td>
                     <td className="px-4 py-3.5 text-end text-xs whitespace-nowrap">
-                      <p className="font-mono font-semibold tabular-nums text-[#1B1023]">{p.preview.viewsCount || 0}</p>
-                      <p className="text-[11px] text-[#6B5F78]">{formatLastViewed(p.preview.lastViewedAt, lang)}</p>
+                      <p className="font-mono font-semibold tabular-nums text-[#0B1120]">{p.preview.viewsCount || 0}</p>
+                      <p className="text-[11px] text-[#64748B]">{formatLastViewed(p.preview.lastViewedAt, lang)}</p>
                     </td>
                     <td className="px-5 py-3.5 text-end whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
@@ -597,7 +597,7 @@ export function AdminDashboard({
                           type="button"
                           onClick={() => onNavigate({ page: 'preview', slug: p.preview.slug })}
                           aria-label={isAr ? `فتح معاينة ${p.analysis.brandName}` : `Open preview for ${p.analysis.brandName}`}
-                          className="p-2 text-[#6D28D9] hover:bg-[#F3EEFF] rounded-lg"
+                          className="p-2 text-[#4F46E5] hover:bg-[#EEF2FF] rounded-lg"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </button>
@@ -619,7 +619,7 @@ export function AdminDashboard({
               type="button"
               onClick={() => setLeadFilter('all')}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg ${
-                leadFilter === 'all' ? 'bg-[#6D28D9] text-white' : 'bg-white border border-[#E6DFF0] text-[#4A3F55]'
+                leadFilter === 'all' ? 'bg-[#4F46E5] text-white' : 'bg-white border border-[#E2E8F0] text-[#334155]'
               }`}
             >
               {isAr ? 'الكل' : 'All'}
@@ -630,7 +630,7 @@ export function AdminDashboard({
                 type="button"
                 onClick={() => setLeadFilter(opt.value)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg ${
-                  leadFilter === opt.value ? 'bg-[#6D28D9] text-white' : 'bg-white border border-[#E6DFF0] text-[#4A3F55]'
+                  leadFilter === opt.value ? 'bg-[#4F46E5] text-white' : 'bg-white border border-[#E2E8F0] text-[#334155]'
                 }`}
               >
                 {isAr ? LEAD_STATUS_AR[opt.value] || opt.label : opt.label}
@@ -639,36 +639,36 @@ export function AdminDashboard({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <div className="lg:col-span-2 bg-white border border-[#E6DFF0] rounded-2xl overflow-hidden">
+            <div className="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-start text-sm">
-                  <thead className="bg-[#F8F6FB] border-b border-[#E6DFF0] text-xs font-semibold text-[#4A3F55]">
+                  <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-xs font-semibold text-[#334155]">
                     <tr>
                       <th className="px-4 py-3 text-start">{isAr ? 'البراند / العميل' : 'Brand / Contact'}</th>
                       <th className="px-4 py-3 text-start">{isAr ? 'الباقة' : 'Package'}</th>
                       <th className="px-4 py-3 text-start">{isAr ? 'الحالة' : 'Status'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAF6]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {filteredLeads.map((lead) => (
                       <tr
                         key={lead.id}
                         onClick={() => setSelectedLead(lead)}
-                        className={`cursor-pointer hover:bg-[#FAF8FD] ${selectedLead?.id === lead.id ? 'bg-[#F3EEFF]/60' : ''}`}
+                        className={`cursor-pointer hover:bg-[#F6F7FB] ${selectedLead?.id === lead.id ? 'bg-[#EEF2FF]/60' : ''}`}
                       >
                         <td className="px-4 py-3.5">
-                          <p className="font-semibold text-[#1B1023]">{lead.brandName}</p>
-                          <p className="text-xs text-[#6B5F78]">
+                          <p className="font-semibold text-[#0B1120]">{lead.brandName}</p>
+                          <p className="text-xs text-[#64748B]">
                             {lead.name} · <span dir="ltr" className="inline-block">{lead.phone}</span>
                           </p>
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-[#4A3F55]">{lead.preferredPackage}</td>
+                        <td className="px-4 py-3.5 text-xs text-[#334155]">{lead.preferredPackage}</td>
                         <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
                           <select
                             aria-label={isAr ? `حالة طلب ${lead.brandName}` : `Lead status for ${lead.brandName}`}
                             value={lead.status}
                             onChange={(e) => handleLeadUpdate(lead.id, { status: e.target.value as LeadStatus })}
-                            className="px-2.5 py-1 text-xs border border-[#DCD2EA] rounded-md bg-white"
+                            className="px-2.5 py-1 text-xs border border-[#CBD5E1] rounded-md bg-white"
                           >
                             {LEAD_STATUS_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
@@ -684,17 +684,17 @@ export function AdminDashboard({
               </div>
             </div>
 
-            <div className="bg-white border border-[#E6DFF0] rounded-2xl p-5 space-y-4">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
               {selectedLead ? (
                 <>
                   <div>
-                    <h3 className="text-base font-bold text-[#1B1023]">{selectedLead.brandName}</h3>
-                    <p className="text-xs text-[#6B5F78] mt-0.5">
+                    <h3 className="text-base font-bold text-[#0B1120]">{selectedLead.brandName}</h3>
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       <span dir="ltr" className="inline-block">{selectedLead.email}</span> ·{' '}
                       <span dir="ltr" className="inline-block">{selectedLead.phone}</span>
                     </p>
                   </div>
-                  <p className="text-xs text-[#4A3F55] leading-relaxed bg-[#F8F6FB] p-3 rounded-lg">
+                  <p className="text-xs text-[#334155] leading-relaxed bg-[#F6F7FB] p-3 rounded-lg">
                     {selectedLead.requirements || (isAr ? 'مفيش ملاحظات إضافية.' : 'No additional requirements provided.')}
                   </p>
                   <form
@@ -704,7 +704,7 @@ export function AdminDashboard({
                     }}
                     className="space-y-2"
                   >
-                    <label htmlFor="lead-note" className="block text-xs font-medium text-[#4A3F55]">
+                    <label htmlFor="lead-note" className="block text-xs font-medium text-[#334155]">
                       {isAr ? 'أضف ملاحظة متابعة' : 'Add CRM Note'}
                     </label>
                     <input
@@ -713,20 +713,20 @@ export function AdminDashboard({
                       value={noteInput}
                       onChange={(e) => setNoteInput(e.target.value)}
                       placeholder={isAr ? 'تم تحديد مكالمة، بعتنا عرض السعر...' : 'Scheduled call, sent pricing...'}
-                      className="w-full px-3 py-2 text-xs border border-[#DCD2EA] rounded-lg"
+                      className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-lg"
                     />
-                    <button type="submit" className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] rounded-lg">
+                    <button type="submit" className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] rounded-lg">
                       {isAr ? 'حفظ الملاحظة' : 'Log Activity'}
                     </button>
                   </form>
-                  <div className="border-t border-[#EFEAF6] pt-3 space-y-2">
-                    <p className="text-xs font-semibold text-[#1B1023]">
+                  <div className="border-t border-[#E2E8F0] pt-3 space-y-2">
+                    <p className="text-xs font-semibold text-[#0B1120]">
                       {isAr ? 'سجل المتابعة' : 'Activity Timeline'}
                     </p>
                     {selectedLead.activities.map((a) => (
-                      <div key={a.id} className="text-xs text-[#4A3F55]">
-                        <p className="font-medium text-[#1B1023]">{a.note}</p>
-                        <p className="text-[11px] text-[#6B5F78]">
+                      <div key={a.id} className="text-xs text-[#334155]">
+                        <p className="font-medium text-[#0B1120]">{a.note}</p>
+                        <p className="text-[11px] text-[#64748B]">
                           {a.author} · {new Date(a.timestamp).toLocaleString(isAr ? 'ar-EG' : 'en-US')}
                         </p>
                       </div>
@@ -734,7 +734,7 @@ export function AdminDashboard({
                   </div>
                 </>
               ) : (
-                <p className="text-xs text-[#6B5F78]">
+                <p className="text-xs text-[#64748B]">
                   {isAr
                     ? 'اختار أي طلب من الجدول عشان تشوف التفاصيل الكاملة وملاحظات المتابعة.'
                     : 'Select a lead row to view full requirements and activity notes.'}
@@ -748,8 +748,8 @@ export function AdminDashboard({
       {/* ANALYTICS & AI USAGE */}
       {tab === 'analytics' && (
         <div className="space-y-6">
-          <div className="bg-white border border-[#E6DFF0] rounded-2xl p-6">
-            <h3 className="text-sm font-bold text-[#1B1023] mb-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6">
+            <h3 className="text-sm font-bold text-[#0B1120] mb-4">
               {isAr ? 'المشاريع حسب القالب' : 'Stores by Template'}
             </h3>
             <div className="space-y-3">
@@ -758,11 +758,11 @@ export function AdminDashboard({
                 return (
                   <div key={tc.id} className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="font-medium text-[#4A3F55]">{tc.name}</span>
-                      <span className="font-mono tabular-nums text-[#6B5F78]">{tc.count} ({pct}%)</span>
+                      <span className="font-medium text-[#334155]">{tc.name}</span>
+                      <span className="font-mono tabular-nums text-[#64748B]">{tc.count} ({pct}%)</span>
                     </div>
-                    <div className="h-2 bg-[#F1ECF8] rounded-full overflow-hidden">
-                      <div className="h-full bg-[#6D28D9] rounded-full" style={{ width: `${pct}%` }} />
+                    <div className="h-2 bg-[#EEF2F7] rounded-full overflow-hidden">
+                      <div className="h-full bg-[#4F46E5] rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -770,15 +770,15 @@ export function AdminDashboard({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E6DFF0] rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E6DFF0]">
-              <h3 className="text-sm font-bold text-[#1B1023]">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E2E8F0]">
+              <h3 className="text-sm font-bold text-[#0B1120]">
                 {isAr ? 'أحدث عمليات الذكاء الاصطناعي' : 'Recent AI Generation Logs'}
               </h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-start text-xs">
-                <thead className="bg-[#F8F6FB] border-b border-[#E6DFF0] text-[#4A3F55]">
+                <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-[#334155]">
                   <tr>
                     <th className="px-4 py-3 text-start">{isAr ? 'البراند' : 'Brand'}</th>
                     <th className="px-4 py-3 text-start">{isAr ? 'العملية' : 'Workflow'}</th>
@@ -787,12 +787,12 @@ export function AdminDashboard({
                     <th className="px-4 py-3 text-end">{isAr ? 'الوقت' : 'Duration'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEAF6]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {state.aiLogs.slice(0, 20).map((log) => (
                     <tr key={log.id}>
-                      <td className="px-4 py-3 font-medium text-[#1B1023]">{log.brandName}</td>
-                      <td className="px-4 py-3 font-mono text-[#4A3F55]">{log.workflow}</td>
-                      <td className="px-4 py-3 font-mono text-[#4A3F55]">{log.model}</td>
+                      <td className="px-4 py-3 font-medium text-[#0B1120]">{log.brandName}</td>
+                      <td className="px-4 py-3 font-mono text-[#334155]">{log.workflow}</td>
+                      <td className="px-4 py-3 font-mono text-[#334155]">{log.model}</td>
                       <td className="px-4 py-3 capitalize">{log.status.replace('_', ' ')}</td>
                       <td className="px-4 py-3 text-end font-mono tabular-nums">{log.durationMs} ms</td>
                     </tr>
@@ -806,9 +806,9 @@ export function AdminDashboard({
 
       {/* SETTINGS */}
       {tab === 'settings' && (
-        <div className="max-w-xl bg-white border border-[#E6DFF0] rounded-2xl p-6 space-y-6">
+        <div className="max-w-xl bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-6">
           <form onSubmit={handleSaveSettings} className="space-y-4">
-            <h3 className="text-base font-bold text-[#1B1023]">
+            <h3 className="text-base font-bold text-[#0B1120]">
               {isAr ? 'إعدادات الهوية والوكالة' : 'White-Label Branding & Agency Defaults'}
             </h3>
             {settingsSaved && (
@@ -816,7 +816,7 @@ export function AdminDashboard({
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="st-agency-name" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                <label htmlFor="st-agency-name" className="block text-xs font-medium text-[#334155] mb-1">
                   {isAr ? 'اسم الوكالة' : 'Agency Name'}
                 </label>
                 <input
@@ -825,11 +825,11 @@ export function AdminDashboard({
                   maxLength={80}
                   value={settingsAgencyName}
                   onChange={(e) => setSettingsAgencyName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                 />
               </div>
               <div>
-                <label htmlFor="st-preview-domain" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                <label htmlFor="st-preview-domain" className="block text-xs font-medium text-[#334155] mb-1">
                   {isAr ? 'دومين المعاينة' : 'Preview Domain'}
                 </label>
                 <input
@@ -840,12 +840,12 @@ export function AdminDashboard({
                   value={settingsPreviewDomain}
                   onChange={(e) => setSettingsPreviewDomain(e.target.value)}
                   placeholder="preview.youragency.com"
-                  className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg font-mono text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg font-mono text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="st-days" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="st-days" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'صلاحية رابط المعاينة الافتراضية (بالأيام)' : 'Default Preview Link Expiration (Days)'}
               </label>
               <input
@@ -856,11 +856,11 @@ export function AdminDashboard({
                 max={365}
                 value={settingsDays}
                 onChange={(e) => setSettingsDays(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg font-mono text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg font-mono text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
             <div>
-              <label htmlFor="st-email" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="st-email" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'إيميل التواصل للوكالة' : 'Agency Contact Email'}
               </label>
               <input
@@ -869,11 +869,11 @@ export function AdminDashboard({
                 dir="ltr"
                 value={settingsEmail}
                 onChange={(e) => setSettingsEmail(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
             <div>
-              <label htmlFor="st-wa" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="st-wa" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'واتساب الوكالة' : 'Agency WhatsApp'}
               </label>
               <input
@@ -882,18 +882,18 @@ export function AdminDashboard({
                 dir="ltr"
                 value={settingsWhatsApp}
                 onChange={(e) => setSettingsWhatsApp(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
-            <div className="pt-4 border-t border-[#EFEAF6] space-y-3">
+            <div className="pt-4 border-t border-[#E2E8F0] space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-bold text-[#1B1023]">
+                  <p className="text-sm font-bold text-[#0B1120]">
                     {isAr ? 'وضع الشريك / White-Label' : 'Partner White-Label Mode'}
                   </p>
-                  <p className="text-xs text-[#6B5F78] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
                     {isAr
-                      ? 'اعرض المنصة لعملائك باسم وكالتك بالكامل بدون ظهور اسم Swift Store AI في الفوتر.'
+                      ? 'اعرض المنصة لعملائك باسم وكالتك بالكامل بدون ظهور اسم Swift Store في الفوتر.'
                       : 'Present the platform under your own agency brand without default platform branding in the footer.'}
                   </p>
                 </div>
@@ -903,7 +903,7 @@ export function AdminDashboard({
                   aria-checked={settingsPartnerMode}
                   onClick={() => setSettingsPartnerMode((v) => !v)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                    settingsPartnerMode ? 'bg-[#6D28D9]' : 'bg-[#D6CEE3]'
+                    settingsPartnerMode ? 'bg-[#4F46E5]' : 'bg-[#CBD5E1]'
                   }`}
                 >
                   <span
@@ -919,7 +919,7 @@ export function AdminDashboard({
               </div>
               {settingsPartnerMode && (
                 <div>
-                  <label htmlFor="st-partner-tagline" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="st-partner-tagline" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'جملة الفوتر الخاصة بوكالتك' : 'Custom footer attribution'}
                   </label>
                   <input
@@ -929,28 +929,28 @@ export function AdminDashboard({
                     value={settingsPartnerTagline}
                     onChange={(e) => setSettingsPartnerTagline(e.target.value)}
                     placeholder={isAr ? `جميع الحقوق محفوظة © ${settingsAgencyName}` : `Crafted by ${settingsAgencyName}`}
-                    className="w-full px-3 py-2 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                    className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
               )}
-              <div className="px-3.5 py-2.5 rounded-lg bg-[#F8F6FB] border border-[#E6DFF0] text-xs text-[#4A3F55]">
-                <span className="font-semibold text-[#1B1023]">
+              <div className="px-3.5 py-2.5 rounded-lg bg-[#F6F7FB] border border-[#E2E8F0] text-xs text-[#334155]">
+                <span className="font-semibold text-[#0B1120]">
                   {isAr ? 'معاينة الفوتر: ' : 'Footer preview: '}
                 </span>
                 {settingsPartnerMode
                   ? settingsPartnerTagline.trim() || (isAr ? `تنفيذ وتطوير ${settingsAgencyName}` : `Powered by ${settingsAgencyName}`)
                   : isAr
-                    ? `Swift Store AI · من تطوير ${settingsAgencyName}`
-                    : `Swift Store AI · Powered by ${settingsAgencyName}`}
+                    ? `Swift Store · من تطوير ${settingsAgencyName}`
+                    : `Swift Store · Powered by ${settingsAgencyName}`}
               </div>
             </div>
-            <button type="submit" className="px-5 py-2.5 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-lg transition-colors">
+            <button type="submit" className="px-5 py-2.5 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-lg transition-colors">
               {isAr ? 'حفظ الإعدادات' : 'Save Defaults'}
             </button>
           </form>
 
-          <div className="pt-5 border-t border-[#EFEAF6] space-y-2 text-xs text-[#6B5F78]">
-            <h4 className="font-semibold text-[#1B1023]">
+          <div className="pt-5 border-t border-[#E2E8F0] space-y-2 text-xs text-[#64748B]">
+            <h4 className="font-semibold text-[#0B1120]">
               {isAr ? 'حالة الربط الخارجي' : 'External Integrations Status'}
             </h4>
             <p>

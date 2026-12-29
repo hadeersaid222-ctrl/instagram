@@ -46,22 +46,22 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
   };
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F8F6FB] flex flex-col items-center justify-center p-6">
+    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-md">
         <button
           type="button"
           onClick={() => onNavigate({ page: 'landing' })}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A3F55] hover:text-[#1B1023] mb-6"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#334155] hover:text-[#0B1120] mb-6"
         >
           <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
-          {isAr ? 'رجوع للصفحة الرئيسية' : 'Back to Swift Store AI'}
+          {isAr ? 'رجوع للصفحة الرئيسية' : 'Back to Swift Store'}
         </button>
 
-        <div className="bg-white border border-[#E6DFF0] rounded-2xl p-8 shadow-[0_12px_36px_rgba(27,16,35,0.05)]">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 shadow-[0_12px_36px_rgba(27,16,35,0.05)]">
           <div className="mb-5">
             <BrandLogo tone="light" size="md" />
           </div>
-          <h1 className="text-2xl font-bold text-[#1B1023]">
+          <h1 className="text-2xl font-bold text-[#0B1120]">
             {isAr
               ? mode === 'register'
                 ? 'اعمل حساب جديد'
@@ -70,14 +70,14 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
                 ? 'Create Workspace Account'
                 : 'Sign In to Workspace'}
           </h1>
-          <p className="text-sm text-[#4A3F55] mt-1.5">
+          <p className="text-sm text-[#334155] mt-1.5">
             {isAr
               ? mode === 'register'
                 ? 'احفظ برانداتك، صور منتجاتك، وروابط المعاينة في مكان واحد.'
                 : 'ادخل على مشاريعك ومعايناتك في سويفت ستور AI.'
               : mode === 'register'
                 ? 'Save brand profiles, product catalogs, and store previews.'
-                : 'Access your Swift Store AI client projects.'}
+                : 'Access your Swift Store client projects.'}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -90,7 +90,7 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
             {mode === 'register' && (
               <>
                 <div>
-                  <label htmlFor="auth-name" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="auth-name" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'الاسم بالكامل' : 'Full Name'}
                   </label>
                   <input
@@ -100,11 +100,11 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={isAr ? 'مثال: سلمى حسن' : ''}
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="auth-company" className="block text-xs font-medium text-[#4A3F55] mb-1">
+                  <label htmlFor="auth-company" className="block text-xs font-medium text-[#334155] mb-1">
                     {isAr ? 'اسم البراند أو الوكالة' : 'Brand / Agency Name'}
                   </label>
                   <input
@@ -113,14 +113,14 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                     placeholder={isAr ? 'اختياري' : ''}
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label htmlFor="auth-email" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="auth-email" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'البريد الإلكتروني' : 'Email'}
               </label>
               <input
@@ -131,12 +131,12 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@brand.com"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="block text-xs font-medium text-[#4A3F55] mb-1">
+              <label htmlFor="auth-password" className="block text-xs font-medium text-[#334155] mb-1">
                 {isAr ? 'كلمة المرور' : 'Password'}
               </label>
               <input
@@ -147,14 +147,14 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#DCD2EA] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 text-sm font-semibold text-white bg-[#1B1023] hover:bg-[#6D28D9] disabled:opacity-60 rounded-lg transition-colors"
+              className="w-full py-2.5 text-sm font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-lg transition-colors"
             >
               {loading
                 ? isAr
@@ -170,7 +170,7 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
             </button>
           </form>
 
-          <p className="mt-5 text-xs text-center text-[#6B5F78]">
+          <p className="mt-5 text-xs text-center text-[#64748B]">
             {isAr
               ? mode === 'register'
                 ? 'عندك حساب فعلاً؟ '
@@ -181,7 +181,7 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
             <button
               type="button"
               onClick={() => onNavigate({ page: mode === 'register' ? 'login' : 'register' })}
-              className="font-semibold text-[#6D28D9] hover:underline"
+              className="font-semibold text-[#4F46E5] hover:underline"
             >
               {isAr
                 ? mode === 'register'

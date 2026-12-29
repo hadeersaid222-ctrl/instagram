@@ -21,14 +21,42 @@ import {
   slugifyBrandName,
   validateSocialProfileUrl,
 } from './src/utils/storeLogic.ts';
+import {
+  calculateOrderTotals,
+  getEffectiveCommerceConfig,
+  normalizePhoneForMatch,
+  resolveShippingZone,
+  sanitizePixelId,
+} from './src/utils/commerce.ts';
+import {
+  assessOrderRisk,
+  calculatePartialCod,
+} from './src/utils/growthSuite.ts';
+import {
+  calculateAffiliateCommission,
+  calculateGroupBuyPrice,
+  evaluateBuyerTrustScore,
+  evaluateOffer,
+  sanitizeAffiliateCode,
+} from './src/utils/brandOs.ts';
 import type {
+  AbandonedCart,
+  AffiliateStore,
   AgencySettings,
   AiGenerationLog,
+  CommentAutomationRule,
+  CouponCode,
   Lead,
   LeadStatus,
+  OrderPaymentMethod,
+  OrderStatus,
   SocialPlatform,
+  SocialSyncDraft,
+  StoreOrder,
+  StoreOrderItem,
   StoreProject,
   TemplateId,
+  VerticalMode,
   WorkspaceUser,
 } from './src/types/store.ts';
 
@@ -47,6 +75,8 @@ interface PasswordRecord {
 interface PersistedDatabase {
   projects: StoreProject[];
   leads: Lead[];
+  orders: StoreOrder[];
+  abandonedCarts: AbandonedCart[];
   aiLogs: AiGenerationLog[];
   users: WorkspaceUser[];
   settings: AgencySettings;
@@ -98,6 +128,8 @@ function loadDatabase(): PersistedDatabase {
         return {
           projects: parsed.projects,
           leads: parsed.leads,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          abandonedCarts: Array.isArray(parsed.abandonedCarts) ? parsed.abandonedCarts : [],
           aiLogs: Array.isArray(parsed.aiLogs) ? parsed.aiLogs : INITIAL_AI_LOGS,
           users: Array.isArray(parsed.users) ? parsed.users : INITIAL_USERS,
           settings: {
@@ -115,6 +147,8 @@ function loadDatabase(): PersistedDatabase {
   const seeded: PersistedDatabase = {
     projects: structuredClone(INITIAL_PROJECTS),
     leads: structuredClone(INITIAL_LEADS),
+    orders: [],
+    abandonedCarts: [],
     aiLogs: structuredClone(INITIAL_AI_LOGS),
     users: structuredClone(INITIAL_USERS),
     settings: { ...INITIAL_SETTINGS },
@@ -1010,6 +1044,14 @@ async function startServer() {
       selectedDirectionId: typeof body.selectedDirectionId === 'string' && body.selectedDirectionId.trim()
         ? body.selectedDirectionId.trim().slice(0, 40)
         : undefined,
+      commerce:
+        body.commerce?.verticalMode &&
+        ['general_store', 'restaurant_qr', 'clinic_booking', 'fashion_sizing', 'gift_store'].includes(body.commerce.verticalMode)
+          ? {
+              ...getEffectiveCommerceConfig(),
+              verticalMode: body.commerce.verticalMode,
+            }
+          : undefined,
       siteType:
         body.siteType === 'business_website' || body.siteType === 'ecommerce'
           ? body.siteType
@@ -1138,6 +1180,18 @@ async function startServer() {
           : updates?.price !== undefined && !Number.isNaN(Number(updates.price))
             ? Math.max(0, Number(updates.price))
             : prev.price,
+      costPrice:
+        updates?.costPrice === null || updates?.costPrice === ''
+          ? null
+          : updates?.costPrice !== undefined && !Number.isNaN(Number(updates.costPrice))
+            ? Math.max(0, Number(updates.costPrice))
+            : prev.costPrice,
+      stockQty:
+        updates?.stockQty === null || updates?.stockQty === ''
+          ? null
+          : updates?.stockQty !== undefined && !Number.isNaN(Number(updates.stockQty))
+            ? Math.max(0, Math.round(Number(updates.stockQty)))
+            : prev.stockQty,
       images,
     };
     project.updatedAt = new Date().toISOString();
@@ -1154,6 +1208,607 @@ async function startServer() {
     project.updatedAt = new Date().toISOString();
     persist();
     return res.json({ ok: true, project });
+  });
+
+  // Bulk CSV import endpoint
+  app.post('/api/projects/:id/products/bulk', (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    const rawItems = Array.isArray(req.body?.products) ? req.body.products : [];
+    if (rawItems.length === 0) {
+      return res.status(400).json({ error: 'No valid products provided for import.' });
+    }
+    const created: StoreProject['products'] = [];
+    for (const p of rawItems.slice(0, 50)) {
+      const name = String(p?.name || '').trim();
+      if (!name) continue;
+      const images = Array.isArray(p?.images)
+        ? p.images
+            .map((item: unknown) => sanitizeImageDataUrl(item))
+            .filter((x: string | null): x is string => Boolean(x))
+        : [];
+      const newProduct = {
+        id: `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: name.slice(0, 140),
+        description: String(p?.description || '').slice(0, 900),
+        price:
+          p?.price === null || p?.price === '' || p?.price === undefined || Number.isNaN(Number(p.price))
+            ? null
+            : Math.max(0, Number(p.price)),
+        currency: project.currency,
+        category: String(p?.category || 'General').slice(0, 80),
+        sku: String(p?.sku || `CSV-${project.products.length + created.length + 101}`).slice(0, 40),
+        availability: 'in_stock' as const,
+        images: images.length > 0 ? images : project.pages.heroImage ? [project.pages.heroImage] : [],
+        variations: Array.isArray(p?.variations)
+          ? p.variations.map((v: unknown) => String(v).trim()).filter(Boolean).slice(0, 10)
+          : [],
+      };
+      project.products.push(newProduct);
+      created.push(newProduct);
+    }
+    if (created.length === 0) {
+      return res.status(400).json({ error: 'Could not import any products — check product names.' });
+    }
+    project.updatedAt = new Date().toISOString();
+    persist();
+    return res.status(201).json({ addedCount: created.length, products: created, project });
+  });
+
+  // Update store commerce configuration (shipping, coupons, pixels, domain, branding)
+  app.patch('/api/projects/:id/commerce', (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    const current = getEffectiveCommerceConfig(project);
+    const body = req.body || {};
+
+    const nextShipping = { ...current.shippingRates };
+    if (body.shippingRates && typeof body.shippingRates === 'object') {
+      for (const zone of ['cairo_giza', 'alexandria', 'delta_canal', 'upper_sinai'] as const) {
+        const val = Number(body.shippingRates[zone]);
+        if (Number.isFinite(val) && val >= 0 && val <= 2000) {
+          nextShipping[zone] = Math.round(val);
+        }
+      }
+    }
+
+    let nextCoupons: CouponCode[] = current.coupons;
+    if (Array.isArray(body.coupons)) {
+      nextCoupons = body.coupons
+        .slice(0, 20)
+        .map((c: Partial<CouponCode>) => {
+          const code = String(c?.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+          if (!code) return null;
+          const type = c?.type === 'fixed' ? 'fixed' : 'percent';
+          const value = Number(c?.value);
+          if (!Number.isFinite(value) || value <= 0) return null;
+          const minOrder = Number(c?.minOrder);
+          return {
+            code,
+            type,
+            value: type === 'percent' ? Math.min(90, value) : Math.min(10000, value),
+            active: c?.active !== false,
+            minOrder: Number.isFinite(minOrder) && minOrder > 0 ? Math.round(minOrder) : undefined,
+          };
+        })
+        .filter((x: CouponCode | null): x is CouponCode => Boolean(x));
+    }
+
+    const freeThreshold =
+      body.freeShippingThreshold !== undefined && Number.isFinite(Number(body.freeShippingThreshold))
+        ? Math.max(0, Math.min(100000, Math.round(Number(body.freeShippingThreshold))))
+        : current.freeShippingThreshold;
+
+    const customDomain =
+      typeof body.customDomain === 'string'
+        ? body.customDomain.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').replace(/[^a-zA-Z0-9.-]/g, '').slice(0, 120)
+        : current.customDomain;
+
+    const allowedVerticals: VerticalMode[] = [
+      'general_store',
+      'restaurant_qr',
+      'clinic_booking',
+      'fashion_sizing',
+      'gift_store',
+      'custom_gift',
+      'digital_courses',
+      'wholesale_b2b',
+      'vintage_drop',
+      'subscription_club',
+    ];
+    const nextVertical: VerticalMode | undefined = allowedVerticals.includes(body.verticalMode)
+      ? body.verticalMode
+      : current.verticalMode;
+
+    const nextRules: CommentAutomationRule[] = Array.isArray(body.commentRules)
+      ? body.commentRules
+          .slice(0, 20)
+          .map((r: Partial<CommentAutomationRule>, idx: number) => {
+            const keyword = String(r?.keyword || '').trim().slice(0, 50);
+            if (!keyword) return null;
+            return {
+              id: String(r?.id || `rule-${Date.now()}-${idx}`).slice(0, 60),
+              keyword,
+              productId: String(r?.productId || '').slice(0, 80),
+              replyTemplate: String(r?.replyTemplate || '').trim().slice(0, 400),
+              active: r?.active !== false,
+            };
+          })
+          .filter((x: CommentAutomationRule | null): x is CommentAutomationRule => Boolean(x))
+      : current.commentRules || [];
+
+    const nextDrafts: SocialSyncDraft[] = Array.isArray(body.socialSyncDrafts)
+      ? body.socialSyncDrafts.slice(0, 25).map((d: Partial<SocialSyncDraft>, idx: number) => ({
+          id: String(d?.id || `sync-${Date.now()}-${idx}`).slice(0, 60),
+          caption: String(d?.caption || '').slice(0, 300),
+          suggestedName: String(d?.suggestedName || '').slice(0, 120),
+          suggestedPrice:
+            d?.suggestedPrice === null || d?.suggestedPrice === undefined || Number.isNaN(Number(d.suggestedPrice))
+              ? null
+              : Math.max(0, Number(d.suggestedPrice)),
+          category: String(d?.category || 'Instagram Sync').slice(0, 80),
+          imageUrl: typeof d?.imageUrl === 'string' ? d.imageUrl.slice(0, 400) : undefined,
+          approved: Boolean(d?.approved),
+          createdAt: String(d?.createdAt || new Date().toISOString()),
+        }))
+      : current.socialSyncDrafts || [];
+
+    project.commerce = {
+      shippingRates: nextShipping,
+      freeShippingThreshold: freeThreshold,
+      coupons: nextCoupons,
+      metaPixelId:
+        typeof body.metaPixelId === 'string' ? sanitizePixelId(body.metaPixelId) : current.metaPixelId,
+      tiktokPixelId:
+        typeof body.tiktokPixelId === 'string' ? sanitizePixelId(body.tiktokPixelId) : current.tiktokPixelId,
+      removeBranding:
+        typeof body.removeBranding === 'boolean' ? body.removeBranding : current.removeBranding,
+      customDomain,
+      referralCode: current.referralCode,
+      referralCount: current.referralCount,
+      verticalMode: nextVertical,
+      partialCodEnabled:
+        typeof body.partialCodEnabled === 'boolean' ? body.partialCodEnabled : current.partialCodEnabled,
+      upsellEnabled:
+        typeof body.upsellEnabled === 'boolean' ? body.upsellEnabled : current.upsellEnabled,
+      upsellDiscountPercent:
+        body.upsellDiscountPercent !== undefined && Number.isFinite(Number(body.upsellDiscountPercent))
+          ? Math.min(50, Math.max(5, Math.round(Number(body.upsellDiscountPercent))))
+          : current.upsellDiscountPercent,
+      giftWrapEnabled:
+        typeof body.giftWrapEnabled === 'boolean' ? body.giftWrapEnabled : current.giftWrapEnabled,
+      abandonedRecoveryMessage:
+        typeof body.abandonedRecoveryMessage === 'string'
+          ? body.abandonedRecoveryMessage.slice(0, 400)
+          : current.abandonedRecoveryMessage,
+      commentRules: nextRules,
+      socialSyncDrafts: nextDrafts,
+      adSpend:
+        body.adSpend !== undefined && Number.isFinite(Number(body.adSpend))
+          ? Math.max(0, Math.round(Number(body.adSpend)))
+          : current.adSpend,
+      returnCostPerOrder:
+        body.returnCostPerOrder !== undefined && Number.isFinite(Number(body.returnCostPerOrder))
+          ? Math.max(0, Math.round(Number(body.returnCostPerOrder)))
+          : current.returnCostPerOrder,
+      whiteLabelEnabled:
+        typeof body.whiteLabelEnabled === 'boolean' ? body.whiteLabelEnabled : current.whiteLabelEnabled,
+      whiteLabelBrandName:
+        typeof body.whiteLabelBrandName === 'string'
+          ? body.whiteLabelBrandName.trim().slice(0, 60)
+          : current.whiteLabelBrandName,
+      seasonalPack:
+        ['none', 'ramadan', 'black_friday', 'mothers_day', 'summer_sale'].includes(body.seasonalPack)
+          ? body.seasonalPack
+          : current.seasonalPack,
+      bundlesEnabled:
+        typeof body.bundlesEnabled === 'boolean' ? body.bundlesEnabled : current.bundlesEnabled,
+      tieredBundles: Array.isArray(body.tieredBundles) ? body.tieredBundles.slice(0, 5) : current.tieredBundles,
+      loyaltyEnabled:
+        typeof body.loyaltyEnabled === 'boolean' ? body.loyaltyEnabled : current.loyaltyEnabled,
+      pointsPer100Egp:
+        body.pointsPer100Egp !== undefined && Number.isFinite(Number(body.pointsPer100Egp))
+          ? Math.min(100, Math.max(1, Math.round(Number(body.pointsPer100Egp))))
+          : current.pointsPer100Egp,
+      pointValueEgp:
+        body.pointValueEgp !== undefined && Number.isFinite(Number(body.pointValueEgp))
+          ? Math.min(20, Math.max(0.1, Number(body.pointValueEgp)))
+          : current.pointValueEgp,
+      reviews: Array.isArray(body.reviews) ? body.reviews.slice(0, 30) : current.reviews,
+      socialProofToastEnabled:
+        typeof body.socialProofToastEnabled === 'boolean'
+          ? body.socialProofToastEnabled
+          : current.socialProofToastEnabled,
+      enabledMarkets: Array.isArray(body.enabledMarkets)
+        ? body.enabledMarkets.filter((m: string) => ['EG', 'SA', 'AE'].includes(m))
+        : current.enabledMarkets,
+      pwaEnabled:
+        typeof body.pwaEnabled === 'boolean' ? body.pwaEnabled : current.pwaEnabled,
+      pushCampaigns: Array.isArray(body.pushCampaigns) ? body.pushCampaigns.slice(0, 20) : current.pushCampaigns,
+      teamMembers: Array.isArray(body.teamMembers) ? body.teamMembers.slice(0, 20) : current.teamMembers,
+      liveModeEnabled:
+        typeof body.liveModeEnabled === 'boolean' ? body.liveModeEnabled : current.liveModeEnabled,
+      groupBuyEnabled:
+        typeof body.groupBuyEnabled === 'boolean' ? body.groupBuyEnabled : current.groupBuyEnabled,
+      groupBuyDiscountPercent:
+        body.groupBuyDiscountPercent !== undefined && Number.isFinite(Number(body.groupBuyDiscountPercent))
+          ? Math.min(50, Math.max(5, Math.round(Number(body.groupBuyDiscountPercent))))
+          : current.groupBuyDiscountPercent,
+      outfitBuilderEnabled:
+        typeof body.outfitBuilderEnabled === 'boolean' ? body.outfitBuilderEnabled : current.outfitBuilderEnabled,
+      outfitDiscountPercent:
+        body.outfitDiscountPercent !== undefined && Number.isFinite(Number(body.outfitDiscountPercent))
+          ? Math.min(45, Math.max(5, Math.round(Number(body.outfitDiscountPercent))))
+          : current.outfitDiscountPercent,
+      makeOfferEnabled:
+        typeof body.makeOfferEnabled === 'boolean' ? body.makeOfferEnabled : current.makeOfferEnabled,
+      makeOfferMinPercent:
+        body.makeOfferMinPercent !== undefined && Number.isFinite(Number(body.makeOfferMinPercent))
+          ? Math.min(98, Math.max(50, Math.round(Number(body.makeOfferMinPercent))))
+          : current.makeOfferMinPercent,
+      voiceCheckoutEnabled:
+        typeof body.voiceCheckoutEnabled === 'boolean' ? body.voiceCheckoutEnabled : current.voiceCheckoutEnabled,
+      buyerTrustShieldEnabled:
+        typeof body.buyerTrustShieldEnabled === 'boolean'
+          ? body.buyerTrustShieldEnabled
+          : current.buyerTrustShieldEnabled,
+      affiliates: Array.isArray(body.affiliates)
+        ? body.affiliates
+            .slice(0, 30)
+            .map((a: Partial<AffiliateStore>, idx: number) => {
+              const code = sanitizeAffiliateCode(a?.code);
+              const name = String(a?.name || '').trim().slice(0, 80);
+              if (!code || !name) return null;
+              const existing = (current.affiliates || []).find((x) => x.code === code || x.id === a?.id);
+              return {
+                id: String(existing?.id || a?.id || `aff-${Date.now()}-${idx}`).slice(0, 60),
+                name,
+                code,
+                commissionPercent: Math.min(50, Math.max(1, Number(a?.commissionPercent) || 10)),
+                ordersCount: existing ? existing.ordersCount : Math.max(0, Number(a?.ordersCount) || 0),
+                totalSales: existing ? existing.totalSales : Math.max(0, Number(a?.totalSales) || 0),
+                totalCommission: existing
+                  ? existing.totalCommission
+                  : Math.max(0, Number(a?.totalCommission) || 0),
+                active: a?.active !== false,
+                createdAt: String(existing?.createdAt || a?.createdAt || new Date().toISOString()),
+              };
+            })
+            .filter((x: AffiliateStore | null): x is AffiliateStore => Boolean(x))
+        : current.affiliates || [],
+    };
+    project.updatedAt = new Date().toISOString();
+    persist();
+    return res.json({ project, commerce: project.commerce });
+  });
+
+  // Public customer checkout & single-product funnel order creation (server-authoritative totals!)
+  app.post('/api/orders', (req, res) => {
+    const body = req.body || {};
+    const storeSlug = String(body.storeSlug || '').trim().toLowerCase();
+    const project = db.projects.find((p) => p.preview.slug === storeSlug || p.id === body.projectId);
+    if (!project) return res.status(404).json({ error: 'Store not found.' });
+
+    const customerName = String(body.customerName || '').trim().slice(0, 120);
+    const customerPhone = String(body.customerPhone || '').trim().slice(0, 40);
+    const governorate = String(body.governorate || '').trim().slice(0, 80);
+    const address = String(body.address || '').trim().slice(0, 300);
+    const notes = String(body.notes || '').trim().slice(0, 400);
+    const rawCoupon = String(body.couponCode || '').trim();
+
+    if (!customerName || normalizePhoneForMatch(customerPhone).length < 8 || !governorate || !address) {
+      return res.status(400).json({
+        error: 'Please enter your name, valid phone number, governorate, and delivery address.',
+      });
+    }
+
+    const rawItems = Array.isArray(body.items) ? body.items : [];
+    if (rawItems.length === 0) {
+      return res.status(400).json({ error: 'Order must contain at least one item.' });
+    }
+
+    const verifiedItems: StoreOrderItem[] = [];
+    for (const item of rawItems.slice(0, 20)) {
+      const qty = Math.min(99, Math.max(1, Math.round(Number(item?.qty) || 1)));
+      const matched = project.products.find((prod) => prod.id === item?.productId);
+      const name = String(matched?.name || item?.name || '').trim().slice(0, 140);
+      if (!name) continue;
+      // Authoritatively look up product price from catalog when available
+      const unitPrice =
+        matched && matched.price !== null
+          ? matched.price
+          : Number.isFinite(Number(item?.unitPrice)) && Number(item?.unitPrice) >= 0
+            ? Number(item.unitPrice)
+            : 0;
+      verifiedItems.push({
+        productId: matched?.id || String(item?.productId || `item-${verifiedItems.length + 1}`),
+        name,
+        variant: String(item?.variant || '').trim().slice(0, 60),
+        qty,
+        unitPrice,
+      });
+    }
+
+    if (verifiedItems.length === 0) {
+      return res.status(400).json({ error: 'No valid products found in order.' });
+    }
+
+    const commerce = getEffectiveCommerceConfig(project);
+    const shippingZone = resolveShippingZone(governorate);
+    const isGroupBuy = Boolean(body.groupBuy) && commerce.groupBuyEnabled !== false;
+    const rawSubtotal = verifiedItems.reduce((sum, it) => sum + it.unitPrice * it.qty, 0);
+
+    // Server-authoritative bargaining offer / group buy discount validation
+    let effectiveSubtotal = rawSubtotal;
+    let verifiedOfferPrice: number | undefined;
+    if (isGroupBuy && rawSubtotal > 0) {
+      effectiveSubtotal = verifiedItems.reduce((sum, it) => {
+        const g = calculateGroupBuyPrice(it.unitPrice, commerce.groupBuyDiscountPercent || 20);
+        return sum + g.groupPrice * it.qty;
+      }, 0);
+    } else if (
+      commerce.makeOfferEnabled !== false &&
+      body.offerPrice !== undefined &&
+      body.offerPrice !== null &&
+      Number.isFinite(Number(body.offerPrice)) &&
+      Number(body.offerPrice) > 0 &&
+      rawSubtotal > 0
+    ) {
+      const check = evaluateOffer(
+        rawSubtotal,
+        Number(body.offerPrice),
+        commerce.makeOfferMinPercent || 75
+      );
+      if (check.status === 'accepted') {
+        effectiveSubtotal = check.finalPrice;
+        verifiedOfferPrice = check.finalPrice;
+      }
+    }
+
+    const baseTotals = calculateOrderTotals({
+      config: commerce,
+      zone: shippingZone,
+      subtotal: effectiveSubtotal,
+      couponCode: rawCoupon,
+    });
+
+    // Zero shipping automatically for instant digital products / courses
+    const shippingFee = commerce.verticalMode === 'digital_courses' ? 0 : baseTotals.shippingFee;
+    const totals = {
+      ...baseTotals,
+      shippingFee,
+      total: Math.round((Math.max(0, baseTotals.subtotal - baseTotals.discountAmount) + shippingFee) * 100) / 100,
+    };
+
+    const paymentMethod: OrderPaymentMethod =
+      body.paymentMethod === 'instapay' ||
+      body.paymentMethod === 'vodafone_cash' ||
+      body.paymentMethod === 'partial_cod'
+        ? body.paymentMethod
+        : 'cod';
+
+    const partialSplit =
+      paymentMethod === 'partial_cod'
+        ? calculatePartialCod(totals.total, totals.shippingFee)
+        : undefined;
+
+    const risk = assessOrderRisk(
+      {
+        customerPhone,
+        address,
+        total: totals.total,
+        paymentMethod,
+      },
+      db.orders
+    );
+    const trustEvaluation = evaluateBuyerTrustScore(customerPhone, db.orders);
+
+    // Server-validated affiliate attribution & commission update
+    const reqAffCode = sanitizeAffiliateCode(body.affiliateCode);
+    let matchedAffiliate: AffiliateStore | undefined;
+    let affiliateCommission: number | undefined;
+    if (reqAffCode && Array.isArray(project.commerce?.affiliates)) {
+      matchedAffiliate = project.commerce!.affiliates!.find(
+        (a) => a.active && sanitizeAffiliateCode(a.code) === reqAffCode
+      );
+      if (matchedAffiliate) {
+        const netOrderValue = Math.max(0, totals.subtotal - totals.discountAmount);
+        affiliateCommission = calculateAffiliateCommission(
+          netOrderValue,
+          matchedAffiliate.commissionPercent
+        );
+        matchedAffiliate.ordersCount += 1;
+        matchedAffiliate.totalSales = Math.round((matchedAffiliate.totalSales + netOrderValue) * 100) / 100;
+        matchedAffiliate.totalCommission =
+          Math.round((matchedAffiliate.totalCommission + affiliateCommission) * 100) / 100;
+      }
+    }
+
+    const safeVoiceDataUrl =
+      typeof body.voiceNoteDataUrl === 'string' &&
+      body.voiceNoteDataUrl.startsWith('data:audio/') &&
+      body.voiceNoteDataUrl.length <= 350000
+        ? body.voiceNoteDataUrl
+        : undefined;
+
+    const orderNum = 1001 + db.orders.length + Math.floor(Math.random() * 9);
+    const now = new Date().toISOString();
+    const order: StoreOrder = {
+      id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderCode: `SW-${orderNum}`,
+      projectId: project.id,
+      storeSlug: project.preview.slug,
+      customerName,
+      customerPhone,
+      governorate,
+      shippingZone,
+      address,
+      paymentMethod,
+      items: verifiedItems,
+      subtotal: totals.subtotal,
+      shippingFee: totals.shippingFee,
+      discountAmount: totals.discountAmount,
+      couponCode: totals.appliedCoupon,
+      total: totals.total,
+      currency: project.currency,
+      notes: notes || undefined,
+      status: 'new',
+      depositPaid: partialSplit?.depositNow,
+      remainingOnDelivery: partialSplit?.remainingOnDelivery,
+      giftMessage: typeof body.giftMessage === 'string' && body.giftMessage.trim()
+        ? body.giftMessage.trim().slice(0, 240)
+        : undefined,
+      bookingSlot: typeof body.bookingSlot === 'string' && body.bookingSlot.trim()
+        ? body.bookingSlot.trim().slice(0, 80)
+        : undefined,
+      upsellAdded: Boolean(body.upsellAdded),
+      riskLevel: trustEvaluation.requireDeposit ? 'high' : risk.level,
+      riskScore: risk.score,
+      whatsappConfirmed: false,
+      affiliateCode: matchedAffiliate?.code,
+      affiliateCommission,
+      groupBuy: isGroupBuy || undefined,
+      offerPrice: verifiedOfferPrice,
+      customEngravingText:
+        typeof body.customEngravingText === 'string' && body.customEngravingText.trim()
+          ? body.customEngravingText.trim().slice(0, 60)
+          : undefined,
+      voiceNoteSummary:
+        typeof body.voiceNoteSummary === 'string' && body.voiceNoteSummary.trim()
+          ? body.voiceNoteSummary.trim().slice(0, 280)
+          : undefined,
+      voiceNoteDurationSec:
+        Number.isFinite(Number(body.voiceNoteDurationSec)) && Number(body.voiceNoteDurationSec) > 0
+          ? Math.min(180, Math.round(Number(body.voiceNoteDurationSec)))
+          : undefined,
+      voiceNoteDataUrl: safeVoiceDataUrl,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    db.orders.unshift(order);
+    if (db.orders.length > 500) db.orders.length = 500;
+    // Mark matching abandoned cart as recovered if any
+    const phoneKey = normalizePhoneForMatch(customerPhone);
+    for (const ac of db.abandonedCarts) {
+      if (ac.projectId === project.id && normalizePhoneForMatch(ac.customerPhone) === phoneKey) {
+        ac.recovered = true;
+        ac.updatedAt = now;
+      }
+    }
+    persist();
+    return res.status(201).json({ order, trustEvaluation });
+  });
+
+  // Cross-store anonymous buyer trust score check (scans orders across all workspace stores)
+  app.get('/api/trust-score', (req, res) => {
+    const phone = String(req.query.phone || '').trim();
+    const evaluation = evaluateBuyerTrustScore(phone, db.orders);
+    return res.json(evaluation);
+  });
+
+  // Public customer order tracking (strictly scoped by store slug + normalized phone)
+  app.get('/api/orders/track', (req, res) => {
+    const slug = String(req.query.slug || '').trim().toLowerCase();
+    const phoneKey = normalizePhoneForMatch(String(req.query.phone || ''));
+    if (!slug || phoneKey.length < 8) {
+      return res.status(400).json({ error: 'Enter a valid phone number to track your orders.' });
+    }
+    const matches = db.orders
+      .filter((o) => o.storeSlug === slug && normalizePhoneForMatch(o.customerPhone) === phoneKey)
+      .slice(0, 10);
+    const project = db.projects.find((p) => p.preview.slug === slug);
+    const cfg = getEffectiveCommerceConfig(project);
+    const spent = matches.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
+    const pointsEarned = Math.floor((spent / 100) * (cfg.pointsPer100Egp || 10));
+    const creditValue = Math.round(pointsEarned * (cfg.pointValueEgp || 1));
+    return res.json({ orders: matches, loyalty: { pointsEarned, creditValue } });
+  });
+
+  // Merchant orders list for a specific project
+  app.get('/api/projects/:id/orders', (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    const orders = db.orders.filter((o) => o.projectId === project.id);
+    return res.json({ orders });
+  });
+
+  // Update order status or WhatsApp confirmation
+  app.patch('/api/orders/:id', (req, res) => {
+    const order = db.orders.find((o) => o.id === req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    const allowed: OrderStatus[] = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+    let changed = false;
+    if (req.body?.status && allowed.includes(req.body.status)) {
+      order.status = req.body.status;
+      changed = true;
+    }
+    if (typeof req.body?.whatsappConfirmed === 'boolean') {
+      order.whatsappConfirmed = req.body.whatsappConfirmed;
+      if (req.body.whatsappConfirmed && order.status === 'new') {
+        order.status = 'confirmed';
+      }
+      changed = true;
+    }
+    if (changed) {
+      order.updatedAt = new Date().toISOString();
+      persist();
+    }
+    return res.json({ order });
+  });
+
+  // Capture abandoned checkout draft for 1-click WhatsApp recovery
+  app.post('/api/orders/abandoned', (req, res) => {
+    const body = req.body || {};
+    const storeSlug = String(body.storeSlug || '').trim().toLowerCase();
+    const project = db.projects.find((p) => p.preview.slug === storeSlug || p.id === body.projectId);
+    if (!project) return res.status(404).json({ error: 'Store not found.' });
+    const customerPhone = String(body.customerPhone || '').trim().slice(0, 40);
+    const phoneKey = normalizePhoneForMatch(customerPhone);
+    if (phoneKey.length < 8) {
+      return res.status(400).json({ error: 'Phone number incomplete.' });
+    }
+    const itemsSummary = String(body.itemsSummary || '').trim().slice(0, 220) || 'سلة تسوق';
+    const estimatedTotal = Math.max(0, Math.round(Number(body.estimatedTotal) || 0));
+    const customerName = String(body.customerName || '').trim().slice(0, 120);
+    const now = new Date().toISOString();
+
+    const existing = db.abandonedCarts.find(
+      (c) => c.projectId === project.id && normalizePhoneForMatch(c.customerPhone) === phoneKey && !c.recovered
+    );
+    if (existing) {
+      existing.customerName = customerName || existing.customerName;
+      existing.itemsSummary = itemsSummary;
+      existing.estimatedTotal = estimatedTotal;
+      existing.updatedAt = now;
+      persist();
+      return res.json({ cart: existing });
+    }
+
+    const cart: AbandonedCart = {
+      id: `abn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      projectId: project.id,
+      storeSlug: project.preview.slug,
+      customerName,
+      customerPhone,
+      itemsSummary,
+      estimatedTotal,
+      currency: project.currency,
+      recovered: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.abandonedCarts.unshift(cart);
+    if (db.abandonedCarts.length > 200) db.abandonedCarts.length = 200;
+    persist();
+    return res.status(201).json({ cart });
+  });
+
+  app.get('/api/projects/:id/abandoned', (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    const carts = db.abandonedCarts.filter((c) => c.projectId === project.id && !c.recovered);
+    return res.json({ carts });
   });
 
   app.post('/api/leads', (req, res) => {

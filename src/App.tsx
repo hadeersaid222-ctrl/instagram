@@ -7,6 +7,7 @@ import { AuthPage } from './components/AuthPage';
 import { BrandAnalysisPanel } from './components/BrandAnalysisPanel';
 import { CreateStoreWizard } from './components/CreateStoreWizard';
 import { DesignGallery } from './components/DesignGallery';
+import { GrowthSuitePage } from './components/GrowthSuitePage';
 import { LandingPage } from './components/LandingPage';
 import { LeadModal } from './components/LeadModal';
 import { ProductsManager } from './components/ProductsManager';
@@ -22,6 +23,7 @@ function parseInitialRoute(): AppRoute {
   if (params.get('autostart') === '1' || page === 'dashboard') return { page: 'dashboard' };
   if (page === 'create-store') return { page: 'create-store' };
   if (page === 'design-gallery') return { page: 'design-gallery', projectId: params.get('projectId') || undefined };
+  if (page === 'growth-suite') return { page: 'growth-suite', projectId: params.get('projectId') || undefined };
   if (page === 'admin') return { page: 'admin' };
   if (page === 'login') return { page: 'login' };
   if (page === 'register') return { page: 'register' };
@@ -47,8 +49,8 @@ export default function App() {
     document.documentElement.lang = lang;
     document.title =
       lang === 'ar'
-        ? 'Swift Store AI — حوّل حسابك على إنستجرام لموقع أو متجر إلكتروني احترافي'
-        : 'Swift Store AI — Turn Your Instagram Into a Professional Online Store';
+        ? 'Swift Store — حوّل حسابك على إنستجرام لموقع أو متجر إلكتروني احترافي'
+        : 'Swift Store — Turn Your Instagram Into a Professional Online Store';
   }, [lang]);
 
   const isAr = lang === 'ar';
@@ -85,7 +87,8 @@ export default function App() {
         route.page === 'design-gallery' ||
         route.page === 'brand-analysis' ||
         route.page === 'products' ||
-        route.page === 'website-builder'
+        route.page === 'website-builder' ||
+        route.page === 'growth-suite'
           ? route.projectId || activeProjectId
           : activeProjectId
       )
@@ -151,6 +154,10 @@ export default function App() {
         prefillUrl={route.prefillUrl}
         prefillPlatform={route.prefillPlatform}
         prefillTemplate={route.prefillTemplate}
+        prefillSiteType={route.prefillSiteType}
+        prefillVertical={route.prefillVertical}
+        prefillTemplateName={route.prefillTemplateName}
+        prefillDirectionHint={route.prefillDirectionHint}
         lang={lang}
         onToggleLang={toggleLang}
         onNavigate={navigate}
@@ -162,15 +169,15 @@ export default function App() {
   if (route.page === 'design-gallery') {
     if (loading) {
       return (
-        <div className="min-h-screen bg-[#F8F6FB] flex items-center justify-center text-sm text-[#6B5F78]">
+        <div className="min-h-screen bg-[#F6F7FB] flex items-center justify-center text-sm text-[#64748B]">
           {isAr ? 'جاري تحميل معرض التصاميم...' : 'Loading Design Gallery...'}
         </div>
       );
     }
     if (!activeProject) {
       return (
-        <div className="min-h-screen bg-[#F8F6FB] flex flex-col items-center justify-center gap-4 p-6 text-center">
-          <p className="text-sm text-[#4A3F55]">
+        <div className="min-h-screen bg-[#F6F7FB] flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="text-sm text-[#334155]">
             {isAr
               ? 'اعمل أول مشروع ليك عشان تفتح معرض الـ 3 تصاميم.'
               : 'Create your first store project to open the 3-Design Gallery.'}
@@ -178,7 +185,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate({ page: 'create-store' })}
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#6D28D9] rounded-xl"
+            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#4F46E5] rounded-xl"
           >
             {isAr ? 'ابدأ مشروع جديد' : 'Create Store'}
           </button>
@@ -264,9 +271,17 @@ export default function App() {
               : isAr
                 ? 'محرر الموقع'
                 : 'Website Builder'
-            : isAr
-              ? `إدارة ${settings.agencyName}`
-              : `${settings.agencyName} Admin`;
+            : route.page === 'growth-suite'
+              ? activeProject
+                ? isAr
+                  ? `أدوات النمو — ${activeProject.analysis.brandName}`
+                  : `Growth Suite — ${activeProject.analysis.brandName}`
+                : isAr
+                  ? 'أدوات النمو والمنافسة'
+                  : 'Growth Suite'
+              : isAr
+                ? `إدارة ${settings.agencyName}`
+                : `${settings.agencyName} Admin`;
 
   return (
     <>
@@ -282,7 +297,7 @@ export default function App() {
         title={pageTitle}
       >
         {loading ? (
-          <div className="py-12 text-sm text-[#6B5F78]">
+          <div className="py-12 text-sm text-[#64748B]">
             {isAr ? 'جاري تحميل مساحة العمل...' : 'Loading workspace...'}
           </div>
         ) : route.page === 'dashboard' ? (
@@ -294,6 +309,7 @@ export default function App() {
             onNavigate={navigate}
             onSelectProject={setActiveProjectId}
             onDeleteProject={handleDeleteProject}
+            onUpdateProject={handleUpdateProject}
           />
         ) : route.page === 'brand-analysis' ? (
           activeProject ? (
@@ -304,7 +320,7 @@ export default function App() {
               onNavigate={navigate}
             />
           ) : (
-            <div className="py-12 text-center text-sm text-[#4A3F55]">
+            <div className="py-12 text-center text-sm text-[#334155]">
               {isAr
                 ? 'اعمل أول مشروع ليك الأول عشان تحلل هوية البراند.'
                 : 'Create your first store project to analyze its brand identity.'}
@@ -318,7 +334,7 @@ export default function App() {
               onUpdateProject={handleUpdateProject}
             />
           ) : (
-            <div className="py-12 text-center text-sm text-[#4A3F55]">
+            <div className="py-12 text-center text-sm text-[#334155]">
               {isAr
                 ? 'اعمل مشروع الأول قبل ما تضيف منتجات أو خدمات.'
                 : 'Create a store project before managing products.'}
@@ -333,10 +349,25 @@ export default function App() {
               onNavigate={navigate}
             />
           ) : (
-            <div className="py-12 text-center text-sm text-[#4A3F55]">
+            <div className="py-12 text-center text-sm text-[#334155]">
               {isAr
                 ? 'اعمل مشروع الأول عشان تفتح محرر الموقع.'
                 : 'Create a store project to open the website builder.'}
+            </div>
+          )
+        ) : route.page === 'growth-suite' ? (
+          activeProject ? (
+            <GrowthSuitePage
+              project={activeProject}
+              lang={lang}
+              onUpdateProject={handleUpdateProject}
+              onNavigate={navigate}
+            />
+          ) : (
+            <div className="py-12 text-center text-sm text-[#334155]">
+              {isAr
+                ? 'اعمل مشروع الأول عشان تفتح أدوات النمو.'
+                : 'Create a store project to open the Growth Suite.'}
             </div>
           )
         ) : (

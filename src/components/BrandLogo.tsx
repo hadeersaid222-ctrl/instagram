@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 interface BrandLogoProps {
   tone?: 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg';
@@ -9,25 +11,18 @@ export function BrandLogo({
   tone = 'light',
   size = 'md',
   showWordmark = true,
-  label = 'Swift Store AI',
+  label = 'Swift Store',
 }: BrandLogoProps) {
+  const gradId = useId();
   const iconDims =
-    size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-10 h-10' : 'w-8 h-8';
+    size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-9 h-9' : 'w-8 h-8';
   const textSize =
-    size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-[17px]';
+    size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-lg' : 'text-[15.5px]';
 
   const isDark = tone === 'dark';
-  const containerFill = isDark ? '#6D28D9' : '#1B1023';
-  const accentFill = isDark ? '#EDE9FE' : '#8B5CF6';
-  const mainInk = '#FFFFFF';
-  const wordmarkColor = isDark ? 'text-white' : 'text-[#1B1023]';
-  const aiAccentColor = isDark ? 'text-[#C4B5FD]' : 'text-[#6D28D9]';
-
-  // Split "Swift Store AI" cleanly so only the final "AI" token carries the violet accent
-  const parts = label.trim().split(' ');
-  const endsWithAi = parts.length > 1 && parts[parts.length - 1].toUpperCase() === 'AI';
-  const primaryText = endsWithAi ? parts.slice(0, -1).join(' ') : label;
-  const accentText = endsWithAi ? parts[parts.length - 1] : '';
+  const barFill = '#FFFFFF';
+  const accentFill = '#93C5FD';
+  const wordmarkColor = isDark ? 'text-white' : 'text-[#0F172A]';
 
   return (
     <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
@@ -38,37 +33,23 @@ export function BrandLogo({
         className={`${iconDims} shrink-0`}
         aria-hidden="true"
       >
-        <rect width="36" height="36" rx="9" fill={containerFill} />
-        {/* Angled storefront awning representing swift social-to-store launch */}
-        <path
-          d="M9 12.5L13.2 8.5H27L22.8 12.5H9Z"
-          fill={accentFill}
-        />
-        {/* Clean structured storefront bag & window mark */}
-        <path
-          d="M9 15.5H23.2L20.4 27.5H9V15.5Z"
-          fill={mainInk}
-        />
-        {/* Swift forward fold accent */}
-        <path
-          d="M25.2 15.5H27L24.2 27.5H22.4L25.2 15.5Z"
-          fill={accentFill}
-        />
-        {/* Minimalist handle arc cut */}
-        <path
-          d="M13 18.8V19.6C13 21.3 14.3 22.5 16 22.5C17.7 22.5 19 21.3 19 19.6V18.8"
-          stroke={containerFill}
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#2563EB" />
+            <stop offset="1" stopColor="#6D28D9" />
+          </linearGradient>
+        </defs>
+        <rect width="36" height="36" rx="8" fill={`url(#${gradId})`} />
+        <rect x="9" y="10.5" width="18" height="3" rx="0.75" fill={barFill} />
+        <rect x="9" y="16.5" width="11.5" height="9" rx="0.75" fill={barFill} />
+        <rect x="23" y="16.5" width="4" height="9" rx="0.75" fill={accentFill} />
       </svg>
 
       {showWordmark && (
-        <span className={`${textSize} font-bold tracking-tight ${wordmarkColor} leading-none`}>
-          {primaryText}
-          {accentText && (
-            <span className={`ms-1 ${aiAccentColor}`}>{accentText}</span>
-          )}
+        <span
+          className={`${textSize} font-bold tracking-[-0.025em] ${wordmarkColor} leading-none`}
+        >
+          {label.replace(/\s+AI$/i, '')}
         </span>
       )}
     </span>
