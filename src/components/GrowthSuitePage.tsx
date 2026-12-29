@@ -55,6 +55,11 @@ import {
   type BuyerTrustEvaluation,
 } from '../utils/brandOs';
 import {
+  buildBackInStockWhatsAppUrl,
+  findReorderCandidates,
+  formatGiftCardValue,
+} from '../utils/platformSuite';
+import {
   buildAbandonedRecoveryUrl,
   buildDraftProductsFromPosts,
   buildWaybillText,
@@ -83,6 +88,7 @@ interface GrowthSuitePageProps {
 type SuiteTab =
   | 'instagram'
   | 'brand_os'
+  | 'retention_sales'
   | 'bio'
   | 'protection'
   | 'sales'
@@ -215,6 +221,28 @@ export function GrowthSuitePage({
   const [trustResult, setTrustResult] = useState<BuyerTrustEvaluation | null>(null);
   const [trustBusy, setTrustBusy] = useState(false);
 
+  // Complete Platform 8 Sales Boosters state
+  const [bnplEnabled, setBnplEnabled] = useState<boolean>(cfg.bnplEnabled !== false);
+  const [bnplInstallments, setBnplInstallments] = useState<number>(cfg.bnplInstallments === 3 ? 3 : 4);
+  const [scratchCardEnabled, setScratchCardEnabled] = useState<boolean>(cfg.scratchCardEnabled !== false);
+  const [scratchCardDiscountPercent, setScratchCardDiscountPercent] = useState<number>(
+    cfg.scratchCardDiscountPercent ?? 15
+  );
+  const [freeGiftEnabled, setFreeGiftEnabled] = useState<boolean>(cfg.freeGiftEnabled !== false);
+  const [freeGiftThreshold, setFreeGiftThreshold] = useState<number>(cfg.freeGiftThreshold ?? 1200);
+  const [freeGiftLabel, setFreeGiftLabel] = useState<string>(cfg.freeGiftLabel || 'عيّنة فاخرة هدية مجانية');
+  const [byobEnabled, setByobEnabled] = useState<boolean>(cfg.byobEnabled !== false);
+  const [byobSize, setByobSize] = useState<number>(cfg.byobSize ?? 3);
+  const [byobDiscountPercent, setByobDiscountPercent] = useState<number>(cfg.byobDiscountPercent ?? 20);
+  const [finderQuizEnabled, setFinderQuizEnabled] = useState<boolean>(cfg.finderQuizEnabled !== false);
+  const [giftCardsEnabled, setGiftCardsEnabled] = useState<boolean>(cfg.giftCardsEnabled !== false);
+  const [backInStockEnabled, setBackInStockEnabled] = useState<boolean>(cfg.backInStockEnabled !== false);
+  const [reorderDays, setReorderDays] = useState<number>(cfg.reorderDays ?? 0);
+  const [gcRecipient, setGcRecipient] = useState('');
+  const [gcValue, setGcValue] = useState(500);
+  const [gcMsg, setGcMsg] = useState('');
+  const [gcBusy, setGcBusy] = useState(false);
+
   // Sync when switching active project
   useEffect(() => {
     const c = getEffectiveCommerceConfig(project);
@@ -274,6 +302,20 @@ export function GrowthSuitePage({
     setVoiceCheckoutEnabled(c.voiceCheckoutEnabled !== false);
     setBuyerTrustShieldEnabled(c.buyerTrustShieldEnabled !== false);
     setAffiliates(c.affiliates || []);
+    setBnplEnabled(c.bnplEnabled !== false);
+    setBnplInstallments(c.bnplInstallments === 3 ? 3 : 4);
+    setScratchCardEnabled(c.scratchCardEnabled !== false);
+    setScratchCardDiscountPercent(c.scratchCardDiscountPercent ?? 15);
+    setFreeGiftEnabled(c.freeGiftEnabled !== false);
+    setFreeGiftThreshold(c.freeGiftThreshold ?? 1200);
+    setFreeGiftLabel(c.freeGiftLabel || 'عيّنة فاخرة هدية مجانية');
+    setByobEnabled(c.byobEnabled !== false);
+    setByobSize(c.byobSize ?? 3);
+    setByobDiscountPercent(c.byobDiscountPercent ?? 20);
+    setFinderQuizEnabled(c.finderQuizEnabled !== false);
+    setGiftCardsEnabled(c.giftCardsEnabled !== false);
+    setBackInStockEnabled(c.backInStockEnabled !== false);
+    setReorderDays(c.reorderDays ?? 0);
     setSavedMsg('');
 
     fetch(`/api/projects/${encodeURIComponent(project.id)}/orders`)
@@ -349,6 +391,20 @@ export function GrowthSuitePage({
           voiceCheckoutEnabled,
           buyerTrustShieldEnabled,
           affiliates,
+          bnplEnabled,
+          bnplInstallments,
+          scratchCardEnabled,
+          scratchCardDiscountPercent,
+          freeGiftEnabled,
+          freeGiftThreshold,
+          freeGiftLabel,
+          byobEnabled,
+          byobSize,
+          byobDiscountPercent,
+          finderQuizEnabled,
+          giftCardsEnabled,
+          backInStockEnabled,
+          reorderDays,
           ...override,
         }),
       });
@@ -585,6 +641,7 @@ export function GrowthSuitePage({
 
   const tabs: Array<{ id: SuiteTab; label: string; icon: typeof Instagram }> = [
     { id: 'brand_os', label: isAr ? 'نظام التشغيل (Brand OS)' : 'Brand OS', icon: Radio },
+    { id: 'retention_sales', label: isAr ? 'أدوات البيع والإعادة (+8)' : 'Sales & Retention', icon: Gift },
     { id: 'instagram', label: isAr ? 'إنستجرام والأوتوميشن' : 'IG & Automation', icon: Instagram },
     { id: 'sales', label: isAr ? 'المبيعات والمواسم والولاء' : 'Seasons & Loyalty', icon: Tag },
     { id: 'bio', label: isAr ? 'صفحة Bio والقطاعات' : 'Bio & Verticals', icon: Smartphone },
@@ -667,6 +724,316 @@ export function GrowthSuitePage({
           </button>
         ))}
       </div>
+
+      {/* TAB 0: Social-to-Brand OS (7 EasyOrders-Killer Engines) */}
+      {tab === 'retention_sales' && (
+        <div className="space-y-6">
+          {/* Quick link to DIY Builder */}
+          <div className="rounded-2xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-bold text-[#DBEAFE]">
+                {isAr ? 'ابني موقعك بنفسك + 8 أدوات بيع متقدمة' : 'DIY Builder + 8 Sales Boosters'}
+              </p>
+              <h3 className="text-base sm:text-lg font-extrabold">
+                {isAr
+                  ? 'فعّل التقسيط، كروت الهدايا، البوكس المخصص، الاختبار الذكي، وتنبيهات إعادة الشراء'
+                  : 'Control BNPL, Gift Cards, Custom Box, Finder Quiz, Stock Alerts & Reorder Reminders'}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'diy-builder', projectId: project.id })}
+              className="px-4 py-2 text-xs font-bold text-[#0B1120] bg-white hover:bg-[#EEF2FF] rounded-xl inline-flex items-center gap-1.5 shrink-0"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              {isAr ? 'فتح «ابني موقعي بنفسي»' : 'Open DIY Builder'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Engine Toggles & Thresholds */}
+            <div className="lg:col-span-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-bold text-[#0B1120]">
+                  {isAr ? 'إعدادات التحويل ورفع قيمة الطلب' : 'Conversion & AOV Settings'}
+                </h3>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void saveCommerce()}
+                  className="px-3.5 py-2 text-xs font-bold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-xl inline-flex items-center gap-1.5"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {isAr ? 'حفظ' : 'Save'}
+                </button>
+              </div>
+
+              <div className="space-y-2.5">
+                {[
+                  { checked: bnplEnabled, onChange: setBnplEnabled, label: isAr ? 'معاينة التقسيط الشهري (ValU / Sympl / Tabby)' : 'Monthly Installment Split Badge (BNPL)' },
+                  { checked: scratchCardEnabled, onChange: setScratchCardEnabled, label: isAr ? 'كارت خصم فوري قبل خروج الزائر (Scratch Card)' : 'Exit-Intent Scratch Card Discount' },
+                  { checked: freeGiftEnabled, onChange: setFreeGiftEnabled, label: isAr ? 'شريط الهدية المجانية جوه السلة' : 'Free Gift Progress Bar in Bag' },
+                  { checked: byobEnabled, onChange: setByobEnabled, label: isAr ? 'اصنع بوكسك بنفسك (Build Your Own Box)' : 'Build Your Own Box Bundle' },
+                  { checked: finderQuizEnabled, onChange: setFinderQuizEnabled, label: isAr ? 'اختبار ترشيح المنتج الذكي (Quick Quiz)' : 'Quick Product Finder Quiz' },
+                  { checked: giftCardsEnabled, onChange: setGiftCardsEnabled, label: isAr ? 'كروت الهدايا الرقمية الفورية' : 'Digital Gift Cards' },
+                  { checked: backInStockEnabled, onChange: setBackInStockEnabled, label: isAr ? 'تنبيه "رجع متاح تاني" عبر واتساب' : 'Back-in-Stock WhatsApp Alerts' },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    role="switch"
+                    aria-checked={item.checked}
+                    onClick={() => item.onChange(!item.checked)}
+                    className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs font-bold text-start transition-colors ${
+                      item.checked
+                        ? 'bg-[#EEF2FF]/65 border-[#C7D2FE] text-[#0B1120]'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
+                    }`}
+                  >
+                    <span dir="auto">{item.label}</span>
+                    <span
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                        item.checked ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9]' : 'bg-[#CBD5E1]'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${
+                          item.checked ? (isAr ? '-translate-x-4.5' : 'translate-x-4.5') : (isAr ? '-translate-x-0.5' : 'translate-x-0.5')
+                        }`}
+                      />
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    {isAr ? 'عدد الأقساط' : 'Installments'}
+                  </label>
+                  <select
+                    value={bnplInstallments}
+                    onChange={(e) => setBnplInstallments(Number(e.target.value) === 3 ? 3 : 4)}
+                    className="w-full px-2.5 py-2 text-xs border border-[#CBD5E1] rounded-lg bg-white"
+                  >
+                    <option value={3}>3 {isAr ? 'دفعات' : 'months'}</option>
+                    <option value={4}>4 {isAr ? 'دفعات' : 'months'}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    {isAr ? 'خصم كارت الحظ (%)' : 'Scratch %'}
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={40}
+                    value={scratchCardDiscountPercent}
+                    onChange={(e) => setScratchCardDiscountPercent(Math.min(40, Math.max(5, Number(e.target.value) || 15)))}
+                    className="w-full px-2.5 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    {isAr ? 'حد الهدية المجانية' : 'Free Gift Threshold'}
+                  </label>
+                  <input
+                    type="number"
+                    min={100}
+                    value={freeGiftThreshold}
+                    onChange={(e) => setFreeGiftThreshold(Math.max(100, Number(e.target.value) || 1200))}
+                    className="w-full px-2.5 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    {isAr ? 'عدد قطع البوكس' : 'Box Size'}
+                  </label>
+                  <input
+                    type="number"
+                    min={2}
+                    max={5}
+                    value={byobSize}
+                    onChange={(e) => setByobSize(Math.min(5, Math.max(2, Number(e.target.value) || 3)))}
+                    className="w-full px-2.5 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    {isAr ? 'خصم البوكس (%)' : 'Box Discount %'}
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={50}
+                    value={byobDiscountPercent}
+                    onChange={(e) => setByobDiscountPercent(Math.min(50, Math.max(5, Number(e.target.value) || 20)))}
+                    className="w-full px-2.5 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    {isAr ? 'أيام إعادة الشراء' : 'Reorder Days'}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={reorderDays}
+                    onChange={(e) => setReorderDays(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-full px-2.5 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                  {isAr ? 'اسم الهدية المجانية داخل السلة' : 'Free Gift Label'}
+                </label>
+                <input
+                  type="text"
+                  value={freeGiftLabel}
+                  onChange={(e) => setFreeGiftLabel(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                />
+              </div>
+            </div>
+
+            {/* Right Column: Digital Gift Cards + Back-in-Stock Alerts + Reorder Reminders */}
+            <div className="lg:col-span-6 space-y-5">
+              {/* Digital Gift Cards Issuer */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                <h3 className="text-base font-bold text-[#0B1120]">
+                  {isAr ? 'إصدار كارت هدية رقمي فوري' : 'Issue Digital Gift Card'}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    value={gcRecipient}
+                    onChange={(e) => setGcRecipient(e.target.value)}
+                    placeholder={isAr ? 'اسم المُهدى إليه' : 'Recipient name'}
+                    className="px-3 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                  <input
+                    type="number"
+                    min={50}
+                    value={gcValue}
+                    onChange={(e) => setGcValue(Math.max(50, Number(e.target.value) || 500))}
+                    className="px-3 py-2 text-xs border border-[#CBD5E1] rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    disabled={gcBusy || !gcRecipient.trim()}
+                    onClick={async () => {
+                      setGcBusy(true);
+                      try {
+                        const r = await fetch(`/api/projects/${encodeURIComponent(project.id)}/gift-cards`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ recipientName: gcRecipient.trim(), value: gcValue }),
+                        });
+                        const d = await r.json();
+                        if (r.ok && d.project) {
+                          onUpdateProject(d.project);
+                          setGcMsg(`${isAr ? 'تم إصدار الكود:' : 'Issued:'} ${d.card.code}`);
+                          setGcRecipient('');
+                        }
+                      } finally {
+                        setGcBusy(false);
+                      }
+                    }}
+                    className="px-3 py-2 rounded-lg text-xs font-bold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] disabled:opacity-50"
+                  >
+                    {isAr ? 'إصدار كارت' : 'Issue Card'}
+                  </button>
+                </div>
+                {gcMsg && <p className="text-xs font-bold text-emerald-700">{gcMsg}</p>}
+                <div className="space-y-2 max-h-36 overflow-y-auto">
+                  {(cfg.giftCards || []).map((gc) => (
+                    <div key={gc.id} className="p-2.5 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0] flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-extrabold text-[#4F46E5]">{gc.code}</span>
+                        <span className="text-[#64748B] ms-2">{gc.recipientName}</span>
+                      </div>
+                      <span className="font-bold text-[#0B1120]">{formatGiftCardValue(gc.value, gc.currency, isAr)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Back-in-Stock WhatsApp Alerts */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                <h3 className="text-base font-bold text-[#0B1120]">
+                  {isAr
+                    ? `تنبيهات «رجع متاح تاني» (${(cfg.backInStockAlerts || []).length})`
+                    : `Back-in-Stock Alerts (${(cfg.backInStockAlerts || []).length})`}
+                </h3>
+                {(cfg.backInStockAlerts || []).length === 0 ? (
+                  <p className="text-[11px] text-[#64748B] py-3 text-center border border-dashed border-[#CBD5E1] rounded-xl">
+                    {isAr ? 'أي عميل يسجل رقمه على منتج نفد مخزونه هيظهر هنا للتنبيه بضغطة واحدة.' : 'Shopper stock alerts will appear here.'}
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    {(cfg.backInStockAlerts || []).map((al) => (
+                      <div key={al.id} className="p-2.5 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0] flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <p dir="auto" className="font-bold text-[#0B1120] truncate">{al.productName}</p>
+                          <p dir="ltr" className="text-[11px] text-[#64748B] text-start">{al.customerPhone}</p>
+                        </div>
+                        <a
+                          href={buildBackInStockWhatsAppUrl(al, storeBaseUrl, project.analysis.brandName, isAr)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#16A34A] text-white text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0"
+                        >
+                          <MessageCircle className="w-3 h-3" />
+                          {isAr ? 'بلّغه واتساب' : 'Notify'}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Smart Reorder Reminders */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                <h3 className="text-base font-bold text-[#0B1120]">
+                  {isAr ? 'تذكير إعادة الشراء التلقائي' : 'Smart Reorder Reminders'}
+                </h3>
+                {(() => {
+                  const candidates = findReorderCandidates(orders, storeBaseUrl, project.analysis.brandName, reorderDays, isAr);
+                  if (candidates.length === 0) {
+                    return (
+                      <p className="text-[11px] text-[#64748B] py-3 text-center border border-dashed border-[#CBD5E1] rounded-xl">
+                        {isAr ? 'مفيش طلبات مؤهلة لإعادة الشراء حالياً.' : 'No reorder reminders ready yet.'}
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="space-y-2 max-h-44 overflow-y-auto">
+                      {candidates.slice(0, 8).map((c) => (
+                        <div key={c.orderId} className="p-2.5 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0] flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-bold text-[#0B1120] truncate">{c.customerName}</p>
+                            <p className="text-[11px] text-[#64748B] truncate">{c.lastProductSummary}</p>
+                          </div>
+                          <a
+                            href={c.whatsappUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0"
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                            {isAr ? 'ذكّره الآن' : 'Remind'}
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TAB 0: Social-to-Brand OS (7 EasyOrders-Killer Engines) */}
       {tab === 'brand_os' && (

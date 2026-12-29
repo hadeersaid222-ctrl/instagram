@@ -5,6 +5,7 @@ import {
   Globe,
   LayoutDashboard,
   LayoutGrid,
+  LayoutTemplate,
   Menu,
   Palette,
   Package,
@@ -72,6 +73,12 @@ export function AppShell({
       icon: Palette,
       target: { page: 'website-builder', projectId: activeProject?.id },
       match: 'website-builder',
+    },
+    {
+      label: isAr ? 'ابني موقعي بنفسي' : 'DIY Builder',
+      icon: LayoutTemplate,
+      target: { page: 'diy-builder', projectId: activeProject?.id },
+      match: 'diy-builder',
     },
     {
       label: isAr ? 'أدوات النمو والمنافسة' : 'Growth Suite',

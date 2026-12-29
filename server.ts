@@ -39,13 +39,17 @@ import {
   evaluateOffer,
   sanitizeAffiliateCode,
 } from './src/utils/brandOs.ts';
+import { generateGiftCardCode } from './src/utils/platformSuite.ts';
 import type {
   AbandonedCart,
   AffiliateStore,
   AgencySettings,
   AiGenerationLog,
+  BackInStockAlert,
   CommentAutomationRule,
   CouponCode,
+  DigitalGiftCard,
+  DiySectionConfig,
   Lead,
   LeadStatus,
   OrderPaymentMethod,
@@ -1476,10 +1480,148 @@ async function startServer() {
             })
             .filter((x: AffiliateStore | null): x is AffiliateStore => Boolean(x))
         : current.affiliates || [],
+      diySections: Array.isArray(body.diySections)
+        ? body.diySections
+            .slice(0, 16)
+            .map((s: Partial<DiySectionConfig>, idx: number) => ({
+              id: String(s?.id || `sec-${idx}`).slice(0, 40),
+              type: [
+                'hero',
+                'trust_bar',
+                'products',
+                'outfit_builder',
+                'finder_quiz',
+                'byob_box',
+                'gift_cards',
+                'story',
+                'reviews',
+              ].includes(String(s?.type))
+                ? (s!.type as DiySectionConfig['type'])
+                : 'products',
+              labelAr: String(s?.labelAr || 'قسم').slice(0, 60),
+              labelEn: String(s?.labelEn || 'Section').slice(0, 60),
+              visible: s?.visible !== false,
+            }))
+        : current.diySections,
+      diyFontFamily:
+        body.diyFontFamily === 'Cairo' ||
+        body.diyFontFamily === 'Tajawal' ||
+        body.diyFontFamily === 'IBM Plex Sans Arabic'
+          ? body.diyFontFamily
+          : current.diyFontFamily,
+      diyHeaderStyle:
+        body.diyHeaderStyle === 'light' ||
+        body.diyHeaderStyle === 'dark' ||
+        body.diyHeaderStyle === 'tinted'
+          ? body.diyHeaderStyle
+          : current.diyHeaderStyle,
+      bnplEnabled: typeof body.bnplEnabled === 'boolean' ? body.bnplEnabled : current.bnplEnabled,
+      bnplInstallments:
+        body.bnplInstallments === 3 || body.bnplInstallments === 4
+          ? body.bnplInstallments
+          : current.bnplInstallments,
+      scratchCardEnabled:
+        typeof body.scratchCardEnabled === 'boolean' ? body.scratchCardEnabled : current.scratchCardEnabled,
+      scratchCardDiscountPercent:
+        body.scratchCardDiscountPercent !== undefined && Number.isFinite(Number(body.scratchCardDiscountPercent))
+          ? Math.min(40, Math.max(5, Math.round(Number(body.scratchCardDiscountPercent))))
+          : current.scratchCardDiscountPercent,
+      freeGiftEnabled:
+        typeof body.freeGiftEnabled === 'boolean' ? body.freeGiftEnabled : current.freeGiftEnabled,
+      freeGiftThreshold:
+        body.freeGiftThreshold !== undefined && Number.isFinite(Number(body.freeGiftThreshold))
+          ? Math.max(100, Math.min(100000, Math.round(Number(body.freeGiftThreshold))))
+          : current.freeGiftThreshold,
+      freeGiftLabel:
+        typeof body.freeGiftLabel === 'string' && body.freeGiftLabel.trim()
+          ? body.freeGiftLabel.trim().slice(0, 80)
+          : current.freeGiftLabel,
+      byobEnabled: typeof body.byobEnabled === 'boolean' ? body.byobEnabled : current.byobEnabled,
+      byobSize:
+        body.byobSize !== undefined && Number.isFinite(Number(body.byobSize))
+          ? Math.min(5, Math.max(2, Math.round(Number(body.byobSize))))
+          : current.byobSize,
+      byobDiscountPercent:
+        body.byobDiscountPercent !== undefined && Number.isFinite(Number(body.byobDiscountPercent))
+          ? Math.min(50, Math.max(5, Math.round(Number(body.byobDiscountPercent))))
+          : current.byobDiscountPercent,
+      finderQuizEnabled:
+        typeof body.finderQuizEnabled === 'boolean' ? body.finderQuizEnabled : current.finderQuizEnabled,
+      giftCardsEnabled:
+        typeof body.giftCardsEnabled === 'boolean' ? body.giftCardsEnabled : current.giftCardsEnabled,
+      giftCards: Array.isArray(body.giftCards) ? body.giftCards.slice(0, 50) : current.giftCards || [],
+      backInStockEnabled:
+        typeof body.backInStockEnabled === 'boolean' ? body.backInStockEnabled : current.backInStockEnabled,
+      backInStockAlerts: Array.isArray(body.backInStockAlerts)
+        ? body.backInStockAlerts.slice(0, 100)
+        : current.backInStockAlerts || [],
+      reorderDays:
+        body.reorderDays !== undefined && Number.isFinite(Number(body.reorderDays))
+          ? Math.max(0, Math.min(365, Math.round(Number(body.reorderDays))))
+          : current.reorderDays,
     };
     project.updatedAt = new Date().toISOString();
     persist();
     return res.json({ project, commerce: project.commerce });
+  });
+
+  // Back-in-Stock WhatsApp alert subscription
+  app.post('/api/projects/:id/stock-alerts', (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id || p.preview.slug === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Store not found.' });
+    const phone = String(req.body?.customerPhone || '').trim().slice(0, 32);
+    const productName = String(req.body?.productName || '').trim().slice(0, 120);
+    const productId = String(req.body?.productId || '').trim().slice(0, 80);
+    if (normalizePhoneForMatch(phone).length < 8 || !productName) {
+      return res.status(400).json({ error: 'Please provide a valid phone number and product.' });
+    }
+    const alert: BackInStockAlert = {
+      id: `bis-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      productId,
+      productName,
+      customerPhone: phone,
+      notified: false,
+      createdAt: new Date().toISOString(),
+    };
+    project.commerce = getEffectiveCommerceConfig(project);
+    project.commerce.backInStockAlerts = [alert, ...(project.commerce.backInStockAlerts || [])].slice(0, 100);
+    project.updatedAt = new Date().toISOString();
+    persist();
+    return res.status(201).json({ alert, project });
+  });
+
+  // Digital Gift Card issuance (also adds an active fixed coupon code automatically!)
+  app.post('/api/projects/:id/gift-cards', (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id || p.preview.slug === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Store not found.' });
+    const value = Math.round(Number(req.body?.value) || 0);
+    const recipientName = String(req.body?.recipientName || '').trim().slice(0, 80);
+    const senderName = String(req.body?.senderName || '').trim().slice(0, 80);
+    const message = String(req.body?.message || '').trim().slice(0, 200);
+    if (value < 50 || value > 50000 || !recipientName) {
+      return res.status(400).json({ error: 'Enter recipient name and gift value (50–50,000).' });
+    }
+    const code = generateGiftCardCode(project.analysis.brandName);
+    const card: DigitalGiftCard = {
+      id: `gc-${Date.now()}`,
+      code,
+      value,
+      currency: project.currency,
+      recipientName,
+      senderName: senderName || project.analysis.brandName,
+      message: message || undefined,
+      redeemed: false,
+      createdAt: new Date().toISOString(),
+    };
+    project.commerce = getEffectiveCommerceConfig(project);
+    project.commerce.giftCards = [card, ...(project.commerce.giftCards || [])].slice(0, 50);
+    project.commerce.coupons = [
+      { code, type: 'fixed' as const, value, active: true },
+      ...(project.commerce.coupons || []),
+    ].slice(0, 40);
+    project.updatedAt = new Date().toISOString();
+    persist();
+    return res.status(201).json({ card, project });
   });
 
   // Public customer checkout & single-product funnel order creation (server-authoritative totals!)

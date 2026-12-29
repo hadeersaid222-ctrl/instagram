@@ -7,6 +7,7 @@ import { AuthPage } from './components/AuthPage';
 import { BrandAnalysisPanel } from './components/BrandAnalysisPanel';
 import { CreateStoreWizard } from './components/CreateStoreWizard';
 import { DesignGallery } from './components/DesignGallery';
+import { DiyBuilderPage } from './components/DiyBuilderPage';
 import { GrowthSuitePage } from './components/GrowthSuitePage';
 import { LandingPage } from './components/LandingPage';
 import { LeadModal } from './components/LeadModal';
@@ -23,6 +24,7 @@ function parseInitialRoute(): AppRoute {
   if (params.get('autostart') === '1' || page === 'dashboard') return { page: 'dashboard' };
   if (page === 'create-store') return { page: 'create-store' };
   if (page === 'design-gallery') return { page: 'design-gallery', projectId: params.get('projectId') || undefined };
+  if (page === 'diy-builder') return { page: 'diy-builder', projectId: params.get('projectId') || undefined };
   if (page === 'growth-suite') return { page: 'growth-suite', projectId: params.get('projectId') || undefined };
   if (page === 'admin') return { page: 'admin' };
   if (page === 'login') return { page: 'login' };
@@ -88,6 +90,7 @@ export default function App() {
         route.page === 'brand-analysis' ||
         route.page === 'products' ||
         route.page === 'website-builder' ||
+        route.page === 'diy-builder' ||
         route.page === 'growth-suite'
           ? route.projectId || activeProjectId
           : activeProjectId
@@ -271,17 +274,21 @@ export default function App() {
               : isAr
                 ? 'محرر الموقع'
                 : 'Website Builder'
-            : route.page === 'growth-suite'
-              ? activeProject
+              : route.page === 'diy-builder'
                 ? isAr
-                  ? `أدوات النمو — ${activeProject.analysis.brandName}`
-                  : `Growth Suite — ${activeProject.analysis.brandName}`
-                : isAr
-                  ? 'أدوات النمو والمنافسة'
-                  : 'Growth Suite'
-              : isAr
-                ? `إدارة ${settings.agencyName}`
-                : `${settings.agencyName} Admin`;
+                  ? 'ابني موقعي بنفسي'
+                  : 'DIY Store Builder'
+                : route.page === 'growth-suite'
+                  ? activeProject
+                    ? isAr
+                      ? `أدوات النمو — ${activeProject.analysis.brandName}`
+                      : `Growth Suite — ${activeProject.analysis.brandName}`
+                    : isAr
+                      ? 'أدوات النمو والمنافسة'
+                      : 'Growth Suite'
+                  : isAr
+                    ? `إدارة ${settings.agencyName}`
+                    : `${settings.agencyName} Admin`;
 
   return (
     <>
@@ -353,6 +360,22 @@ export default function App() {
               {isAr
                 ? 'اعمل مشروع الأول عشان تفتح محرر الموقع.'
                 : 'Create a store project to open the website builder.'}
+            </div>
+          )
+        ) : route.page === 'diy-builder' ? (
+          activeProject ? (
+            <DiyBuilderPage
+              project={activeProject}
+              lang={lang}
+              onUpdateProject={handleUpdateProject}
+              onNavigate={navigate}
+              onOpenDoneForYou={(b, id) => openLeadModal(b, id)}
+            />
+          ) : (
+            <div className="py-12 text-center text-sm text-[#334155]">
+              {isAr
+                ? 'اعمل مشروع الأول عشان تفتح منشئ المواقع الذاتي.'
+                : 'Create a store project to open the DIY Builder.'}
             </div>
           )
         ) : route.page === 'growth-suite' ? (

@@ -326,13 +326,22 @@ export function LandingPage({
                       ))}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onNavigate({ page: 'design-gallery' })}
-                      className="text-xs font-bold text-[#4F46E5] hover:text-[#3730A3] hover:underline underline-offset-4 whitespace-nowrap"
-                    >
-                      {isAr ? 'استعرض 3 تصاميم جاهزة' : 'View 3-Design Gallery'}
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate({ page: 'diy-builder' })}
+                        className="text-xs font-bold text-[#6D28D9] hover:text-[#4C1D95] hover:underline underline-offset-4 whitespace-nowrap"
+                      >
+                        {isAr ? 'ابني موقعك بنفسك' : 'Build It Yourself'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate({ page: 'design-gallery' })}
+                        className="text-xs font-bold text-[#4F46E5] hover:text-[#3730A3] hover:underline underline-offset-4 whitespace-nowrap"
+                      >
+                        {isAr ? 'استعرض 3 تصاميم جاهزة' : 'View 3-Design Gallery'}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2">

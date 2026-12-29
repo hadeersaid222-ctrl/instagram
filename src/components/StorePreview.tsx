@@ -88,6 +88,13 @@ import {
   type BuyerTrustEvaluation,
   type OfferEvaluation,
 } from '../utils/brandOs';
+import {
+  calculateCustomBoxTotal,
+  calculateFreeGiftProgress,
+  calculateInstallmentSplit,
+  formatGiftCardValue,
+  recommendProductFromQuiz,
+} from '../utils/platformSuite';
 import { SafeImage } from './SafeImage';
 
 interface StorePreviewProps {
@@ -193,6 +200,20 @@ export function StorePreview({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<BlobPart[]>([]);
   const voiceTimerRef = useRef<number | null>(null);
+
+  // Complete Platform Suite interactive state
+  const [quizBudget, setQuizBudget] = useState<'low' | 'mid' | 'high'>('mid');
+  const [quizGoal, setQuizGoal] = useState<'gift' | 'daily' | 'premium'>('daily');
+  const [quizDone, setQuizDone] = useState(false);
+  const [boxSelectedIds, setBoxSelectedIds] = useState<string[]>([]);
+  const [gcBuyerRecipient, setGcBuyerRecipient] = useState('');
+  const [gcBuyerValue, setGcBuyerValue] = useState(500);
+  const [gcIssuedCode, setGcIssuedCode] = useState('');
+  const [gcIssuing, setGcIssuing] = useState(false);
+  const [stockAlertPhone, setStockAlertPhone] = useState('');
+  const [stockAlertSaved, setStockAlertSaved] = useState(false);
+  const [scratchOpen, setScratchOpen] = useState(false);
+  const [scratchRevealed, setScratchRevealed] = useState(false);
 
   useEffect(() => {
     const onBeforeInstall = (e: Event) => {
@@ -795,6 +816,37 @@ export function StorePreview({
                 : `Add ${formatMarketPrice(remainingFree)} more for free shipping`}
           </div>
         )}
+
+        {/* Free Gift Progress Bar */}
+        {commerce.freeGiftEnabled !== false && (() => {
+          const giftProg = calculateFreeGiftProgress(
+            Math.max(0, effectiveSubtotal - effectiveTotals.discountAmount),
+            commerce.freeGiftThreshold ?? 1200
+          );
+          return (
+            <div className="p-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4C1D95]">
+                <span className="inline-flex items-center gap-1">
+                  <Gift className="w-3.5 h-3.5" />
+                  {giftProg.unlocked
+                    ? isSiteAr
+                      ? `مبروك! هديتك المجانية (${commerce.freeGiftLabel}) اتفعّلت`
+                      : `Unlocked free gift: ${commerce.freeGiftLabel}`
+                    : isSiteAr
+                      ? `باقي ${formatMarketPrice(giftProg.remaining)} وتاخد ${commerce.freeGiftLabel}`
+                      : `Add ${formatMarketPrice(giftProg.remaining)} for a free gift`}
+                </span>
+                <span className="tabular-nums">{giftProg.percent}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#2563EB] to-[#6D28D9] transition-all"
+                  style={{ width: `${giftProg.percent}%` }}
+                />
+              </div>
+            </div>
+          );
+        })()}
 
         {orderError && (
           <p className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
@@ -1857,6 +1909,227 @@ export function StorePreview({
                     </div>
                   </section>
                 )}
+                {/* Build Your Own Box (BYOB) */}
+                {!isWebsite && commerce.byobEnabled !== false && previewItems.length >= 2 && (() => {
+                  const boxSize = commerce.byobSize ?? 3;
+                  const boxDiscount = commerce.byobDiscountPercent ?? 20;
+                  const chosenItems = previewItems.filter((p) => boxSelectedIds.includes(p.id));
+                  const calc = calculateCustomBoxTotal(chosenItems, boxSize, boxDiscount);
+                  return (
+                    <section className="max-w-6xl mx-auto px-6 pb-12">
+                      <div className="rounded-3xl bg-[#F5F3FF] border border-[#DDD6FE] p-6 sm:p-8 space-y-5">
+                        <div className="flex flex-wrap items-end justify-between gap-4">
+                          <div className="space-y-1">
+                            <p className="text-xs font-bold text-[#6D28D9]">
+                              {isSiteAr ? `خصم ${boxDiscount}% فوري عند اكتمال البوكس` : `Instant ${boxDiscount}% off when box is full`}
+                            </p>
+                            <h2 className={`text-2xl font-extrabold text-[#0B1120] ${headingFont}`}>
+                              {isSiteAr ? `اصنع بوكسك بنفسك (${chosenItems.length}/${boxSize})` : `Build Your Own Box (${chosenItems.length}/${boxSize})`}
+                            </h2>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={!calc.unlocked}
+                            onClick={() => {
+                              chosenItems.forEach((item, i) => addToBag(item, item.variations[0] || '', i === chosenItems.length - 1));
+                            }}
+                            className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-extrabold disabled:opacity-45"
+                          >
+                            {calc.unlocked
+                              ? isSiteAr
+                                ? `أضف البوكس للسلة — ${formatMarketPrice(calc.finalTotal)}`
+                                : `Add Box to Bag — ${formatMarketPrice(calc.finalTotal)}`
+                              : isSiteAr
+                                ? `اختار ${calc.remainingItems} قطعة كمان`
+                                : `Pick ${calc.remainingItems} more`}
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {previewItems.slice(0, 6).map((item) => {
+                            const picked = boxSelectedIds.includes(item.id);
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  setBoxSelectedIds((prev) =>
+                                    prev.includes(item.id)
+                                      ? prev.filter((id) => id !== item.id)
+                                      : prev.length < boxSize
+                                        ? [...prev, item.id]
+                                        : prev
+                                  );
+                                }}
+                                className={`p-3 rounded-2xl border text-start flex items-center gap-3 transition-all ${
+                                  picked
+                                    ? 'bg-white border-[#6D28D9] ring-2 ring-[#6D28D9]/25'
+                                    : 'bg-white/75 border-[#DDD6FE] hover:border-[#6D28D9]'
+                                }`}
+                              >
+                                <SafeImage src={item.images[0] || project.pages.heroImage} alt={item.name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                                <div className="min-w-0 flex-1">
+                                  <p dir="auto" className="text-xs font-bold text-[#0B1120] truncate">{item.name}</p>
+                                  <p className="text-[11px] font-bold text-[#4F46E5]">{formatMarketPrice(item.price, item.currency)}</p>
+                                </div>
+                                <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${picked ? 'bg-[#6D28D9] text-white' : 'bg-[#EEF2FF] text-[#4F46E5]'}`}>
+                                  {picked ? <Check className="w-3.5 h-3.5" /> : '+'}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </section>
+                  );
+                })()}
+
+                {/* Quick Product Finder Quiz + Digital Gift Cards */}
+                {!isWebsite && (commerce.finderQuizEnabled !== false || commerce.giftCardsEnabled !== false) && (
+                  <section className="max-w-6xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    {commerce.finderQuizEnabled !== false && previewItems.length > 0 && (() => {
+                      const rec = recommendProductFromQuiz(previewItems, { budget: quizBudget, goal: quizGoal });
+                      return (
+                        <div className="rounded-3xl bg-white border border-black/10 p-6 space-y-4 text-[#0B1120]">
+                          <div>
+                            <p className="text-xs font-bold text-[#4F46E5]">
+                              {isSiteAr ? 'اختبار ترشيح سريع' : 'Quick Product Finder'}
+                            </p>
+                            <h3 className={`text-xl font-extrabold ${headingFont}`}>
+                              {isSiteAr ? 'مش عارف تختار إيه؟ نرشّحلك فوراً' : 'Not sure? Let us match you'}
+                            </h3>
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-[11px] font-bold text-slate-600">{isSiteAr ? 'الميزانية:' : 'Budget:'}</p>
+                            <div className="grid grid-cols-3 gap-2">
+                              {([
+                                { id: 'low', ar: 'اقتصادية', en: 'Saver' },
+                                { id: 'mid', ar: 'متوسطة', en: 'Balanced' },
+                                { id: 'high', ar: 'فاخرة', en: 'Premium' },
+                              ] as const).map((b) => (
+                                <button
+                                  key={b.id}
+                                  type="button"
+                                  onClick={() => { setQuizBudget(b.id); setQuizDone(true); }}
+                                  className={`py-2 rounded-xl text-xs font-bold border ${quizBudget === b.id ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]' : 'border-slate-200 text-slate-700'}`}
+                                >
+                                  {isSiteAr ? b.ar : b.en}
+                                </button>
+                              ))}
+                            </div>
+                            <p className="text-[11px] font-bold text-slate-600 pt-1">{isSiteAr ? 'الهدف:' : 'Goal:'}</p>
+                            <div className="grid grid-cols-3 gap-2">
+                              {([
+                                { id: 'daily', ar: 'يومي', en: 'Daily' },
+                                { id: 'gift', ar: 'هدية', en: 'Gift' },
+                                { id: 'premium', ar: 'أعلى أداء', en: 'Best' },
+                              ] as const).map((g) => (
+                                <button
+                                  key={g.id}
+                                  type="button"
+                                  onClick={() => { setQuizGoal(g.id); setQuizDone(true); }}
+                                  className={`py-2 rounded-xl text-xs font-bold border ${quizGoal === g.id ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]' : 'border-slate-200 text-slate-700'}`}
+                                >
+                                  {isSiteAr ? g.ar : g.en}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {quizDone && rec && (
+                            <div className="p-3 rounded-2xl bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <SafeImage src={rec.images[0] || project.pages.heroImage} alt={rec.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                                <div className="min-w-0">
+                                  <p dir="auto" className="text-xs font-bold truncate">{rec.name}</p>
+                                  <p className="text-[11px] font-extrabold text-[#4F46E5]">{formatMarketPrice(rec.price, rec.currency)}</p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => openProduct(rec, true)}
+                                className="px-3 py-2 rounded-xl bg-[#4F46E5] text-white text-[11px] font-bold shrink-0"
+                              >
+                                {isSiteAr ? 'اطلب الترشيح' : 'Buy Match'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+
+                    {commerce.giftCardsEnabled !== false && (
+                      <div className="rounded-3xl bg-gradient-to-br from-[#0B1120] to-[#1E1B4B] text-white p-6 space-y-4">
+                        <div>
+                          <p className="text-xs font-bold text-[#93C5FD]">{isSiteAr ? 'كارت هدية رقمي فوري' : 'Instant Digital Gift Card'}</p>
+                          <h3 className={`text-xl font-extrabold ${headingFont}`}>
+                            {isSiteAr ? 'ابعت هدية بكود صرف مباشر في ثواني' : 'Send instant store credit in seconds'}
+                          </h3>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[250, 500, 1000].map((v) => (
+                            <button
+                              key={v}
+                              type="button"
+                              onClick={() => setGcBuyerValue(v)}
+                              className={`py-2 rounded-xl text-xs font-bold border ${gcBuyerValue === v ? 'bg-white text-[#0B1120] border-white' : 'bg-white/10 text-white border-white/20'}`}
+                            >
+                              {formatGiftCardValue(v, project.currency, isSiteAr)}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={gcBuyerRecipient}
+                            onChange={(e) => setGcBuyerRecipient(e.target.value)}
+                            placeholder={isSiteAr ? 'اسم صديقك / المُهدى إليه' : 'Recipient name'}
+                            className="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                          />
+                          <button
+                            type="button"
+                            disabled={gcIssuing || !gcBuyerRecipient.trim()}
+                            onClick={async () => {
+                              setGcIssuing(true);
+                              try {
+                                const r = await fetch(`/api/projects/${encodeURIComponent(project.id)}/gift-cards`, {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ recipientName: gcBuyerRecipient.trim(), value: gcBuyerValue }),
+                                });
+                                const d = await r.json();
+                                if (r.ok && d.card) {
+                                  setGcIssuedCode(d.card.code);
+                                  setGcBuyerRecipient('');
+                                }
+                              } finally {
+                                setGcIssuing(false);
+                              }
+                            }}
+                            className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold disabled:opacity-50"
+                          >
+                            {isSiteAr ? 'أصدر الكود' : 'Get Code'}
+                          </button>
+                        </div>
+                        {gcIssuedCode && (
+                          <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-between gap-2 text-xs">
+                            <span>
+                              {isSiteAr ? 'تم إصدار كود الهدية:' : 'Gift card code:'}{' '}
+                              <strong className="font-extrabold text-emerald-200">{gcIssuedCode}</strong>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setCouponInput(gcIssuedCode)}
+                              className="px-2.5 py-1 rounded bg-white text-[#0B1120] text-[10.5px] font-bold"
+                            >
+                              {isSiteAr ? 'نسخ للسلة' : 'Use'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
+
                 {/* Complete the Look / Outfit Builder (Brand OS) */}
                 {!isWebsite && commerce.outfitBuilderEnabled !== false && previewItems.length >= 2 && (() => {
                   const bundleItems = previewItems.slice(0, 3);
@@ -2159,7 +2432,69 @@ export function StorePreview({
                           );
                         })()}
                       </div>
+                      {commerce.bnplEnabled !== false && (selectedProduct.price || 0) > 0 && (() => {
+                        const split = calculateInstallmentSplit(selectedProduct.price, commerce.bnplInstallments);
+                        return (
+                          <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EEF2FF] text-[#312E81] text-[11px] font-bold">
+                            <span>
+                              {isSiteAr
+                                ? `أو قسّمها على ${split.count} دفعات × ${formatMarketPrice(split.monthlyAmount)} بدون فوائد (ValU / Sympl / Tabby)`
+                                : `Or split in ${split.count} × ${formatMarketPrice(split.monthlyAmount)} interest-free`}
+                            </span>
+                          </p>
+                        );
+                      })()}
                     </div>
+
+                    {/* Back-in-Stock WhatsApp Alert (shown for out_of_stock or preorder) */}
+                    {commerce.backInStockEnabled !== false &&
+                      (selectedProduct.availability === 'out_of_stock' || selectedProduct.availability === 'preorder') && (
+                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                          <p className="text-xs font-bold text-amber-900">
+                            {isSiteAr
+                              ? 'نبّهني على واتساب أول ما يرجع متاح في المخزون'
+                              : 'Notify me on WhatsApp when back in stock'}
+                          </p>
+                          {stockAlertSaved ? (
+                            <p className="text-xs font-bold text-emerald-700">
+                              {isSiteAr ? 'تم تسجيل رقمك! هنبعتلك رسالة فور التوفر.' : 'Saved! We will ping you on WhatsApp.'}
+                            </p>
+                          ) : (
+                            <div className="flex gap-2">
+                              <input
+                                type="tel"
+                                dir="ltr"
+                                value={stockAlertPhone}
+                                onChange={(e) => setStockAlertPhone(e.target.value)}
+                                placeholder="01012345678"
+                                className="flex-1 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs text-slate-900 text-start"
+                              />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (stockAlertPhone.trim().length < 8) return;
+                                  const r = await fetch(`/api/projects/${encodeURIComponent(project.id)}/stock-alerts`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                      productId: selectedProduct.id,
+                                      productName: selectedProduct.name,
+                                      customerPhone: stockAlertPhone.trim(),
+                                    }),
+                                  });
+                                  if (r.ok) {
+                                    setStockAlertSaved(true);
+                                    setStockAlertPhone('');
+                                  }
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0"
+                              >
+                                {isSiteAr ? 'سجّلني' : 'Alert Me'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                     {activeMarket !== 'EG' && (
                       <div className="p-2.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] space-y-1">
@@ -2836,6 +3171,70 @@ export function StorePreview({
         >
           <MessageCircle className="w-6 h-6" />
         </a>
+      )}
+
+      {/* Floating Scratch-Card Discount Pill & Reveal Modal */}
+      {!isWebsite && commerce.scratchCardEnabled !== false && !bioMode && !liveMode && (
+        <>
+          <button
+            type="button"
+            onClick={() => setScratchOpen(true)}
+            className="fixed bottom-20 start-5 z-30 px-3.5 py-2.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-extrabold shadow-xl hover:scale-105 transition-transform inline-flex items-center gap-1.5"
+          >
+            <Gift className="w-4 h-4" />
+            {isSiteAr ? 'اكشط خصمك' : 'Scratch Gift'}
+          </button>
+
+          {scratchOpen && (
+            <div className="fixed inset-0 z-50 bg-[#0B1120]/65 flex items-center justify-center p-4" onClick={() => setScratchOpen(false)}>
+              <div
+                dir={isSiteAr ? 'rtl' : 'ltr'}
+                className="w-full max-w-sm rounded-3xl bg-white p-6 text-center space-y-4 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold text-[#4F46E5]">{isSiteAr ? 'مفاجأة سريعة قبل ما تمشي' : 'Wait — grab your gift'}</span>
+                  <button type="button" onClick={() => setScratchOpen(false)} className="p-1 text-slate-400 hover:text-slate-800">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <h3 className="text-xl font-extrabold text-[#0B1120]">
+                  {isSiteAr ? 'اكشط الكارت واكسب خصم فوري' : 'Reveal your instant coupon'}
+                </h3>
+                {scratchRevealed ? (
+                  <div className="p-5 rounded-2xl bg-[#EEF2FF] border-2 border-dashed border-[#4F46E5] space-y-2">
+                    <p className="text-sm font-bold text-[#312E81]">
+                      {isSiteAr
+                        ? `مبروك! خصم ${commerce.scratchCardDiscountPercent ?? 15}% على طلبك`
+                        : `You won ${commerce.scratchCardDiscountPercent ?? 15}% off!`}
+                    </p>
+                    <p className="text-2xl font-black text-[#4F46E5] tracking-wider">
+                      {commerce.coupons[0]?.code || 'WELCOME10'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCouponInput(commerce.coupons[0]?.code || 'WELCOME10');
+                        setScratchOpen(false);
+                      }}
+                      className="mt-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold"
+                    >
+                      {isSiteAr ? 'طبّق الكود الآن' : 'Apply Code Now'}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setScratchRevealed(true)}
+                    className="w-full py-10 rounded-2xl bg-gradient-to-br from-[#0B1120] via-[#4F46E5] to-[#6D28D9] text-white font-extrabold text-base shadow-inner hover:opacity-95 transition-opacity"
+                  >
+                    {isSiteAr ? 'اضغط هنا لكشط كارت الخصم' : 'Tap to Reveal Discount'}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Shopping Bag + Real Egypt Checkout Slide-Over */}

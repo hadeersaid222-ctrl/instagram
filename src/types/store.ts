@@ -258,6 +258,66 @@ export interface StoreCommerceConfig {
   voiceCheckoutEnabled?: boolean;
   buyerTrustShieldEnabled?: boolean;
   affiliates?: AffiliateStore[];
+  // Complete Platform Suite: DIY Builder + 8 Sales Boosters
+  diySections?: DiySectionConfig[];
+  diyFontFamily?: 'IBM Plex Sans Arabic' | 'Cairo' | 'Tajawal';
+  diyHeaderStyle?: DesignHeaderStyle;
+  bnplEnabled?: boolean;
+  bnplInstallments?: number;
+  scratchCardEnabled?: boolean;
+  scratchCardDiscountPercent?: number;
+  freeGiftEnabled?: boolean;
+  freeGiftThreshold?: number;
+  freeGiftLabel?: string;
+  byobEnabled?: boolean;
+  byobSize?: number;
+  byobDiscountPercent?: number;
+  finderQuizEnabled?: boolean;
+  giftCardsEnabled?: boolean;
+  giftCards?: DigitalGiftCard[];
+  backInStockEnabled?: boolean;
+  backInStockAlerts?: BackInStockAlert[];
+  reorderDays?: number;
+}
+
+export type DiySectionType =
+  | 'hero'
+  | 'trust_bar'
+  | 'products'
+  | 'outfit_builder'
+  | 'finder_quiz'
+  | 'byob_box'
+  | 'gift_cards'
+  | 'story'
+  | 'reviews';
+
+export interface DiySectionConfig {
+  id: string;
+  type: DiySectionType;
+  labelAr: string;
+  labelEn: string;
+  visible: boolean;
+}
+
+export interface BackInStockAlert {
+  id: string;
+  productId: string;
+  productName: string;
+  customerPhone: string;
+  notified: boolean;
+  createdAt: string;
+}
+
+export interface DigitalGiftCard {
+  id: string;
+  code: string;
+  value: number;
+  currency: CurrencyCode;
+  recipientName: string;
+  senderName: string;
+  message?: string;
+  redeemed: boolean;
+  createdAt: string;
 }
 
 export interface StoreOrderItem {
@@ -490,6 +550,7 @@ export type AppRoute =
   | { page: 'brand-analysis'; projectId?: string }
   | { page: 'products'; projectId?: string }
   | { page: 'website-builder'; projectId?: string }
+  | { page: 'diy-builder'; projectId?: string }
   | { page: 'growth-suite'; projectId?: string }
   | { page: 'preview'; slug: string }
   | { page: 'admin'; tab?: 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'settings' }

@@ -164,6 +164,33 @@ export function getEffectiveCommerceConfig(project?: Partial<StoreProject> | nul
     voiceCheckoutEnabled: c?.voiceCheckoutEnabled !== false,
     buyerTrustShieldEnabled: c?.buyerTrustShieldEnabled !== false,
     affiliates: Array.isArray(c?.affiliates) ? c!.affiliates : [],
+    diySections: Array.isArray(c?.diySections) && c!.diySections.length > 0 ? c!.diySections : undefined,
+    diyFontFamily: c?.diyFontFamily || 'IBM Plex Sans Arabic',
+    diyHeaderStyle: c?.diyHeaderStyle || 'light',
+    bnplEnabled: c?.bnplEnabled !== false,
+    bnplInstallments: c?.bnplInstallments === 3 ? 3 : 4,
+    scratchCardEnabled: c?.scratchCardEnabled !== false,
+    scratchCardDiscountPercent: Number.isFinite(c?.scratchCardDiscountPercent)
+      ? Math.min(40, Math.max(5, Number(c!.scratchCardDiscountPercent)))
+      : 15,
+    freeGiftEnabled: c?.freeGiftEnabled !== false,
+    freeGiftThreshold: Number.isFinite(c?.freeGiftThreshold)
+      ? Math.max(100, Number(c!.freeGiftThreshold))
+      : 1200,
+    freeGiftLabel: typeof c?.freeGiftLabel === 'string' && c.freeGiftLabel.trim()
+      ? c.freeGiftLabel.trim()
+      : 'عيّنة فاخرة هدية مجانية',
+    byobEnabled: c?.byobEnabled !== false,
+    byobSize: Number.isFinite(c?.byobSize) ? Math.min(5, Math.max(2, Number(c!.byobSize))) : 3,
+    byobDiscountPercent: Number.isFinite(c?.byobDiscountPercent)
+      ? Math.min(50, Math.max(5, Number(c!.byobDiscountPercent)))
+      : 20,
+    finderQuizEnabled: c?.finderQuizEnabled !== false,
+    giftCardsEnabled: c?.giftCardsEnabled !== false,
+    giftCards: Array.isArray(c?.giftCards) ? c!.giftCards : [],
+    backInStockEnabled: c?.backInStockEnabled !== false,
+    backInStockAlerts: Array.isArray(c?.backInStockAlerts) ? c!.backInStockAlerts : [],
+    reorderDays: Number.isFinite(c?.reorderDays) ? Math.max(0, Math.round(Number(c!.reorderDays))) : 0,
   };
 }
 
