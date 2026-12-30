@@ -718,7 +718,9 @@ async function startServer() {
   app.post('/api/social/check-profile', async (req, res) => {
     const platformRaw = req.body?.platform;
     const platform: SocialPlatform =
-      platformRaw === 'tiktok' || platformRaw === 'linktree' ? platformRaw : 'instagram';
+      platformRaw === 'tiktok' || platformRaw === 'linktree' || platformRaw === 'facebook'
+        ? platformRaw
+        : 'instagram';
     const rawUrl = typeof req.body?.url === 'string' ? req.body.url : '';
     const check = validateSocialProfileUrl(rawUrl, platform);
     if (!check.valid) {
@@ -733,9 +735,11 @@ async function startServer() {
     const providerLabel =
       platform === 'instagram'
         ? 'Instagram'
-        : platform === 'tiktok'
-          ? 'TikTok'
-          : 'Linktree';
+        : platform === 'facebook'
+          ? 'Facebook'
+          : platform === 'tiktok'
+            ? 'TikTok'
+            : 'Linktree';
 
     let imported = false;
     let emptyProfile = false;
@@ -785,8 +789,8 @@ async function startServer() {
       }
     }
 
-    // 2. Free direct OpenGraph preview fetch for Linktree
-    if (platform === 'linktree') {
+    // 2. Free direct OpenGraph preview fetch for Linktree & Facebook
+    if (platform === 'linktree' || platform === 'facebook') {
       try {
         const resp = await fetch(normalizedUrl, {
           redirect: 'follow',
@@ -802,14 +806,25 @@ async function startServer() {
           const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']*)["']/i)?.[1];
           const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']*)["']/i)?.[1];
           if (ogTitle) {
-            brandName = decodeHtmlEntities(ogTitle).replace(/\s*\|\s*Linktree\s*$/i, '').slice(0, 100);
+            const cleanedTitle = decodeHtmlEntities(ogTitle)
+              .replace(/\s*\|\s*Linktree\s*$/i, '')
+              .replace(/\s*\|\s*Facebook\s*$/i, '')
+              .replace(/\s*-\s*Facebook\s*$/i, '')
+              .trim();
+            if (cleanedTitle && !/^(Facebook|Log in|Sign up)/i.test(cleanedTitle)) {
+              brandName = cleanedTitle.slice(0, 100);
+            }
           }
-          if (ogDesc && !/^Linktree\.\s*Make your link do more\.?$/i.test(ogDesc.trim())) {
+          if (
+            ogDesc &&
+            !/^Linktree\.\s*Make your link do more\.?$/i.test(ogDesc.trim()) &&
+            !/^(See posts, photos and more on Facebook|Create an account or log in to Facebook)/i.test(ogDesc.trim())
+          ) {
             description = decodeHtmlEntities(ogDesc).slice(0, 600);
           }
           const safeOgImg = safeHttpsUrl(ogImg);
           imageUrl = (await cacheRemoteImage(safeOgImg)) || safeOgImg;
-          // Extract real email, phone, WhatsApp, and website directly from Linktree HTML/bio
+          // Extract real email, phone, WhatsApp, and website directly from HTML/bio
           const mailtoMatch = html.match(/mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i)?.[1];
           const telMatch = html.match(/tel:(\+?[\d\s\-().]{8,18})/i)?.[1];
           const waHrefMatch = html.match(/(?:wa\.me\/|api\.whatsapp\.com\/send\?[^"']*phone=)\+?(\d{9,15})/i)?.[1];
@@ -827,7 +842,10 @@ async function startServer() {
           if (brandName || description || imageUrl) {
             imported = true;
             importSource = 'opengraph';
-            sources.push({ url: normalizedUrl, title: brandName || `Linktree @${handle}` });
+            sources.push({
+              url: normalizedUrl,
+              title: brandName || `${providerLabel} @${handle}`,
+            });
           }
         }
       } catch {
@@ -1048,7 +1066,10 @@ async function startServer() {
       ownerId: body.ownerId || 'usr-workspace',
       ownerName: String(body.ownerName || brandName).slice(0, 120),
       ownerEmail: String(body.ownerEmail || '').slice(0, 160),
-      platform: body.platform === 'tiktok' || body.platform === 'linktree' ? body.platform : 'instagram',
+      platform:
+        body.platform === 'tiktok' || body.platform === 'linktree' || body.platform === 'facebook'
+          ? body.platform
+          : 'instagram',
       socialUrl: String(body.socialUrl || '').slice(0, 300),
       metaConnected: false,
       country: String(body.country || 'Egypt').slice(0, 80),
@@ -2558,7 +2579,7 @@ Language: ${isAr ? 'Arabic (ALL fields must be written in clear modern Arabic)' 
         model: 'gemini-helium',
         store: false,
         system_instruction:
-          'You inspect social media profile screenshots (Instagram, TikTok, or Linktree) and extract ONLY factual details clearly visible in the image. Never invent fake emails, phones, handles, or products. Return valid JSON matching the schema. If a field is not visible, return an empty string or empty array.',
+          'You inspect social media profile screenshots (Instagram, Facebook, TikTok, or Linktree) and extract ONLY factual details clearly visible in the image. Never invent fake emails, phones, handles, or products. Return valid JSON matching the schema. If a field is not visible, return an empty string or empty array.',
         input: [
           {
             type: 'image',
@@ -2604,7 +2625,9 @@ Language: ${isAr ? 'Arabic (ALL fields must be written in clear modern Arabic)' 
       const safeHex = (val: unknown) =>
         typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim()) ? val.trim() : undefined;
       const platform =
-        parsed.platform === 'tiktok' || parsed.platform === 'linktree' ? parsed.platform : 'instagram';
+        parsed.platform === 'tiktok' || parsed.platform === 'linktree' || parsed.platform === 'facebook'
+          ? parsed.platform
+          : 'instagram';
       const siteType = parsed.siteType === 'business_website' ? 'business_website' : 'ecommerce';
 
       logAiCall({

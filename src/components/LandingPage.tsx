@@ -309,7 +309,7 @@ export function LandingPage({
                       role="tablist"
                       aria-label="Select social platform"
                     >
-                      {(['instagram', 'tiktok', 'linktree'] as SocialPlatform[]).map((p) => (
+                      {(['instagram', 'facebook', 'tiktok', 'linktree'] as SocialPlatform[]).map((p) => (
                         <button
                           key={p}
                           type="button"
@@ -319,13 +319,19 @@ export function LandingPage({
                             setPlatform(p);
                             setUrlError('');
                           }}
-                          className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                             platform === p
                               ? 'bg-white text-[#0B1120] shadow-xs'
                               : 'text-[#64748B] hover:text-[#0B1120]'
                           }`}
                         >
-                          {p === 'instagram' ? 'Instagram' : p === 'tiktok' ? 'TikTok' : 'Linktree'}
+                          {p === 'instagram'
+                            ? 'Instagram'
+                            : p === 'facebook'
+                              ? 'Facebook'
+                              : p === 'tiktok'
+                                ? 'TikTok'
+                                : 'Linktree'}
                         </button>
                       ))}
                     </div>
@@ -364,9 +370,11 @@ export function LandingPage({
                       placeholder={
                         platform === 'instagram'
                           ? 'https://www.instagram.com/yourbrand'
-                          : platform === 'tiktok'
-                            ? 'https://www.tiktok.com/@yourbrand'
-                            : 'https://linktr.ee/yourbrand'
+                          : platform === 'facebook'
+                            ? 'https://www.facebook.com/yourbrand'
+                            : platform === 'tiktok'
+                              ? 'https://www.tiktok.com/@yourbrand'
+                              : 'https://linktr.ee/yourbrand'
                       }
                       className="flex-1 min-w-0 px-3.5 py-3 text-sm border border-[#CBD5E1] rounded-xl bg-[#F9FAFC] text-[#0B1120] placeholder:text-[#94A3B8] text-left focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
                     />
@@ -1664,7 +1672,7 @@ export function LandingPage({
                   ? partnerTagline?.trim() ||
                     (isAr ? `تنفيذ وتطوير ${agencyName}` : `Powered by ${agencyName}`)
                   : isAr
-                    ? `منصة متكاملة من ${agencyName} لتحويل صفحات إنستجرام وتيك توك إلى متاجر إلكترونية ومواقع تعريفية احترافية في مصر.`
+                    ? `منصة متكاملة من ${agencyName} لتحويل صفحات إنستجرام وفيسبوك وتيك توك إلى متاجر إلكترونية ومواقع تعريفية احترافية في مصر.`
                     : `Complete platform by ${agencyName} turning social profiles into production-ready storefronts and websites.`}
               </p>
             </div>

@@ -21,6 +21,7 @@ const HOST_PATTERNS: Record<SocialPlatform, string[]> = {
   instagram: ['instagram.com', 'www.instagram.com', 'm.instagram.com'],
   tiktok: ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'],
   linktree: ['linktr.ee', 'www.linktr.ee'],
+  facebook: ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com', 'www.fb.com'],
 };
 
 export function validateSocialProfileUrl(
@@ -52,6 +53,7 @@ export function validateSocialProfileUrl(
     }
     if (platform === 'instagram') candidate = `https://www.instagram.com/${cleanHandle}`;
     else if (platform === 'tiktok') candidate = `https://www.tiktok.com/@${cleanHandle}`;
+    else if (platform === 'facebook') candidate = `https://www.facebook.com/${cleanHandle}`;
     else candidate = `https://linktr.ee/${cleanHandle}`;
   } else if (!/^https?:\/\//i.test(candidate)) {
     candidate = `https://${candidate}`;
@@ -107,15 +109,57 @@ export function validateSocialProfileUrl(
     };
   }
 
-  const rawHandle = segments[0].replace(/^@/, '');
-  const reserved = new Set(['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'about', 'legal']);
+  const rawFirst = segments[0].replace(/^@/, '');
+  if (platform === 'facebook' && rawFirst.toLowerCase() === 'profile.php') {
+    const fbId = parsed.searchParams.get('id')?.trim() || '';
+    if (!/^\d{5,25}$/.test(fbId)) {
+      return {
+        valid: false,
+        platform,
+        normalizedUrl: '',
+        handle: '',
+        error: 'Include a valid Facebook profile ID (e.g. facebook.com/profile.php?id=1000123456789) or page username.',
+      };
+    }
+    return {
+      valid: true,
+      platform,
+      normalizedUrl: `https://www.facebook.com/profile.php?id=${fbId}`,
+      handle: `id-${fbId}`,
+    };
+  }
+
+  const rawHandle = rawFirst;
+  const reserved = new Set([
+    'p',
+    'reel',
+    'reels',
+    'stories',
+    'explore',
+    'accounts',
+    'about',
+    'legal',
+    'watch',
+    'share',
+    'sharer',
+    'photo',
+    'photos',
+    'video',
+    'videos',
+    'posts',
+    'events',
+    'groups',
+    'marketplace',
+  ]);
   if (reserved.has(rawHandle.toLowerCase())) {
     const example =
       platform === 'instagram'
         ? 'instagram.com/yourbrand or @yourbrand'
         : platform === 'tiktok'
           ? 'tiktok.com/@yourbrand or @yourbrand'
-          : 'linktr.ee/yourbrand';
+          : platform === 'facebook'
+            ? 'facebook.com/yourbrand or @yourbrand'
+            : 'linktr.ee/yourbrand';
     return {
       valid: false,
       platform,
@@ -139,7 +183,9 @@ export function validateSocialProfileUrl(
       ? `https://www.tiktok.com/@${rawHandle}`
       : platform === 'linktree'
         ? `https://linktr.ee/${rawHandle}`
-        : `https://www.instagram.com/${rawHandle}`;
+        : platform === 'facebook'
+          ? `https://www.facebook.com/${rawHandle}`
+          : `https://www.instagram.com/${rawHandle}`;
 
   return {
     valid: true,

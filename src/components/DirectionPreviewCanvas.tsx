@@ -91,6 +91,12 @@ function getPlatformMeta(platform: StoreProject['platform'], isAr: boolean) {
       followCta: isAr ? 'تابعنا على تيك توك' : 'Follow on TikTok',
     };
   }
+  if (platform === 'facebook') {
+    return {
+      label: isAr ? 'فيسبوك' : 'Facebook',
+      followCta: isAr ? 'تابعنا على فيسبوك' : 'Follow on Facebook',
+    };
+  }
   if (platform === 'linktree') {
     return {
       label: isAr ? 'روابطنا' : 'Linktree',

@@ -18,6 +18,7 @@ interface TemplatePickModalProps {
 
 const PLACEHOLDERS: Record<SocialPlatform, string> = {
   instagram: 'https://www.instagram.com/yourbrand',
+  facebook: 'https://www.facebook.com/yourbrand',
   tiktok: 'https://www.tiktok.com/@yourbrand',
   linktree: 'https://linktr.ee/yourbrand',
 };
@@ -146,19 +147,25 @@ export function TemplatePickModal({
               <p className="text-xs font-bold text-[#0B1120] mb-2">
                 {isAr ? 'منصة صفحتك' : 'Select Platform'}
               </p>
-              <div className="grid grid-cols-3 gap-2">
-                {(['instagram', 'tiktok', 'linktree'] as const).map((plat) => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(['instagram', 'facebook', 'tiktok', 'linktree'] as const).map((plat) => (
                   <button
                     key={plat}
                     type="button"
                     onClick={() => setPlatform(plat)}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${
                       platform === plat
                         ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
                         : 'border-[#E2E8F0] bg-[#F6F7FB] text-[#475569] hover:border-[#CBD5E1]'
                     }`}
                   >
-                    {plat === 'instagram' ? 'Instagram' : plat === 'tiktok' ? 'TikTok' : 'Linktree'}
+                    {plat === 'instagram'
+                      ? 'Instagram'
+                      : plat === 'facebook'
+                        ? 'Facebook'
+                        : plat === 'tiktok'
+                          ? 'TikTok'
+                          : 'Linktree'}
                   </button>
                 ))}
               </div>

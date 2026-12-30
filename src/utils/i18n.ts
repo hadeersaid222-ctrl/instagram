@@ -39,9 +39,9 @@ export const COPY: Record<
     heroAccent: 'real storefront ready to sell.',
     heroHeadline: 'Turn your social page into a real storefront ready to sell.',
     heroSubtitle:
-      'Paste your Instagram, TikTok, or Linktree link to preview 3 complete website directions for your brand — then launch with COD, InstaPay, WhatsApp orders, and shipping.',
+      'Paste your Instagram, Facebook, TikTok, or Linktree link to preview 3 complete website directions for your brand — then launch with COD, InstaPay, WhatsApp orders, and shipping.',
     heroPlaceholder: 'https://www.instagram.com/yourbrand',
-    heroNote: 'Free instant preview · Supports Instagram, TikTok, Linktree, or manual photo upload.',
+    heroNote: 'Free instant preview · Supports Instagram, Facebook, TikTok, Linktree, or manual photo upload.',
     sectorsHeading: 'Popular retail categories in Egypt',
     dashboard: 'Dashboard',
     createStore: 'Create Store',
@@ -65,9 +65,9 @@ export const COPY: Record<
     heroAccent: 'لموقع أو متجر جاهز للبيع.',
     heroHeadline: 'من صفحتك على إنستجرام لموقع أو متجر جاهز للبيع.',
     heroSubtitle:
-      'حط لينك صفحتك على إنستجرام أو تيك توك أو لينك تري، وشوف 3 تصاميم كاملة معمولة لبراندك في مصر — ولما تعجبك تفعّل الدفع عند الاستلام، إنستاباي، فودافون كاش، والشحن للمحافظات.',
+      'حط لينك صفحتك على إنستجرام أو فيسبوك أو تيك توك أو لينك تري، وشوف 3 تصاميم كاملة معمولة لبراندك في مصر — ولما تعجبك تفعّل الدفع عند الاستلام، إنستاباي، فودافون كاش، والشحن للمحافظات.',
     heroPlaceholder: 'https://www.instagram.com/yourbrand',
-    heroNote: 'معاينة فورية بدون تسجيل · بيدعم إنستجرام وتيك توك ولينك تري أو رفع الصور مباشرة.',
+    heroNote: 'معاينة فورية بدون تسجيل · بيدعم إنستجرام وفيسبوك وتيك توك ولينك تري أو رفع الصور مباشرة.',
     sectorsHeading: 'أكتر المجالات اللي بنخدمها في مصر',
     dashboard: 'لوحة التحكم',
     createStore: 'اعمل موقع أو متجر',

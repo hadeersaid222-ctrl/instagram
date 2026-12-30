@@ -1,4 +1,4 @@
-export type SocialPlatform = 'instagram' | 'tiktok' | 'linktree';
+export type SocialPlatform = 'instagram' | 'tiktok' | 'linktree' | 'facebook';
 
 export type TemplateId =
   | 'fashion'

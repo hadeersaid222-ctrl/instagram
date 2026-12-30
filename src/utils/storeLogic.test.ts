@@ -17,11 +17,29 @@ import {
 } from './storeLogic';
 import type { Lead, StoreProject } from '../types/store';
 
-test('validateSocialProfileUrl accepts valid Instagram, TikTok, and Linktree URLs', () => {
+test('validateSocialProfileUrl accepts valid Instagram, Facebook, TikTok, and Linktree URLs', () => {
   const ig = validateSocialProfileUrl('https://www.instagram.com/swiftmynd', 'instagram');
   assert.equal(ig.valid, true);
   assert.equal(ig.handle, 'swiftmynd');
   assert.equal(ig.normalizedUrl, 'https://www.instagram.com/swiftmynd');
+
+  const fb = validateSocialProfileUrl('https://www.facebook.com/yourbrand', 'facebook');
+  assert.equal(fb.valid, true);
+  assert.equal(fb.handle, 'yourbrand');
+  assert.equal(fb.normalizedUrl, 'https://www.facebook.com/yourbrand');
+
+  const fbShort = validateSocialProfileUrl('fb.com/yourbrand.eg', 'facebook');
+  assert.equal(fbShort.valid, true);
+  assert.equal(fbShort.handle, 'yourbrand.eg');
+  assert.equal(fbShort.normalizedUrl, 'https://www.facebook.com/yourbrand.eg');
+
+  const fbMobile = validateSocialProfileUrl('https://m.facebook.com/profile.php?id=1000123456789', 'facebook');
+  assert.equal(fbMobile.valid, true);
+  assert.equal(fbMobile.normalizedUrl, 'https://www.facebook.com/profile.php?id=1000123456789');
+
+  const fbHandle = validateSocialProfileUrl('@yourbrand', 'facebook');
+  assert.equal(fbHandle.valid, true);
+  assert.equal(fbHandle.normalizedUrl, 'https://www.facebook.com/yourbrand');
 
   const tt = validateSocialProfileUrl('@ateliermarwan', 'tiktok');
   assert.equal(tt.valid, true);
@@ -43,6 +61,16 @@ test('validateSocialProfileUrl rejects wrong platform hosts, post links, and jav
 
   const singlePost = validateSocialProfileUrl('https://www.instagram.com/p/C12345', 'instagram');
   assert.equal(singlePost.valid, false);
+
+  const fbWatch = validateSocialProfileUrl('https://www.facebook.com/watch/?v=12345', 'facebook');
+  assert.equal(fbWatch.valid, false);
+  assert.match(fbWatch.error || '', /facebook\.com\/yourbrand/);
+
+  const fbPost = validateSocialProfileUrl('https://www.facebook.com/posts/12345', 'facebook');
+  assert.equal(fbPost.valid, false);
+
+  const fbBadProfilePhp = validateSocialProfileUrl('https://www.facebook.com/profile.php', 'facebook');
+  assert.equal(fbBadProfilePhp.valid, false);
 
   const reelLink = validateSocialProfileUrl('instagram.com/reels/DhIwC96RpQN/', 'instagram');
   assert.equal(reelLink.valid, false);

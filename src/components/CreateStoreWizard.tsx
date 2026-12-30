@@ -323,13 +323,20 @@ export function CreateStoreWizard({
           const base =
             ex.platform === 'tiktok'
               ? `https://www.tiktok.com/@${ex.handle}`
-              : ex.platform === 'linktree'
-                ? `https://linktr.ee/${ex.handle}`
-                : `https://www.instagram.com/${ex.handle}`;
+              : ex.platform === 'facebook'
+                ? `https://www.facebook.com/${ex.handle}`
+                : ex.platform === 'linktree'
+                  ? `https://linktr.ee/${ex.handle}`
+                  : `https://www.instagram.com/${ex.handle}`;
           setSocialUrl(base);
         }
       }
-      if (ex.platform === 'instagram' || ex.platform === 'tiktok' || ex.platform === 'linktree') {
+      if (
+        ex.platform === 'instagram' ||
+        ex.platform === 'facebook' ||
+        ex.platform === 'tiktok' ||
+        ex.platform === 'linktree'
+      ) {
         setPlatform(ex.platform);
       }
       if (ex.businessCategory) {
@@ -1025,8 +1032,8 @@ export function CreateStoreWizard({
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1120]">
                   {isAr
-                    ? 'ابدأ من لينك إنستجرام أو تيك توك أو لينك تري'
-                    : 'Start from your Instagram, TikTok or Linktree'}
+                    ? 'ابدأ من لينك إنستجرام أو فيسبوك أو تيك توك أو لينك تري'
+                    : 'Start from your Instagram, Facebook, TikTok or Linktree'}
                 </h1>
                 <p className="mt-2 text-sm sm:text-base text-[#334155] leading-relaxed">
                   {isAr
@@ -1039,8 +1046,8 @@ export function CreateStoreWizard({
                 <p className="text-sm font-semibold text-[#0B1120] mb-2">
                   {isAr ? 'حسابك على إيه؟' : 'Which one?'}
                 </p>
-                <div className="grid grid-cols-3 gap-3 max-w-md" role="tablist" aria-label={isAr ? 'اختر المنصة' : 'Choose social platform'}>
-                  {(['instagram', 'tiktok', 'linktree'] as SocialPlatform[]).map((p) => {
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-xl" role="tablist" aria-label={isAr ? 'اختر المنصة' : 'Choose social platform'}>
+                  {(['instagram', 'facebook', 'tiktok', 'linktree'] as SocialPlatform[]).map((p) => {
                     const active = platform === p;
                     return (
                       <button
@@ -1053,7 +1060,7 @@ export function CreateStoreWizard({
                           setProfileError('');
                           setProfileNotice('');
                         }}
-                        className={`py-3 px-4 rounded-xl text-sm font-semibold border transition-colors ${
+                        className={`py-3 px-4 rounded-xl text-sm font-semibold border transition-colors whitespace-nowrap ${
                           active
                             ? 'border-[#4F46E5] text-[#4F46E5] bg-[#EEF2FF] ring-1 ring-[#4F46E5]/20'
                             : 'border-[#E2E8F0] text-[#0B1120] bg-white hover:border-[#4F46E5]/50'
@@ -1061,9 +1068,11 @@ export function CreateStoreWizard({
                       >
                         {p === 'instagram'
                           ? isAr ? 'إنستجرام' : 'Instagram'
-                          : p === 'tiktok'
-                            ? isAr ? 'تيك توك' : 'TikTok'
-                            : isAr ? 'لينك تري' : 'Linktree'}
+                          : p === 'facebook'
+                            ? isAr ? 'فيسبوك' : 'Facebook'
+                            : p === 'tiktok'
+                              ? isAr ? 'تيك توك' : 'TikTok'
+                              : isAr ? 'لينك تري' : 'Linktree'}
                       </button>
                     );
                   })}
@@ -1074,9 +1083,11 @@ export function CreateStoreWizard({
                 <label htmlFor="wizard-social-url" className="block text-sm font-semibold text-slate-900 mb-2">
                   {platform === 'instagram'
                     ? isAr ? 'لينك صفحة إنستجرام' : 'Instagram profile'
-                    : platform === 'tiktok'
-                      ? isAr ? 'لينك حساب تيك توك' : 'TikTok profile'
-                      : isAr ? 'لينك Linktree' : 'Linktree URL'}
+                    : platform === 'facebook'
+                      ? isAr ? 'لينك صفحة فيسبوك' : 'Facebook page'
+                      : platform === 'tiktok'
+                        ? isAr ? 'لينك حساب تيك توك' : 'TikTok profile'
+                        : isAr ? 'لينك Linktree' : 'Linktree URL'}
                 </label>
                 <input
                   id="wizard-social-url"
@@ -1098,9 +1109,11 @@ export function CreateStoreWizard({
                   placeholder={
                     platform === 'instagram'
                       ? 'https://www.instagram.com/yourbrand'
-                      : platform === 'tiktok'
-                        ? 'https://www.tiktok.com/@yourbrand'
-                        : 'https://linktr.ee/yourbrand'
+                      : platform === 'facebook'
+                        ? 'https://www.facebook.com/yourbrand'
+                        : platform === 'tiktok'
+                          ? 'https://www.tiktok.com/@yourbrand'
+                          : 'https://linktr.ee/yourbrand'
                   }
                   className="w-full px-4 py-3.5 text-base border border-[#CBD5E1] rounded-xl bg-[#F9FAFC] text-[#0B1120] placeholder:text-[#64748B] text-left focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
                 />
