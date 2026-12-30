@@ -1,5 +1,5 @@
 import type { CurrencyCode, Product, SiteType, StoreProject } from '../types/store';
-import { localizeCategoryToArabic, localizeCountryToArabic } from './arabicLocale';
+import { localizeCategoryToArabic, localizeCountryToArabic } from './arabicLocale.ts';
 
 export const SERVICE_ASSET_IMAGES = {
   agencyHero: '/src/assets/images/agency_hero_strategy_1798536870167.jpg',

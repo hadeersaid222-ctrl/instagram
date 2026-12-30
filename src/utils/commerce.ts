@@ -9,7 +9,7 @@ import type {
   StoreOrder,
   StoreProject,
 } from '../types/store';
-import { normalizeWhatsAppDigits } from './outreach';
+import { normalizeWhatsAppDigits } from './outreach.ts';
 
 export interface GovernorateOption {
   id: string;
@@ -118,6 +118,7 @@ export function getEffectiveCommerceConfig(project?: Partial<StoreProject> | nul
     coupons: Array.isArray(c?.coupons) ? c!.coupons : DEFAULT_COMMERCE_CONFIG.coupons,
     metaPixelId: sanitizePixelId(c?.metaPixelId),
     tiktokPixelId: sanitizePixelId(c?.tiktokPixelId),
+    ga4MeasurementId: typeof c?.ga4MeasurementId === 'string' ? c.ga4MeasurementId.trim() : '',
     removeBranding: Boolean(c?.removeBranding),
     customDomain: (c?.customDomain || '').trim(),
     referralCode: (c?.referralCode || '').trim() || makeReferralCode(project?.preview?.slug || project?.analysis?.brandName || 'STORE'),
@@ -208,6 +209,13 @@ export function getEffectiveCommerceConfig(project?: Partial<StoreProject> | nul
     flashDropEndsAt: typeof c?.flashDropEndsAt === 'string' ? c.flashDropEndsAt : null,
     returnPolicyDays: Number.isFinite(c?.returnPolicyDays) ? Math.min(60, Math.max(1, Number(c!.returnPolicyDays))) : 14,
     bookingEnabled: c?.bookingEnabled !== false,
+    enabledAddons: Array.isArray(c?.enabledAddons)
+      ? c!.enabledAddons.filter((id): id is string => typeof id === 'string')
+      : [],
+    addonsConfig:
+      c?.addonsConfig && typeof c.addonsConfig === 'object' && !Array.isArray(c.addonsConfig)
+        ? c.addonsConfig
+        : {},
   };
 }
 

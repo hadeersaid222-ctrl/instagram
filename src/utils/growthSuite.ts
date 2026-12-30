@@ -8,8 +8,8 @@ import type {
   StoreProject,
   VerticalMode,
 } from '../types/store';
-import { normalizePhoneForMatch } from './commerce';
-import { normalizeWhatsAppDigits } from './outreach';
+import { normalizePhoneForMatch } from './commerce.ts';
+import { normalizeWhatsAppDigits } from './outreach.ts';
 
 export const VERTICAL_MODE_META: Record<
   VerticalMode,

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpLeft,
   ArrowUpRight,
+  Bot,
   Check,
   ChevronDown,
   Columns2,
@@ -11,14 +12,18 @@ import {
   FileSpreadsheet,
   Globe,
   Layers,
+  Megaphone,
   Minus,
   Package,
   Palette,
   SearchCheck,
   ShoppingBag,
   Smartphone,
+  Sparkles,
+  Store,
   Truck,
   Type,
+  Wand2,
   X,
 } from 'lucide-react';
 import type {
@@ -28,9 +33,7 @@ import type {
   SocialPlatform,
   StoreProject,
 } from '../types/store';
-import { PACKAGE_AR } from '../utils/arabicLocale';
-import { STORE_ADDONS } from '../utils/commerce';
-import { LAUNCH_PACKAGES, formatPackagePrice } from '../utils/designDirections';
+import { SWIFT_OPTIONAL_ADDONS, SWIFT_SETUP_SERVICES, SWIFT_STORE_PLANS } from '../utils/storeReadiness';
 import { COPY } from '../utils/i18n';
 import {
   ARABIC_FONT_OPTIONS,
@@ -47,6 +50,7 @@ import {
   type TemplateGalleryFilter,
 } from '../utils/templateCatalog';
 import { BrandLogo } from './BrandLogo';
+import { FreeToolsSection } from './FreeToolsSection';
 import { Navbar } from './Navbar';
 import { SafeImage } from './SafeImage';
 import { TemplateCompareModal } from './TemplateCompareModal';
@@ -191,7 +195,7 @@ export function LandingPage({
   const [seasonalPreview, setSeasonalPreview] = useState<SeasonalPackId>('none');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [billingModel, setBillingModel] = useState<'one_time' | 'monthly'>('one_time');
+  const [billingModel, setBillingModel] = useState<'monthly' | 'annual'>('monthly');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const activeStylePreset =
@@ -1201,21 +1205,147 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* =================== TRANSPARENT PRICING TABLE (ThemeForest Style) =================== */}
+        {/* =================== 6 CORE SWIFT STORE AI PILLARS =================== */}
+        <section id="ai-pillars" className="bg-[#F6F7FB] border-t border-[#E2E8F0] py-20 lg:py-24 scroll-mt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="max-w-2xl mb-12 space-y-2">
+              <p className="text-xs font-bold text-[#2563EB]">
+                {isAr ? 'مميزات Swift Store AI' : 'Why Swift Store AI'}
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1120] tracking-[-0.02em]">
+                {isAr
+                  ? 'مش مجرد موقع — انتقال كامل من البيع في الرسائل للبيع المنظم'
+                  : 'Six pillars that replace DM chaos with an organized brand store'}
+              </h2>
+              <p className="text-sm sm:text-[15px] text-[#475569] leading-relaxed">
+                {isAr
+                  ? 'حوّل حساب Instagram إلى متجر إلكتروني متكامل في دقائق، يعرض منتجاتك وينظم طلباتك ويمنح عملاءك تجربة شراء سهلة دون تعقيدات تقنية.'
+                  : 'Everything an established Instagram brand needs to launch, market, and manage orders under one roof.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[
+                {
+                  icon: Smartphone,
+                  tagAr: 'ميزة أساسية',
+                  tagEn: 'Core Feature',
+                  titleAr: 'Instagram Auto Import',
+                  titleEn: 'Instagram Auto Import',
+                  descAr:
+                    'أدخل رابط حسابك والنظام يستخرج بيانات المنتجات المتاحة والمصرح باستخدامها، ويجهّز الكتالوج تلقائيًا.',
+                  descEn:
+                    'Enter your social link and import authorized product data directly into a ready storefront catalog.',
+                  accent: 'bg-blue-50 text-[#2563EB] border-blue-100',
+                },
+                {
+                  icon: Wand2,
+                  tagAr: 'هوية مخصصة',
+                  tagEn: 'Brand-Matched',
+                  titleAr: 'AI Store Designer',
+                  titleEn: 'AI Store Designer',
+                  descAr:
+                    'الذكاء الاصطناعي يحلل ألوان البراند ونشاطه ويصمم واجهة متجر تناسب هويته، بدل الاعتماد على قوالب ثابتة فقط.',
+                  descEn:
+                    'Analyzes your brand palette and niche to tailor storefront layouts beyond rigid static templates.',
+                  accent: 'bg-indigo-50 text-[#4F46E5] border-indigo-100',
+                },
+                {
+                  icon: Sparkles,
+                  tagAr: 'محتوى وSEO',
+                  tagEn: 'Copy & SEO',
+                  titleAr: 'AI Product Studio',
+                  titleEn: 'AI Product Studio',
+                  descAr:
+                    'كتابة وصف المنتجات، اقتراح الأسماء والتصنيفات، تحسين الصور، كتابة عناوين SEO، والترجمة للعربية والإنجليزية.',
+                  descEn:
+                    'Generates descriptions, category tags, SEO titles, enhanced imagery, and bilingual AR/EN copy.',
+                  accent: 'bg-violet-50 text-[#6D28D9] border-violet-100',
+                },
+                {
+                  icon: Bot,
+                  tagAr: 'خدمة عملاء',
+                  tagEn: '24/7 Replies',
+                  titleAr: 'AI Sales Assistant',
+                  titleEn: 'AI Sales Assistant',
+                  descAr:
+                    'مساعد يرد على استفسارات العملاء عن المنتجات والأسعار والمقاسات، ويتابع الطلبات عبر قنوات التواصل المتاحة.',
+                  descEn:
+                    'Answers buyer questions on pricing, sizing, and availability while keeping order updates organized.',
+                  accent: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                },
+                {
+                  icon: Megaphone,
+                  tagAr: 'نمو المبيعات',
+                  tagEn: 'Growth Engine',
+                  titleAr: 'Smart Marketing',
+                  titleEn: 'Smart Marketing',
+                  descAr:
+                    'اكتشاف المنتجات الأكثر طلبًا، تحليل المبيعات، اقتراح عروض وإعلانات، ومتابعة السلات المتروكة تلقائيًا.',
+                  descEn:
+                    'Spots bestsellers, analyzes sales trends, suggests promos, and recovers abandoned carts.',
+                  accent: 'bg-amber-50 text-amber-700 border-amber-100',
+                },
+                {
+                  icon: Store,
+                  tagAr: 'إدارة موحدة',
+                  tagEn: 'Unified Hub',
+                  titleAr: 'Social Commerce Hub',
+                  titleEn: 'Social Commerce Hub',
+                  descAr:
+                    'إدارة المتجر والطلبات والمخزون من لوحة تحكم واحدة على الدومين الفرعي الخاص بك، مع قابلية الربط بقنوات البيع الأخرى.',
+                  descEn:
+                    'Manage products, stock, orders, and add-ons from one dedicated merchant admin portal.',
+                  accent: 'bg-slate-100 text-[#0B1120] border-slate-200',
+                },
+              ].map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <article
+                    key={pillar.titleEn}
+                    className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-3 hover:border-[#2563EB]/40 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`w-10 h-10 rounded-xl border flex items-center justify-center ${pillar.accent}`}
+                      >
+                        <Icon className="w-5 h-5" strokeWidth={1.8} />
+                      </span>
+                      <span className="text-[11px] font-bold text-[#64748B]">
+                        {isAr ? pillar.tagAr : pillar.tagEn}
+                      </span>
+                    </div>
+                    <h3 dir="ltr" className="text-base font-extrabold text-[#0B1120] text-start">
+                      {isAr ? pillar.titleAr : pillar.titleEn}
+                    </h3>
+                    <p className="text-sm text-[#475569] leading-relaxed">
+                      {isAr ? pillar.descAr : pillar.descEn}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =================== FREE LEAD-MAGNET TOOLS =================== */}
+        <FreeToolsSection lang={lang} onNavigate={onNavigate} />
+
+        {/* =================== HYBRID SAAS PRICING & SETUP SERVICES =================== */}
         <section id="pricing" className="bg-white border-y border-[#E2E8F0] py-20 lg:py-24 scroll-mt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-              <div className="max-w-xl">
-                <p className="text-xs font-bold text-[#4F46E5] mb-2">
-                  {isAr ? 'باقات واضحة واقتصادية' : 'Simple, Transparent Pricing'}
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold text-[#2563EB] mb-2">
+                  {isAr ? 'النموذج الهجين · اشتراك ثابت بدون عمولة' : 'Hybrid Model · Flat Monthly Subscription'}
                 </p>
-                <h2 className="text-3xl sm:text-4xl font-bold text-[#0B1120] tracking-[-0.02em]">
-                  {isAr ? 'ابدأ مجانًا واختار الباقة المناسبة ليك' : 'Start free, launch when you are ready'}
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1120] tracking-[-0.02em]">
+                  {isAr ? 'باقات Swift Store AI المقترحة' : 'Simple, Scalable SaaS Plans'}
                 </h2>
-                <p className="mt-2 text-[15px] text-[#475569]">
+                <p className="mt-2 text-sm sm:text-[15px] text-[#475569]">
                   {isAr
-                    ? 'جرّب تصميم متجرك الأول ببلاش تمامًا، واختار الدفعة الواحدة أو الاشتراك الشهري وقت الإطلاق.'
-                    : 'Preview your full storefront free of charge, then pick one-time launch or monthly managed hosting.'}
+                    ? 'استهدفنا براندات Instagram القائمة بنموذج هجين: اشتغل بنفسك فورًا، أو اطلب تجهيز كامل من فريق Swift Mynd.'
+                    : 'Run it yourself in minutes, or let the Swift Mynd team handle full catalog setup and branding.'}
                 </p>
               </div>
 
@@ -1227,19 +1357,6 @@ export function LandingPage({
                 <button
                   type="button"
                   role="radio"
-                  aria-checked={billingModel === 'one_time'}
-                  onClick={() => setBillingModel('one_time')}
-                  className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
-                    billingModel === 'one_time'
-                      ? 'bg-white text-[#0B1120] shadow-xs'
-                      : 'text-[#64748B] hover:text-[#0B1120]'
-                  }`}
-                >
-                  {isAr ? 'دفعة واحدة' : 'One-Time'}
-                </button>
-                <button
-                  type="button"
-                  role="radio"
                   aria-checked={billingModel === 'monthly'}
                   onClick={() => setBillingModel('monthly')}
                   className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
@@ -1248,20 +1365,37 @@ export function LandingPage({
                       : 'text-[#64748B] hover:text-[#0B1120]'
                   }`}
                 >
-                  {isAr ? 'اشتراك شهري' : 'Monthly'}
+                  {isAr ? 'شهري' : 'Monthly'}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={billingModel === 'annual'}
+                  onClick={() => setBillingModel('annual')}
+                  className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
+                    billingModel === 'annual'
+                      ? 'bg-white text-[#0B1120] shadow-xs'
+                      : 'text-[#64748B] hover:text-[#0B1120]'
+                  }`}
+                >
+                  {isAr ? 'سنوي (شهرين مجانًا)' : 'Annual (2 months free)'}
                 </button>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {LAUNCH_PACKAGES.map((pkg) => {
-                const arMeta = PACKAGE_AR[`store:${pkg.id}`];
-                const isFeatured = pkg.id === 'Starter Store';
-                const priceDisplay = isAr
-                  ? billingModel === 'monthly'
-                    ? pkg.egpMonthly || arMeta?.priceEgp || pkg.egpPrice
-                    : arMeta?.priceEgp || pkg.egpPrice
-                  : formatPackagePrice(pkg, 'USD', billingModel);
+              {SWIFT_STORE_PLANS.map((pkg) => {
+                const isFeatured = Boolean(pkg.featured);
+                const priceDisplay =
+                  pkg.monthlyEgp === 0
+                    ? isAr ? '0 جنيه' : 'Free'
+                    : billingModel === 'annual'
+                      ? isAr
+                        ? `${pkg.annualTotalEgp.toLocaleString('en-US')} جنيه / سنويًا`
+                        : `${Math.round(pkg.annualTotalEgp / 50)} USD / yr`
+                      : isAr
+                        ? `${pkg.monthlyEgp.toLocaleString('en-US')} جنيه / شهر`
+                        : `${Math.round(pkg.monthlyEgp / 50)} USD / mo`;
 
                 return (
                   <div
@@ -1274,41 +1408,51 @@ export function LandingPage({
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <h3 className="text-base font-bold">
-                          {isAr && arMeta ? arMeta.name : pkg.name}
+                        <h3 className="text-base font-extrabold">
+                          {isAr ? pkg.nameAr : pkg.nameEn}
                         </h3>
                         {isFeatured && (
                           <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-l from-[#2563EB] to-[#7C3AED] text-white text-[10.5px] font-bold">
-                            {isAr ? 'الأكثر طلبًا' : 'Popular'}
+                            {isAr ? pkg.badgeAr : pkg.badgeEn}
                           </span>
                         )}
                       </div>
 
                       <p
                         dir="auto"
-                        className={`text-2xl font-bold tabular-nums ${
-                          isAr ? '' : 'font-mono'
-                        } ${
-                          isFeatured ? 'text-[#93C5FD]' : 'text-[#4F46E5]'
+                        className={`text-2xl font-extrabold tabular-nums ${
+                          isFeatured ? 'text-[#93C5FD]' : 'text-[#2563EB]'
                         }`}
                       >
                         {priceDisplay}
                       </p>
+
+                      {pkg.monthlyEgp > 0 && (
+                        <p className={`text-[11px] mt-1 font-semibold ${isFeatured ? 'text-emerald-300' : 'text-emerald-700'}`}>
+                          {billingModel === 'annual'
+                            ? isAr
+                              ? `بدلًا من ${(pkg.monthlyEgp * 12).toLocaleString('en-US')} جنيه · شهرين مجانًا`
+                              : `Save 2 months vs ${(pkg.monthlyEgp * 12).toLocaleString('en-US')} EGP`
+                            : isAr
+                              ? `${pkg.aiCreditsMonthly} رصيد AI شهريًا · 0% عمولة مبيعات`
+                              : `${pkg.aiCreditsMonthly} AI credits/mo · 0% commission`}
+                        </p>
+                      )}
 
                       <p
                         className={`mt-2 text-xs leading-relaxed ${
                           isFeatured ? 'text-[#CBD5E1]' : 'text-[#475569]'
                         }`}
                       >
-                        {isAr && arMeta ? arMeta.tagline : pkg.tagline}
+                        {isAr ? pkg.taglineAr : pkg.taglineEn}
                       </p>
 
                       <ul className="mt-5 pt-5 border-t border-current/10 space-y-2.5 text-xs">
-                        {(isAr && arMeta ? arMeta.highlights : pkg.highlights).map((item) => (
+                        {(isAr ? pkg.featuresAr : pkg.featuresEn).map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <Check
                               className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                                isFeatured ? 'text-[#93C5FD]' : 'text-[#4F46E5]'
+                                isFeatured ? 'text-[#93C5FD]' : 'text-[#2563EB]'
                               }`}
                             />
                             <span className={isFeatured ? 'text-[#E4E4E7]' : 'text-[#3F3F46]'}>
@@ -1321,36 +1465,85 @@ export function LandingPage({
 
                     <button
                       type="button"
-                      onClick={() => onNavigate({ page: 'design-gallery' })}
+                      onClick={() =>
+                        pkg.id === 'free'
+                          ? onNavigate({ page: 'create-store' })
+                          : onOpenLeadModal()
+                      }
                       className={`mt-6 w-full py-2.5 rounded-xl text-xs font-bold transition-all ${
                         isFeatured
-                          ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9] hover:from-[#1D4ED8] hover:to-[#5B21B6] text-white shadow-[0_10px_24px_-10px_rgba(79,70,229,0.65)]'
+                          ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9] hover:opacity-95 text-white shadow-[0_10px_24px_-10px_rgba(79,70,229,0.65)]'
                           : 'bg-white border border-[#CBD5E1] hover:border-[#0B1120] text-[#0B1120]'
                       }`}
                     >
-                      {pkg.id === 'Free Preview'
-                        ? isAr ? 'جرّب مجانًا' : 'Start Free'
-                        : pkg.id === 'Agency Custom'
-                          ? isAr ? 'اطلب عرض سعر' : 'Request Quote'
-                          : isAr ? 'اختار الباقة' : 'Choose Plan'}
+                      {pkg.id === 'free'
+                        ? isAr ? 'ابدأ معاينة مجانية' : 'Start Free Preview'
+                        : isAr ? 'اختار الباقة' : 'Choose Plan'}
                     </button>
                   </div>
                 );
               })}
             </div>
 
+            <p className="mt-4 text-[11px] text-[#64748B] text-center leading-relaxed">
+              {isAr
+                ? 'لا توجد عمولة من Swift Store AI على مبيعاتك — تدفع اشتراكك فقط. أسعار مقترحة للاختبار ولا تشمل رسوم بوابات الدفع أو الشحن أو الدومين أو الخدمات الخارجية.'
+                : '0% commission on store sales. Proposed pilot pricing; excludes payment gateway, shipping, and domain registrar fees.'}
+            </p>
+
+            {/* Professional Done-For-You Setup Services Table (Swift Mynd) */}
+            <div className="mt-10 bg-[#F6F7FB] border border-[#E2E8F0] rounded-2xl p-6 sm:p-7 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#0B1120]">
+                    {isAr
+                      ? `رسوم تجهيز اختيارية من فريق ${agencyName} (من 799 إلى 1,999 جنيه)`
+                      : `Optional Done-for-You Store Setup (${agencyName})`}
+                  </h3>
+                  <p className="text-xs text-[#475569] mt-1">
+                    {isAr
+                      ? 'عايز توفر وقتك؟ فريقنا يستورد منتجاتك ويصمم هويتك بالكامل حسب عدد المنتجات ومستوى التخصيص — أو ابدأ بنفسك مجانًا.'
+                      : 'Want us to build it for you? Optional setup priced by product count and customization level.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenLeadModal}
+                  className="px-4 py-2 text-xs font-bold text-white bg-[#0B1120] hover:bg-[#1E293B] rounded-xl whitespace-nowrap shrink-0"
+                >
+                  {isAr ? 'اطلب تجهيز متجرك' : 'Request Setup'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {SWIFT_SETUP_SERVICES.map((srv) => (
+                  <div
+                    key={srv.id}
+                    className="bg-white border border-[#E2E8F0] rounded-xl px-4 py-3.5 flex items-center justify-between gap-3"
+                  >
+                    <span className="text-xs sm:text-sm font-bold text-[#0B1120]">
+                      {isAr ? srv.serviceAr : srv.serviceEn}
+                    </span>
+                    <span className="text-xs font-extrabold text-[#2563EB] whitespace-nowrap shrink-0">
+                      {isAr ? srv.priceAr : srv.priceEn}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Optional Add-ons Compact Strip */}
-            <div className="mt-8 p-5 rounded-2xl bg-[#F6F7FB] border border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="mt-6 p-5 rounded-2xl bg-white border border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-xs font-bold text-[#0B1120]">
-                  {isAr ? 'إضافات اختيارية وقت ما تحتاجها:' : 'Optional add-ons when you scale:'}
+                  {isAr ? 'إضافات اختيارية مقترحة (ليست إجبارية):' : 'Optional add-ons (never required):'}
                 </p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#475569]">
-                  {STORE_ADDONS.map((addon) => (
-                    <span key={addon.id} className="inline-flex items-center gap-1">
-                      <span>{isAr ? addon.arTitle.split('(')[0].trim() : addon.enTitle}</span>
-                      <span dir="ltr" className="font-mono font-semibold text-[#4F46E5]">
-                        {isAr ? `+${addon.egpPrice.toLocaleString()}` : `+$${addon.usdPrice}`}
+                  {SWIFT_OPTIONAL_ADDONS.map((addon) => (
+                    <span key={addon.id} className="inline-flex items-center gap-1.5">
+                      <span>{isAr ? addon.labelAr : addon.labelEn}</span>
+                      <span className="font-bold text-[#2563EB]">
+                        ({isAr ? addon.priceAr : addon.priceEn})
                       </span>
                     </span>
                   ))}
@@ -1358,10 +1551,10 @@ export function LandingPage({
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate({ page: 'design-gallery' })}
-                className="px-4 py-2 text-xs font-bold text-[#4F46E5] bg-white border border-[#C7D2FE] hover:bg-[#EEF2FF] rounded-lg whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => onNavigate({ page: 'merchant-admin', tab: 'addons' })}
+                className="px-4 py-2 text-xs font-bold text-[#2563EB] bg-[#EEF2FF] border border-[#C7D2FE] hover:bg-[#E0E7FF] rounded-lg whitespace-nowrap shrink-0 transition-colors"
               >
-                {isAr ? 'احسب تكلفتك' : 'Customize Plan'}
+                {isAr ? 'تصفّح متجر الإضافات (10)' : 'Browse Add-ons (10)'}
               </button>
             </div>
           </div>
@@ -1529,6 +1722,24 @@ export function LandingPage({
                     className="hover:text-white transition-colors"
                   >
                     {t.dashboard}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ page: 'theme-marketplace' })}
+                    className="hover:text-white transition-colors"
+                  >
+                    {isAr ? 'متجر الثيمات والتطبيقات' : 'Theme & Apps Marketplace'}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ page: 'developer-hub' })}
+                    className="hover:text-white transition-colors"
+                  >
+                    Swift Developer Hub
                   </button>
                 </li>
                 <li>

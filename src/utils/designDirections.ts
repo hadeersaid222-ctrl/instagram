@@ -6,7 +6,7 @@ import type {
   SiteType,
   StoreProject,
 } from '../types/store';
-import { resolveProjectSiteType } from './storeLogic';
+import { resolveProjectSiteType } from './storeLogic.ts';
 
 export interface PlanOption {
   id: string;

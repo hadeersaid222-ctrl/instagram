@@ -11,16 +11,65 @@ import { DiyBuilderPage } from './components/DiyBuilderPage';
 import { GrowthSuitePage } from './components/GrowthSuitePage';
 import { LandingPage } from './components/LandingPage';
 import { LeadModal } from './components/LeadModal';
+import { MerchantAdminPortal } from './components/MerchantAdminPortal';
 import { ProductsManager } from './components/ProductsManager';
 import { StorePreview } from './components/StorePreview';
+import { SwiftDeveloperHub } from './components/SwiftDeveloperHub';
+import { ThemeMarketplacePanel } from './components/ThemeMarketplacePanel';
 import { UserDashboard } from './components/UserDashboard';
 import { WebsiteBuilder } from './components/WebsiteBuilder';
 
+function parseAdminTabFromPath(pathname: string): string | undefined {
+  const cleaned = pathname.replace(/\/+$/, '');
+  if (cleaned === '/admin/products/new' || cleaned.endsWith('/admin/products/new')) return 'products_new';
+  if (cleaned.endsWith('/admin/theme-editor')) return 'theme_editor';
+  if (cleaned.endsWith('/admin/theme-marketplace')) return 'theme_marketplace';
+  const match = cleaned.match(/\/admin(?:\/([a-z0-9_-]+))?$/i);
+  if (!match) return undefined;
+  const raw = (match[1] || 'overview').toLowerCase();
+  return raw;
+}
+
 function parseInitialRoute(): AppRoute {
   const params = new URLSearchParams(window.location.search);
+  const pathname = window.location.pathname || '/';
   const preview = params.get('preview');
   if (preview) return { page: 'preview', slug: preview };
+
+  if (pathname === '/developer-hub' || params.get('page') === 'developer-hub') {
+    return { page: 'developer-hub' };
+  }
+  if (pathname === '/marketplace' || params.get('page') === 'theme-marketplace') {
+    return {
+      page: 'theme-marketplace',
+      projectId: params.get('projectId') || undefined,
+      subtab: params.get('subtab') === 'apps' ? 'apps' : 'themes',
+    };
+  }
+  // Support direct URLs like /admin/products/new?welcome=1 or /store/:slug/admin/products/new
+  const storeAdminMatch = pathname.match(/^\/store\/([^/]+)\/admin(?:\/.*)?$/i);
+  if (storeAdminMatch || pathname === '/admin/products/new' || /^\/admin\/[a-z0-9_-]+/i.test(pathname)) {
+    const tab = parseAdminTabFromPath(pathname) || 'products_new';
+    const slug = storeAdminMatch?.[1] || params.get('store') || params.get('slug') || undefined;
+    return {
+      page: 'merchant-admin',
+      slug,
+      projectId: params.get('projectId') || undefined,
+      tab,
+      welcome: params.get('welcome') === '1',
+    };
+  }
+
   const page = params.get('page');
+  if (page === 'merchant-admin') {
+    return {
+      page: 'merchant-admin',
+      slug: params.get('store') || params.get('slug') || undefined,
+      projectId: params.get('projectId') || undefined,
+      tab: params.get('tab') || 'products_new',
+      welcome: params.get('welcome') === '1',
+    };
+  }
   if (params.get('autostart') === '1' || page === 'dashboard') return { page: 'dashboard' };
   if (page === 'create-store') return { page: 'create-store' };
   if (page === 'design-gallery') return { page: 'design-gallery', projectId: params.get('projectId') || undefined };
@@ -59,15 +108,40 @@ export default function App() {
 
   const loadState = async () => {
     try {
-      const res = await fetch('/api/state');
-      if (res.ok) {
-        const data = await res.json();
-        setProjects(data.projects || []);
+      const [stateRes, hostRes] = await Promise.all([
+        fetch('/api/state'),
+        fetch('/api/resolve-host').catch(() => null),
+      ]);
+      if (stateRes.ok) {
+        const data = await stateRes.json();
+        const loadedProjects: StoreProject[] = data.projects || [];
+        setProjects(loadedProjects);
         if (data.settings) {
           setSettings({ ...INITIAL_SETTINGS, ...data.settings });
         }
         setAdminConfigured(Boolean(data.adminConfigured));
-        setActiveProjectId((prev) => prev || data.projects?.[0]?.id || '');
+        setActiveProjectId((prev) => prev || loadedProjects[0]?.id || '');
+
+        // Auto-route real wildcard subdomains (e.g. highclass85.matgarko.com)
+        if (hostRes && hostRes.ok) {
+          const hostData = await hostRes.json();
+          if (hostData?.subdomainSlug && hostData?.matchedSlug) {
+            const pathname = window.location.pathname || '/';
+            const params = new URLSearchParams(window.location.search);
+            const tabFromPath = parseAdminTabFromPath(pathname);
+            if (tabFromPath) {
+              setRoute({
+                page: 'merchant-admin',
+                slug: hostData.matchedSlug,
+                projectId: hostData.matchedProjectId || undefined,
+                tab: tabFromPath,
+                welcome: params.get('welcome') === '1',
+              });
+            } else if (pathname === '/' && !params.get('page') && !params.get('preview')) {
+              setRoute({ page: 'preview', slug: hostData.matchedSlug });
+            }
+          }
+        }
       }
     } finally {
       setLoading(false);
@@ -84,18 +158,23 @@ export default function App() {
   };
 
   const activeProject =
-    projects.find((p) =>
-      p.id === (
-        route.page === 'design-gallery' ||
-        route.page === 'brand-analysis' ||
-        route.page === 'products' ||
-        route.page === 'website-builder' ||
-        route.page === 'diy-builder' ||
-        route.page === 'growth-suite'
-          ? route.projectId || activeProjectId
-          : activeProjectId
-      )
-    ) || projects[0];
+    route.page === 'merchant-admin'
+      ? projects.find((p) => (route.projectId ? p.id === route.projectId : false)) ||
+        projects.find((p) => (route.slug ? p.preview.slug.toLowerCase() === route.slug.toLowerCase() : false)) ||
+        projects.find((p) => p.id === activeProjectId) ||
+        projects[0]
+      : projects.find((p) =>
+          p.id === (
+            route.page === 'design-gallery' ||
+            route.page === 'brand-analysis' ||
+            route.page === 'products' ||
+            route.page === 'website-builder' ||
+            route.page === 'diy-builder' ||
+            route.page === 'growth-suite'
+              ? route.projectId || activeProjectId
+              : activeProjectId
+          )
+        ) || projects[0];
 
   const handleProjectCreated = (project: StoreProject) => {
     setProjects((prev) => [project, ...prev]);
@@ -148,6 +227,99 @@ export default function App() {
           lang={lang}
         />
       </>
+    );
+  }
+
+  if (route.page === 'merchant-admin') {
+    if (loading) {
+      return (
+        <div className="min-h-screen bg-[#F6F7FB] flex items-center justify-center text-sm text-[#64748B]">
+          {isAr ? 'جاري تحميل لوحة إدارة المتجر...' : 'Loading Merchant Admin Portal...'}
+        </div>
+      );
+    }
+    if (!activeProject) {
+      return (
+        <div className="min-h-screen bg-[#F6F7FB] flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="text-sm text-[#334155]">
+            {isAr
+              ? 'اعمل أول متجر ليك عشان تفتح لوحة إدارة المتجر الكاملة.'
+              : 'Create your first store to open the full Merchant Admin Portal.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate({ page: 'create-store' })}
+            className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] rounded-xl"
+          >
+            {isAr ? 'إنشاء متجر جديد' : 'Create Store'}
+          </button>
+        </div>
+      );
+    }
+    return (
+      <MerchantAdminPortal
+        project={activeProject}
+        projects={projects}
+        previewDomain={settings.previewDomain}
+        lang={lang}
+        initialTab={route.tab}
+        welcome={route.welcome}
+        onUpdateProject={handleUpdateProject}
+        onSelectProject={(projectId) => {
+          setActiveProjectId(projectId);
+          navigate({ page: 'merchant-admin', projectId, tab: route.tab });
+        }}
+        onNavigate={navigate}
+      />
+    );
+  }
+
+  if (route.page === 'developer-hub') {
+    return <SwiftDeveloperHub lang={lang} onNavigate={navigate} />;
+  }
+
+  if (route.page === 'theme-marketplace') {
+    return (
+      <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB]">
+        <header className="bg-[#0B1120] text-white h-16 px-4 sm:px-8 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => navigate({ page: 'landing' })}
+            className="text-sm font-extrabold"
+          >
+            Swift Store <span className="text-[#60A5FA]">Marketplace</span>
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate({ page: 'developer-hub' })}
+              className="px-3 py-1.5 rounded-lg bg-[#2563EB] text-xs font-bold"
+            >
+              Swift Developer Hub
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ page: 'dashboard' })}
+              className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold"
+            >
+              {isAr ? 'لوحة التحكم' : 'Dashboard'}
+            </button>
+          </div>
+        </header>
+        <main className="max-w-7xl mx-auto p-4 sm:p-8">
+          <ThemeMarketplacePanel
+            project={activeProject}
+            lang={lang}
+            initialSubtab={route.subtab}
+            onNavigate={navigate}
+            onThemeInstalled={() => {
+              if (activeProject) {
+                navigate({ page: 'merchant-admin', projectId: activeProject.id, tab: 'theme_editor' });
+              }
+            }}
+          />
+        </main>
+      </div>
     );
   }
 

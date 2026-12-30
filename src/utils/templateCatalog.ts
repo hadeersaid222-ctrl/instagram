@@ -1,5 +1,5 @@
 import type { SiteType, TemplateId, VerticalMode } from '../types/store';
-import { ASSET_IMAGES } from './seedData';
+import { ASSET_IMAGES } from './seedData.ts';
 
 export type TemplateGalleryFilter =
   | 'all'

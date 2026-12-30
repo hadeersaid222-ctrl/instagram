@@ -585,8 +585,8 @@ export function DirectionPreviewCanvas({
       >
         {renderLogo({ inverse: headerStyle !== 'light', size: mode === 'card' ? 'sm' : 'md' })}
 
-        {/* Desktop interactive menu (full mode) */}
-        {mode === 'full' && viewport !== 'mobile' && (
+        {/* Desktop interactive menu (full mode, desktop only) */}
+        {mode === 'full' && viewport === 'desktop' && (
           <nav
             aria-label={isAr ? 'القائمة الرئيسية' : 'Main navigation'}
             className="flex items-center gap-4 lg:gap-6 text-xs font-medium"
@@ -605,22 +605,24 @@ export function DirectionPreviewCanvas({
         )}
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => scrollToSection(isWebsite ? 'contact' : 'services')}
-            style={
-              variant === 'atelier'
-                ? { backgroundColor: atelierBandAccent, color: '#141A18' }
-                : headerBtnStyle
-            }
-            className={`font-bold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90 ${
-              mode === 'card'
-                ? 'px-2.5 py-1 rounded text-[8.5px]'
-                : 'px-4 py-2 rounded-lg text-xs shadow-xs'
-            }`}
-          >
-            {headerCtaLabel}
-          </button>
+          {!(mode === 'full' && viewport === 'mobile') && (
+            <button
+              type="button"
+              onClick={() => scrollToSection(isWebsite ? 'contact' : 'services')}
+              style={
+                variant === 'atelier'
+                  ? { backgroundColor: atelierBandAccent, color: '#141A18' }
+                  : headerBtnStyle
+              }
+              className={`font-bold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90 ${
+                mode === 'card'
+                  ? 'px-2.5 py-1 rounded text-[8.5px]'
+                  : 'px-4 py-2 rounded-lg text-xs shadow-xs'
+              }`}
+            >
+              {headerCtaLabel}
+            </button>
+          )}
 
           {!isWebsite && (
             <button
@@ -646,12 +648,14 @@ export function DirectionPreviewCanvas({
         </div>
       </div>
 
-      {/* Compact visible nav strip in card mode so clients immediately see Logo + Full Menu */}
-      {mode === 'card' && (
+      {/* Compact visible nav strip in card mode & tablet full mode so logo never collides with nav */}
+      {(mode === 'card' || (mode === 'full' && viewport === 'tablet')) && (
         <nav
           aria-label={isAr ? 'روابط الموقع' : 'Site navigation'}
           style={{ borderColor: headerBorder }}
-          className="border-t px-3 py-1 flex items-center justify-center gap-2.5 text-[7.5px] font-medium opacity-80 overflow-x-auto no-scrollbar"
+          className={`border-t px-3 flex items-center justify-center font-medium opacity-85 overflow-x-auto no-scrollbar ${
+            mode === 'card' ? 'py-1 gap-2.5 text-[7.5px]' : 'py-2 gap-4 text-xs'
+          }`}
         >
           {navItems.map((nav) => (
             <button
@@ -1812,7 +1816,7 @@ export function DirectionPreviewCanvas({
               <h1
                 style={{ fontFamily: headingFontFamily }}
                 className={`font-extrabold leading-[1.2] ${
-                  mode === 'card' ? 'text-[16px] line-clamp-2' : viewport === 'mobile' ? 'text-2xl' : 'text-4xl lg:text-5xl'
+                  mode === 'card' ? 'text-[16px] line-clamp-2' : viewport === 'mobile' ? 'text-2xl' : viewport === 'tablet' ? 'text-3xl' : 'text-4xl lg:text-5xl'
                 }`}
               >
                 {displayHeadline}
@@ -1879,7 +1883,7 @@ export function DirectionPreviewCanvas({
                 <h1
                   style={{ fontFamily: headingFontFamily }}
                   className={`font-extrabold leading-[1.2] ${
-                    mode === 'card' ? 'text-[16px] line-clamp-2' : viewport === 'mobile' ? 'text-2xl' : 'text-4xl lg:text-5xl'
+                    mode === 'card' ? 'text-[16px] line-clamp-2' : viewport === 'mobile' ? 'text-2xl' : viewport === 'tablet' ? 'text-3xl' : 'text-4xl lg:text-5xl'
                   }`}
                 >
                   {displayHeadline}
@@ -1959,7 +1963,7 @@ export function DirectionPreviewCanvas({
                 <h1
                   style={{ fontFamily: headingFontFamily }}
                   className={`font-extrabold leading-[1.2] ${
-                    mode === 'card' ? 'text-[16px] line-clamp-2' : viewport === 'mobile' ? 'text-2xl' : 'text-4xl lg:text-5xl'
+                    mode === 'card' ? 'text-[16px] line-clamp-2' : viewport === 'mobile' ? 'text-2xl' : viewport === 'tablet' ? 'text-3xl' : 'text-4xl lg:text-5xl'
                   }`}
                 >
                   {displayHeadline}

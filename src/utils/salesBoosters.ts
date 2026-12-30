@@ -7,7 +7,7 @@ import type {
   TeamRole,
   TieredBundleOption,
 } from '../types/store';
-import { normalizePhoneForMatch } from './commerce';
+import { normalizePhoneForMatch } from './commerce.ts';
 
 export interface StylePresetMeta {
   id: 'default' | 'minimal' | 'luxury_dark' | 'pastel' | 'bold_street' | 'classic';

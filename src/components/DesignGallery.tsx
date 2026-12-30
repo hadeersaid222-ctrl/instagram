@@ -14,9 +14,11 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Smartphone,
+  Store,
   Tablet,
   X,
 } from 'lucide-react';
+import { buildMerchantAdminUrl, buildStoreSubdomainUrl } from '../utils/merchantPortal';
 import type {
   AppLanguage,
   AppRoute,
@@ -601,22 +603,27 @@ export function DesignGallery({
 
         <div className="flex items-center gap-2 shrink-0">
           {stage === 'gallery' && (
-            <div className="hidden md:flex items-center gap-0.5 p-1 rounded-lg bg-[#EEF2F7] border border-[#E2E8F0]" role="group" aria-label="Preview viewport">
+            <div className="flex items-center gap-0.5 p-1 rounded-xl bg-[#EEF2F7] border border-[#E2E8F0]" role="group" aria-label={isAr ? 'معاينة حجم الشاشة' : 'Preview viewport'}>
               {([
-                { id: 'desktop', icon: Monitor, label: 'Desktop' },
-                { id: 'tablet', icon: Tablet, label: 'Tablet' },
-                { id: 'mobile', icon: Smartphone, label: 'Mobile' },
+                { id: 'desktop', icon: Monitor, label: isAr ? 'كمبيوتر' : 'Desktop' },
+                { id: 'tablet', icon: Tablet, label: isAr ? 'تابلت' : 'Tablet' },
+                { id: 'mobile', icon: Smartphone, label: isAr ? 'موبايل' : 'Mobile' },
               ] as const).map(({ id, icon: Icon, label }) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setDevice(id)}
-                  aria-label={`${label} view`}
-                  className={`p-1.5 rounded-md transition-colors ${
-                    device === id ? 'bg-white text-[#4F46E5] shadow-xs' : 'text-[#64748B] hover:text-[#0B1120]'
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={device === id}
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-all whitespace-nowrap ${
+                    device === id
+                      ? 'bg-[#4F46E5] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0B1120] hover:bg-white/60'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden lg:inline">{label}</span>
                 </button>
               ))}
             </div>
@@ -818,7 +825,13 @@ export function DesignGallery({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div
+              className={`grid gap-5 ${
+                device === 'tablet'
+                  ? 'grid-cols-1 xl:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+              }`}
+            >
               {directions.map((dir) => {
                 const isSelected = dir.id === selectedDirId;
                 return (
@@ -841,7 +854,11 @@ export function DesignGallery({
                       </div>
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-[10.5px] text-[#64748B] truncate">
-                          {isAr ? 'موقع كامل · اسكرول' : 'Scroll full site'}
+                          {device === 'mobile'
+                            ? isAr ? 'موبايل · اسكرول' : 'Mobile · scroll'
+                            : device === 'tablet'
+                              ? isAr ? 'تابلت · اسكرول' : 'Tablet · scroll'
+                              : isAr ? 'كمبيوتر · اسكرول' : 'Desktop · scroll'}
                         </span>
                         <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
                           <span className="w-3 h-3 rounded-full border border-black/10" style={{ backgroundColor: dir.colors.surface }} />
@@ -851,13 +868,49 @@ export function DesignGallery({
                       </div>
                     </div>
 
-                    <div className="border-b border-[#E2E8F0]">
-                      <DirectionPreviewCanvas
-                        project={project}
-                        direction={dir}
-                        mode="card"
-                        siteTypeOverride={siteType}
-                      />
+                    <div
+                      className={`border-b border-[#E2E8F0] ${
+                        device === 'desktop' ? '' : 'bg-[#EEF2F7] py-4 px-3 flex justify-center'
+                      }`}
+                    >
+                      {device === 'mobile' ? (
+                        <div className="w-full max-w-[300px] rounded-[34px] bg-[#0B1120] p-2.5 shadow-xl border border-slate-800">
+                          <div className="w-16 h-3 rounded-full bg-black/80 mx-auto mb-2 flex items-center justify-center">
+                            <span className="w-6 h-0.5 rounded-full bg-slate-700" />
+                          </div>
+                          <div className="h-[500px] overflow-y-auto overflow-x-hidden rounded-[22px] bg-white">
+                            <DirectionPreviewCanvas
+                              project={project}
+                              direction={dir}
+                              mode="full"
+                              viewport="mobile"
+                              siteTypeOverride={siteType}
+                            />
+                          </div>
+                          <div className="w-20 h-1 rounded-full bg-white/30 mx-auto mt-2" />
+                        </div>
+                      ) : device === 'tablet' ? (
+                        <div className="w-full max-w-[540px] rounded-[24px] bg-[#0B1120] p-2.5 shadow-lg border border-slate-800">
+                          <div className="w-1.5 h-1.5 rounded-full bg-slate-600 mx-auto mb-1.5" />
+                          <div className="h-[460px] overflow-y-auto overflow-x-hidden rounded-[14px] bg-white">
+                            <DirectionPreviewCanvas
+                              project={project}
+                              direction={dir}
+                              mode="full"
+                              viewport="tablet"
+                              siteTypeOverride={siteType}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <DirectionPreviewCanvas
+                          project={project}
+                          direction={dir}
+                          mode="card"
+                          viewport="desktop"
+                          siteTypeOverride={siteType}
+                        />
+                      )}
                     </div>
 
                     <div className="p-4 flex-1 flex flex-col justify-between gap-4">
@@ -1553,18 +1606,54 @@ export function DesignGallery({
                 <span dir="ltr" className="inline-block">{confirmedLeadId}</span>
               </p>
             )}
+            <div className="bg-[#F6F7FB] border border-[#E2E8F0] rounded-xl p-4 text-start space-y-2 max-w-lg mx-auto">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0B1120]">
+                <Store className="w-4 h-4 text-[#2563EB]" />
+                {isAr ? 'رابط متجرك ولوحة الإدارة الكاملة جاهزين' : 'Your store subdomain & admin portal are ready'}
+              </div>
+              <div className="space-y-1 text-xs">
+                <p className="text-[#475569]">
+                  {isAr ? 'رابط المتجر (Subdomain):' : 'Store subdomain:'}{' '}
+                  <span dir="ltr" className="font-mono font-semibold text-[#2563EB] inline-block">
+                    {buildStoreSubdomainUrl(project.preview.slug, previewDomain)}
+                  </span>
+                </p>
+                <p className="text-[#475569]">
+                  {isAr ? 'رابط لوحة الإدارة:' : 'Admin portal:'}{' '}
+                  <span dir="ltr" className="font-mono font-semibold text-[#6D28D9] inline-block">
+                    {buildMerchantAdminUrl(project.preview.slug, previewDomain, 'products/new?welcome=1')}
+                  </span>
+                </p>
+              </div>
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
               <button
                 type="button"
+                onClick={() =>
+                  onNavigate({
+                    page: 'merchant-admin',
+                    projectId: project.id,
+                    slug: project.preview.slug,
+                    tab: 'products_new',
+                    welcome: true,
+                  })
+                }
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] hover:opacity-95 rounded-xl transition-opacity inline-flex items-center gap-2"
+              >
+                <Store className="w-4 h-4" />
+                {isAr ? 'فتح لوحة إدارة المتجر الكاملة' : 'Open Full Merchant Admin'}
+              </button>
+              <button
+                type="button"
                 onClick={() => onNavigate({ page: 'preview', slug: project.preview.slug })}
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-xl transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#EEF2F7] rounded-xl transition-colors"
               >
                 {isAr ? 'افتح المعاينة المباشرة' : 'Open Live Preview'}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'dashboard' })}
-                className="px-5 py-2.5 text-sm font-semibold text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#EEF2F7] rounded-xl transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-[#475569] bg-white border border-[#E2E8F0] hover:bg-[#EEF2F7] rounded-xl transition-colors"
               >
                 {isAr ? 'روح للوحة التحكم' : 'Go to Dashboard'}
               </button>

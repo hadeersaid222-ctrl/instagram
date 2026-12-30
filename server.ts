@@ -4,7 +4,6 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
-import { createServer as createViteServer } from 'vite';
 import {
   INITIAL_AI_LOGS,
   INITIAL_LEADS,
@@ -40,6 +39,15 @@ import {
   sanitizeAffiliateCode,
 } from './src/utils/brandOs.ts';
 import { generateGiftCardCode } from './src/utils/platformSuite.ts';
+import {
+  extractRootDomain,
+  resolveSubdomainFromHost,
+} from './src/utils/merchantPortal.ts';
+import {
+  hydrateThemeMarketplaceSlice,
+  registerThemeMarketplaceRoutes,
+  type ThemeMarketplaceDbSlice,
+} from './src/server/themeMarketplaceRoutes.ts';
 import type {
   AbandonedCart,
   AffiliateStore,
@@ -76,7 +84,7 @@ interface PasswordRecord {
   hash: string;
 }
 
-interface PersistedDatabase {
+interface PersistedDatabase extends ThemeMarketplaceDbSlice {
   projects: StoreProject[];
   leads: Lead[];
   orders: StoreOrder[];
@@ -142,6 +150,7 @@ function loadDatabase(): PersistedDatabase {
           },
           adminPasswordHash: parsed.adminPasswordHash ?? null,
           userPasswords: parsed.userPasswords ?? {},
+          ...hydrateThemeMarketplaceSlice(parsed),
         };
       }
     }
@@ -158,6 +167,7 @@ function loadDatabase(): PersistedDatabase {
     settings: { ...INITIAL_SETTINGS },
     adminPasswordHash: null,
     userPasswords: {},
+    ...hydrateThemeMarketplaceSlice({}),
   };
   safeWriteJson(STORE_FILE, seeded);
   return seeded;
@@ -1365,6 +1375,10 @@ async function startServer() {
         typeof body.metaPixelId === 'string' ? sanitizePixelId(body.metaPixelId) : current.metaPixelId,
       tiktokPixelId:
         typeof body.tiktokPixelId === 'string' ? sanitizePixelId(body.tiktokPixelId) : current.tiktokPixelId,
+      ga4MeasurementId:
+        typeof body.ga4MeasurementId === 'string'
+          ? body.ga4MeasurementId.trim().replace(/[^A-Za-z0-9-]/g, '').slice(0, 32)
+          : current.ga4MeasurementId,
       removeBranding:
         typeof body.removeBranding === 'boolean' ? body.removeBranding : current.removeBranding,
       customDomain,
@@ -1611,6 +1625,35 @@ async function startServer() {
           : current.returnPolicyDays,
       bookingEnabled:
         typeof body.bookingEnabled === 'boolean' ? body.bookingEnabled : current.bookingEnabled,
+      enabledAddons: Array.isArray(body.enabledAddons)
+        ? Array.from(
+            new Set<string>(
+              body.enabledAddons
+                .map((item: unknown) => String(item || '').trim().slice(0, 48))
+                .filter((id: string) => /^[a-z0-9_]+$/.test(id))
+            )
+          ).slice(0, 30)
+        : current.enabledAddons,
+      addonsConfig:
+        body.addonsConfig && typeof body.addonsConfig === 'object' && !Array.isArray(body.addonsConfig)
+          ? Object.fromEntries(
+              Object.entries(body.addonsConfig as Record<string, unknown>)
+                .filter(([k, v]) => /^[a-z0-9_]+$/.test(k) && v && typeof v === 'object' && !Array.isArray(v))
+                .slice(0, 30)
+                .map(([addonId, rawCfg]) => [
+                  addonId,
+                  Object.fromEntries(
+                    Object.entries(rawCfg as Record<string, unknown>)
+                      .filter(([fk]) => /^[a-zA-Z0-9_]{1,40}$/.test(fk))
+                      .slice(0, 12)
+                      .map(([fk, fv]) => [
+                        fk,
+                        typeof fv === 'boolean' ? fv : String(fv ?? '').trim().slice(0, 160),
+                      ])
+                  ),
+                ])
+            )
+          : current.addonsConfig,
     };
     project.updatedAt = new Date().toISOString();
     persist();
@@ -2730,6 +2773,34 @@ Current direction: ${JSON.stringify({
     }
   });
 
+  // Public wildcard subdomain resolver (supports <slug>.<rootDomain> and /admin/...)
+  app.get('/api/resolve-host', (req, res) => {
+    const db = loadDatabase();
+    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const configuredRoot = process.env.ROOT_DOMAIN || db.settings.previewDomain || 'swiftmynd.com';
+    const rootDomain = extractRootDomain(configuredRoot);
+    const subSlug = resolveSubdomainFromHost(rawHost, configuredRoot);
+    const matched = subSlug
+      ? db.projects.find((p) => p.preview.slug.toLowerCase() === subSlug.toLowerCase())
+      : undefined;
+    return res.json({
+      host: rawHost,
+      rootDomain,
+      subdomainSlug: subSlug,
+      matchedProjectId: matched?.id || null,
+      matchedSlug: matched?.preview.slug || null,
+    });
+  });
+
+  registerThemeMarketplaceRoutes({
+    app,
+    getDb: () => db,
+    persist,
+    getAdminSession: (req) => getBearerSession(req),
+    hashPassword: (pw) => hashPassword(pw),
+    verifyPassword: (pw, rec) => verifyPassword(pw, rec),
+  });
+
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
@@ -2740,6 +2811,7 @@ Current direction: ${JSON.stringify({
       return res.sendFile(path.resolve(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

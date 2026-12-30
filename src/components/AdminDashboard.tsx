@@ -13,6 +13,7 @@ import { LEAD_STATUS_OPTIONS, TEMPLATE_META, computeAgencyKpis, computePilotMetr
 import { LEAD_STATUS_AR, PROJECT_STATUS_AR, TEMPLATE_META_AR } from '../utils/arabicLocale';
 import { formatLastViewed } from '../utils/outreach';
 import { OutreachModal } from './OutreachModal';
+import { AdminMarketplacePanel } from './AdminMarketplacePanel';
 
 interface AdminDashboardProps {
   lang?: AppLanguage;
@@ -24,7 +25,7 @@ interface AdminDashboardProps {
   onProjectsChanged: () => void;
 }
 
-type AdminTab = 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'settings';
+type AdminTab = 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'marketplace' | 'settings';
 
 export function AdminDashboard({
   lang = 'ar',
@@ -359,6 +360,7 @@ export function AdminDashboard({
           { id: 'projects', label: isAr ? 'المشاريع' : 'Projects' },
           { id: 'leads', label: isAr ? `طلبات العملاء (${state.leads.length})` : `Leads (${state.leads.length})` },
           { id: 'analytics', label: isAr ? 'الإحصائيات والذكاء الاصطناعي' : 'AI & Analytics' },
+          { id: 'marketplace', label: isAr ? 'الثيمات والمطورين' : 'Marketplace & Devs' },
           { id: 'settings', label: isAr ? 'الإعدادات' : 'Settings' },
         ] as const).map((t) => (
           <button
@@ -377,6 +379,11 @@ export function AdminDashboard({
           </button>
         ))}
       </div>
+
+      {/* MARKETPLACE & DEVELOPERS CONTROL PANEL */}
+      {tab === 'marketplace' && (
+        <AdminMarketplacePanel adminToken={adminToken} lang={lang} />
+      )}
 
       {/* OVERVIEW */}
       {tab === 'overview' && (

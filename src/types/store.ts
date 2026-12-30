@@ -217,6 +217,7 @@ export interface StoreCommerceConfig {
   coupons: CouponCode[];
   metaPixelId?: string;
   tiktokPixelId?: string;
+  ga4MeasurementId?: string;
   removeBranding?: boolean;
   customDomain?: string;
   referralCode?: string;
@@ -294,6 +295,9 @@ export interface StoreCommerceConfig {
   flashDropEndsAt?: string | null;
   returnPolicyDays?: number;
   bookingEnabled?: boolean;
+  // Store Add-ons Marketplace (state + preserved config per add-on)
+  enabledAddons?: string[];
+  addonsConfig?: Record<string, Record<string, string | boolean>>;
 }
 
 export type DiySectionType =
@@ -569,5 +573,8 @@ export type AppRoute =
   | { page: 'diy-builder'; projectId?: string }
   | { page: 'growth-suite'; projectId?: string }
   | { page: 'preview'; slug: string }
-  | { page: 'admin'; tab?: 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'settings' }
+  | { page: 'merchant-admin'; slug?: string; projectId?: string; tab?: string; welcome?: boolean }
+  | { page: 'theme-marketplace'; projectId?: string; subtab?: 'themes' | 'apps' }
+  | { page: 'developer-hub' }
+  | { page: 'admin'; tab?: 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'marketplace' | 'settings' }
   | { page: 'settings' };

@@ -11,6 +11,7 @@ import {
   Package,
   PlusCircle,
   Shield,
+  Store,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -50,6 +51,22 @@ export function AppShell({
   const navItems: Array<{ label: string; icon: typeof LayoutDashboard; target: AppRoute; match: AppRoute['page'] }> = [
     { label: t.dashboard, icon: LayoutDashboard, target: { page: 'dashboard' }, match: 'dashboard' },
     { label: t.createStore, icon: PlusCircle, target: { page: 'create-store' }, match: 'create-store' },
+    ...(activeProject
+      ? [
+          {
+            label: isAr ? 'لوحة إدارة المتجر' : 'Store Admin Portal',
+            icon: Store,
+            target: {
+              page: 'merchant-admin' as const,
+              projectId: activeProject.id,
+              slug: activeProject.preview.slug,
+              tab: 'products_new',
+              welcome: activeProject.products.length === 0,
+            },
+            match: 'merchant-admin' as const,
+          },
+        ]
+      : []),
     {
       label: isAr ? 'معرض التصاميم' : 'Design Gallery',
       icon: LayoutGrid,

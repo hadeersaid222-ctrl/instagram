@@ -14,7 +14,7 @@
       "templateId": "beauty",
       "status": "published",
       "createdAt": "2026-12-12T09:15:00Z",
-      "updatedAt": "2026-12-29T11:26:43.823Z",
+      "updatedAt": "2026-12-30T12:24:19.443Z",
       "assignedSalesRep": "Salma Hassan",
       "assignedDeveloper": "Omar Adel",
       "internalNotes": "Sample showcase store for Beauty & Skincare template demonstrations.",
@@ -190,7 +190,80 @@
         "removeBranding": false,
         "customDomain": "",
         "referralCode": "NOURAB-REF",
-        "referralCount": 0
+        "referralCount": 0,
+        "partialCodEnabled": true,
+        "upsellEnabled": true,
+        "upsellDiscountPercent": 15,
+        "giftWrapEnabled": false,
+        "abandonedRecoveryMessage": "",
+        "commentRules": [],
+        "socialSyncDrafts": [],
+        "adSpend": 0,
+        "returnCostPerOrder": 65,
+        "whiteLabelEnabled": false,
+        "whiteLabelBrandName": "",
+        "seasonalPack": "none",
+        "bundlesEnabled": true,
+        "loyaltyEnabled": true,
+        "pointsPer100Egp": 10,
+        "pointValueEgp": 1,
+        "reviews": [],
+        "socialProofToastEnabled": true,
+        "enabledMarkets": [
+          "EG",
+          "SA",
+          "AE"
+        ],
+        "pwaEnabled": true,
+        "pushCampaigns": [],
+        "teamMembers": [],
+        "liveModeEnabled": true,
+        "groupBuyEnabled": true,
+        "groupBuyDiscountPercent": 20,
+        "outfitBuilderEnabled": true,
+        "outfitDiscountPercent": 15,
+        "makeOfferEnabled": true,
+        "makeOfferMinPercent": 75,
+        "voiceCheckoutEnabled": true,
+        "buyerTrustShieldEnabled": true,
+        "affiliates": [],
+        "diyFontFamily": "IBM Plex Sans Arabic",
+        "diyHeaderStyle": "light",
+        "bnplEnabled": true,
+        "bnplInstallments": 4,
+        "scratchCardEnabled": true,
+        "scratchCardDiscountPercent": 15,
+        "freeGiftEnabled": true,
+        "freeGiftThreshold": 1200,
+        "freeGiftLabel": "عيّنة فاخرة هدية مجانية",
+        "byobEnabled": true,
+        "byobSize": 3,
+        "byobDiscountPercent": 20,
+        "finderQuizEnabled": true,
+        "giftCardsEnabled": true,
+        "giftCards": [],
+        "backInStockEnabled": true,
+        "backInStockAlerts": [],
+        "reorderDays": 0,
+        "stylePresetId": "swift",
+        "cardRadius": "16px",
+        "beforeAfterEnabled": true,
+        "beforeImage": "",
+        "afterImage": "",
+        "beforeLabelAr": "قبل الاستخدام",
+        "afterLabelAr": "بعد النتيجة",
+        "sizeFinderEnabled": true,
+        "wishlistCompareEnabled": true,
+        "flashDropEnabled": false,
+        "flashDropTitle": "عرض الساعات الذهبية",
+        "flashDropDiscountPercent": 20,
+        "flashDropEndsAt": null,
+        "returnPolicyDays": 14,
+        "bookingEnabled": true,
+        "enabledAddons": [
+          "instapay_wallet"
+        ],
+        "addonsConfig": {}
       }
     },
     {
@@ -1024,5 +1097,1089 @@
     "wooCommerceReady": false
   },
   "adminPasswordHash": null,
-  "userPasswords": {}
+  "userPasswords": {},
+  "themeWorkspaces": {
+    "proj-noura-botanicals": {
+      "projectId": "proj-noura-botanicals",
+      "planTier": "business",
+      "activeThemeName": "Noura Botanicals Custom Theme",
+      "draftFiles": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #1E293B;\n  --swift-secondary: #F5F0E8;\n  --swift-accent: #8C6239;\n  --swift-surface: #FAF8F4;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Noura Botanicals Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#1E293B\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#F5F0E8\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#FAF8F4\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Noura Botanicals\",\n  \"announcementText\": \"Complimentary Cairo delivery on orders above EGP 1,000\",\n  \"headline\": \"Botanical skincare stripped back to what works.\",\n  \"subheadline\": \"Small-batch formulas designed in Cairo for calm, luminous skin barriers every single day.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#1E293B\",\n    \"secondary\": \"#F5F0E8\",\n    \"accent\": \"#8C6239\",\n    \"surface\": \"#FAF8F4\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "publishedFiles": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #1E293B;\n  --swift-secondary: #F5F0E8;\n  --swift-accent: #8C6239;\n  --swift-surface: #FAF8F4;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Noura Botanicals Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#1E293B\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#F5F0E8\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#FAF8F4\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Noura Botanicals\",\n  \"announcementText\": \"Complimentary Cairo delivery on orders above EGP 1,000\",\n  \"headline\": \"Botanical skincare stripped back to what works.\",\n  \"subheadline\": \"Small-batch formulas designed in Cairo for calm, luminous skin barriers every single day.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#1E293B\",\n    \"secondary\": \"#F5F0E8\",\n    \"accent\": \"#8C6239\",\n    \"surface\": \"#FAF8F4\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "publishedVersion": 1,
+      "hasUnpublishedChanges": false,
+      "versions": [
+        {
+          "id": "ver-1798635544899-init",
+          "label": "v1 — الإصدار الأساسي",
+          "versionNumber": 1,
+          "kind": "published",
+          "author": "Swift Store System",
+          "createdAt": "2026-12-30T12:59:04.899Z",
+          "files": {
+            "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+            "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+            "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+            "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+            "templates/cart.html": "{{section.shopping-cart}}",
+            "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+            "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+            "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+            "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+            "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+            "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+            "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+            "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+            "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+            "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+            "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+            "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+            "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+            "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+            "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+            "assets/theme.css": ":root {\n  --swift-primary: #1E293B;\n  --swift-secondary: #F5F0E8;\n  --swift-accent: #8C6239;\n  --swift-surface: #FAF8F4;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+            "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+            "config/settings_schema.json": "{\n  \"theme_name\": \"Noura Botanicals Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#1E293B\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#F5F0E8\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#FAF8F4\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+            "config/settings_data.json": "{\n  \"storeName\": \"Noura Botanicals\",\n  \"announcementText\": \"Complimentary Cairo delivery on orders above EGP 1,000\",\n  \"headline\": \"Botanical skincare stripped back to what works.\",\n  \"subheadline\": \"Small-batch formulas designed in Cairo for calm, luminous skin barriers every single day.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#1E293B\",\n    \"secondary\": \"#F5F0E8\",\n    \"accent\": \"#8C6239\",\n    \"surface\": \"#FAF8F4\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+            "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+            "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+          },
+          "note": "Initial isolated theme generated for this store."
+        }
+      ],
+      "auditLogs": [
+        {
+          "id": "ta-1798635625733-v77t",
+          "projectId": "proj-noura-botanicals",
+          "action": "plan_change",
+          "actor": "Store Owner",
+          "summary": "Plan tier updated to business",
+          "createdAt": "2026-12-30T13:00:25.733Z"
+        },
+        {
+          "id": "ta-1798635622449-qstd",
+          "projectId": "proj-noura-botanicals",
+          "action": "plan_change",
+          "actor": "Store Owner",
+          "summary": "Plan tier updated to growth",
+          "createdAt": "2026-12-30T13:00:22.449Z"
+        },
+        {
+          "id": "ta-1798635617001-b5at",
+          "projectId": "proj-noura-botanicals",
+          "action": "security_block",
+          "actor": "Store Editor",
+          "summary": "Blocked invalid path: ../evil.js",
+          "createdAt": "2026-12-30T13:00:17.001Z"
+        },
+        {
+          "id": "ta-1798635616982-ic3m",
+          "projectId": "proj-noura-botanicals",
+          "action": "security_block",
+          "actor": "Store Editor",
+          "summary": "Security scan blocked save: no_eval",
+          "createdAt": "2026-12-30T13:00:16.982Z"
+        },
+        {
+          "id": "ta-1798635544899-init",
+          "projectId": "proj-noura-botanicals",
+          "action": "publish",
+          "actor": "Swift Store System",
+          "summary": "Initialized isolated store theme workspace (v1).",
+          "createdAt": "2026-12-30T12:59:04.899Z"
+        }
+      ],
+      "installedApps": [],
+      "updatedAt": "2026-12-30T13:00:25.733Z"
+    }
+  },
+  "marketplaceThemes": [
+    {
+      "id": "theme-velvet-fashion",
+      "slug": "velvet-fashion",
+      "nameAr": "فيلفيت فاشون (Velvet Fashion)",
+      "nameEn": "Velvet Fashion",
+      "category": "fashion",
+      "developerId": "dev-nile-code",
+      "developerName": "NileCode Commerce",
+      "descriptionAr": "ثيم أزياء راقي يدعم عرض المقاسات والألوان، عداد العروض، وصفحة منتج عالية التحويل.",
+      "descriptionEn": "Editorial fashion theme with swatches, countdown offers, and high-converting PDP.",
+      "featuresAr": [
+        "شبكة منتجات عصرية",
+        "دليل مقاسات",
+        "عداد عروض Flash Drop",
+        "متوافق مع الجوال 100%"
+      ],
+      "featuresEn": [
+        "Editorial product grid",
+        "Size guide ready",
+        "Flash drop timer",
+        "Mobile-first RTL"
+      ],
+      "priceEgp": 450,
+      "rating": 4.9,
+      "reviewsCount": 38,
+      "downloadsCount": 142,
+      "previewImage": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "atelier-marwan",
+      "version": "2.1.0",
+      "changelog": [
+        {
+          "version": "2.1.0",
+          "date": "2026-12-18",
+          "noteAr": "تحسين سرعة عرض الصور وإضافة شريط عروض.",
+          "noteEn": "Faster image loading and promo banner."
+        },
+        {
+          "version": "2.0.0",
+          "date": "2026-11-02",
+          "noteAr": "تحديث كامل لصفحة السلة والدفع.",
+          "noteEn": "Refreshed cart layout."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #18181B;\n  --swift-secondary: #2563EB;\n  --swift-accent: #6D28D9;\n  --swift-surface: #FAFAFA;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#18181B\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#2563EB\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#FAFAFA\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#18181B\",\n    \"secondary\": \"#2563EB\",\n    \"accent\": \"#6D28D9\",\n    \"surface\": \"#FAFAFA\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-10-15T10:00:00.000Z",
+      "updatedAt": "2026-12-18T10:00:00.000Z"
+    },
+    {
+      "id": "theme-volt-tech",
+      "slug": "volt-electronics",
+      "nameAr": "فولت تك (Volt Electronics)",
+      "nameEn": "Volt Electronics",
+      "category": "electronics",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "descriptionAr": "تصميم تقني نظيف لإكسسوارات الموبايل والإلكترونيات مع إبراز المواصفات والمقارنات.",
+      "descriptionEn": "Clean tech storefront for gadgets and accessories with spec highlights.",
+      "featuresAr": [
+        "ألوان أزرق كهربائي وكحلي",
+        "مقارنة مواصفات",
+        "بطاقات ضمان سريعة",
+        "أداء فائق"
+      ],
+      "featuresEn": [
+        "Navy & electric blue UI",
+        "Spec callouts",
+        "Warranty badges",
+        "Ultra-fast load"
+      ],
+      "priceEgp": 550,
+      "rating": 4.8,
+      "reviewsCount": 24,
+      "downloadsCount": 96,
+      "previewImage": "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "sable-steel",
+      "version": "1.4.2",
+      "changelog": [
+        {
+          "version": "1.4.2",
+          "date": "2026-12-10",
+          "noteAr": "إضافة فلاتر سريعة للأقسام.",
+          "noteEn": "Added quick category chips."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #0B1120;\n  --swift-secondary: #0284C7;\n  --swift-accent: #2563EB;\n  --swift-surface: #F1F5F9;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#0B1120\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#0284C7\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#F1F5F9\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#0B1120\",\n    \"secondary\": \"#0284C7\",\n    \"accent\": \"#2563EB\",\n    \"surface\": \"#F1F5F9\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-10-22T10:00:00.000Z",
+      "updatedAt": "2026-12-10T10:00:00.000Z"
+    },
+    {
+      "id": "theme-glow-cosmetics",
+      "slug": "glow-cosmetics",
+      "nameAr": "جلو بيوتي (Glow Cosmetics)",
+      "nameEn": "Glow Cosmetics",
+      "category": "cosmetics",
+      "developerId": "dev-nile-code",
+      "developerName": "NileCode Commerce",
+      "descriptionAr": "ثيم ناعم ومشرق لبراندات العناية بالبشرة والمكياج مع قسم تقييمات العملاء.",
+      "descriptionEn": "Soft luminous theme tailored for skincare and cosmetics brands.",
+      "featuresAr": [
+        "عرض مكونات المنتج",
+        "قسم تقييمات مرئي",
+        "دعم الباقات والروتين",
+        "خطوط عربية واضحة"
+      ],
+      "featuresEn": [
+        "Ingredient focus blocks",
+        "Visual reviews section",
+        "Routine bundles",
+        "Crisp Arabic type"
+      ],
+      "priceEgp": 399,
+      "rating": 4.9,
+      "reviewsCount": 41,
+      "downloadsCount": 168,
+      "previewImage": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "noura-botanicals",
+      "version": "1.8.0",
+      "changelog": [
+        {
+          "version": "1.8.0",
+          "date": "2026-12-05",
+          "noteAr": "إضافة بلوك الأسئلة الشائعة التفاعلي.",
+          "noteEn": "Added FAQ showcase section."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #1E293B;\n  --swift-secondary: #0F766E;\n  --swift-accent: #2563EB;\n  --swift-surface: #F8FAFC;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#1E293B\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#0F766E\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#F8FAFC\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#1E293B\",\n    \"secondary\": \"#0F766E\",\n    \"accent\": \"#2563EB\",\n    \"surface\": \"#F8FAFC\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-11-01T10:00:00.000Z",
+      "updatedAt": "2026-12-05T10:00:00.000Z"
+    },
+    {
+      "id": "theme-oud-atelier",
+      "slug": "oud-perfumes",
+      "nameAr": "أود أتيليه (Oud Atelier)",
+      "nameEn": "Oud Atelier",
+      "category": "perfumes",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "descriptionAr": "واجهة فاخرة للعطور والبخور مع إبراز النوتات العطرية والأحجام.",
+      "descriptionEn": "Luxury fragrance theme highlighting scent notes and bottle sizes.",
+      "featuresAr": [
+        "طابع كحلي وملكي فخم",
+        "اختيار الحجم بسرعة",
+        "شريط هدايا",
+        "سلة طلب مختصرة"
+      ],
+      "featuresEn": [
+        "Royal midnight aesthetic",
+        "Fast bottle sizes",
+        "Gift ribbon bar",
+        "Minimal checkout"
+      ],
+      "priceEgp": 499,
+      "rating": 4.7,
+      "reviewsCount": 19,
+      "downloadsCount": 73,
+      "previewImage": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "noura-botanicals",
+      "version": "1.2.0",
+      "changelog": [
+        {
+          "version": "1.2.0",
+          "date": "2026-11-28",
+          "noteAr": "تحسين تباين الخطوط في الهيرو.",
+          "noteEn": "Improved hero text contrast."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #0F172A;\n  --swift-secondary: #4F46E5;\n  --swift-accent: #2563EB;\n  --swift-surface: #F8FAFC;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#0F172A\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#4F46E5\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#F8FAFC\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#0F172A\",\n    \"secondary\": \"#4F46E5\",\n    \"accent\": \"#2563EB\",\n    \"surface\": \"#F8FAFC\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-11-12T10:00:00.000Z",
+      "updatedAt": "2026-11-28T10:00:00.000Z"
+    },
+    {
+      "id": "theme-nordic-furniture",
+      "slug": "nordic-furniture",
+      "nameAr": "نورديك هوم (Nordic Furniture)",
+      "nameEn": "Nordic Furniture",
+      "category": "furniture",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "descriptionAr": "مثالي لمعارض الأثاث والمفروشات بمساحات عرض واسعة للصور عالية الدقة.",
+      "descriptionEn": "Spacious showroom layout designed for furniture and interior studios.",
+      "featuresAr": [
+        "عرض صور كبير",
+        "ملف مستقل للغرف والأقسام",
+        "تباعد مريح",
+        "دعم استفسارات واتساب"
+      ],
+      "featuresEn": [
+        "Gallery-sized media",
+        "Room category template",
+        "Clean whitespace",
+        "WhatsApp inquiry ready"
+      ],
+      "priceEgp": 599,
+      "rating": 4.8,
+      "reviewsCount": 14,
+      "downloadsCount": 54,
+      "previewImage": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "kayan-home",
+      "version": "1.5.0",
+      "changelog": [
+        {
+          "version": "1.5.0",
+          "date": "2026-12-01",
+          "noteAr": "دعم عرض مجموعات الغرف.",
+          "noteEn": "Added room collection layout."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #1E293B;\n  --swift-secondary: #2563EB;\n  --swift-accent: #334155;\n  --swift-surface: #F8FAFC;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#1E293B\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#2563EB\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#F8FAFC\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#1E293B\",\n    \"secondary\": \"#2563EB\",\n    \"accent\": \"#334155\",\n    \"surface\": \"#F8FAFC\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-11-15T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "theme-casa-decor",
+      "slug": "casa-home-accessories",
+      "nameAr": "كاسا ديكور (Casa Accessories)",
+      "nameEn": "Casa Home Accessories",
+      "category": "home_accessories",
+      "developerId": "dev-nile-code",
+      "developerName": "NileCode Commerce",
+      "descriptionAr": "ثيم أنيق لقطع الديكور والهدايا المنزلية بتجربة تصفح خفيفة وسريعة.",
+      "descriptionEn": "Warm, crisp layout for home decor, candles, and giftware.",
+      "featuresAr": [
+        "بطاقات هدايا منظمة",
+        "فلاتر ألوان",
+        "أيقونات ثقة وشحن",
+        "تعديل ألوان كامل"
+      ],
+      "featuresEn": [
+        "Gift card blocks",
+        "Quick color filters",
+        "Trust badges",
+        "Full token editing"
+      ],
+      "priceEgp": 0,
+      "rating": 4.6,
+      "reviewsCount": 31,
+      "downloadsCount": 215,
+      "previewImage": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "kayan-home",
+      "version": "1.1.0",
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-11-20",
+          "noteAr": "إصدار مجاني متاح لجميع الباقات.",
+          "noteEn": "Free community release."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #0B1120;\n  --swift-secondary: #2563EB;\n  --swift-accent: #0EA5E9;\n  --swift-surface: #F6F7FB;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#0B1120\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#2563EB\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#F6F7FB\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#0B1120\",\n    \"secondary\": \"#2563EB\",\n    \"accent\": \"#0EA5E9\",\n    \"surface\": \"#F6F7FB\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "theme-swift-business",
+      "slug": "swift-general-business",
+      "nameAr": "سويفت بيزنس (Swift Business)",
+      "nameEn": "Swift General Business",
+      "category": "general_business",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "descriptionAr": "ثيم مرن يناسب الشركات والخدمات وأي متجر عام بهوية Swift Store الحديثة.",
+      "descriptionEn": "Versatile SaaS-grade theme for general retail and service businesses.",
+      "featuresAr": [
+        "متكامل مع جميع الأقسام",
+        "بنية SEO جاهزة",
+        "تعديل كامل من المحرر",
+        "سرعة عالية"
+      ],
+      "featuresEn": [
+        "All sections supported",
+        "SEO ready markup",
+        "Full editor support",
+        "High performance"
+      ],
+      "priceEgp": 299,
+      "rating": 4.8,
+      "reviewsCount": 27,
+      "downloadsCount": 118,
+      "previewImage": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
+      "demoSlug": "verve-footwear",
+      "version": "2.0.0",
+      "changelog": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-20",
+          "noteAr": "إضافة دعم ترجمات ar.json / en.json.",
+          "noteEn": "Added ar/en locales support."
+        }
+      ],
+      "status": "approved",
+      "files": {
+        "layout/theme.html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{{store.name}}</title>\n</head>\n<body class=\"swift-body\">\n  {{section.announcement-bar}}\n  {{section.header}}\n  <main class=\"swift-main\">\n    {{content_for_layout}}\n  </main>\n  {{section.footer}}\n</body>\n</html>",
+        "templates/index.html": "{{section.hero-banner}}\n{{section.promotional-banner}}\n{{section.countdown-timer}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>الأكثر مبيعًا</h2>\n    <span class=\"swift-badge\">تشكيلة مختارة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>\n{{section.product-reviews}}\n{{section.faq}}",
+        "templates/product.html": "{{section.product-details}}\n{{section.countdown-timer}}\n{{section.product-reviews}}\n<section class=\"swift-section\">\n  <div class=\"swift-section-head\">\n    <h2>منتجات مشابهة</h2>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/category.html": "<section class=\"swift-section\">\n  <div class=\"swift-category-banner\">\n    <p class=\"swift-eyebrow\">تصفّح حسب القسم</p>\n    <h1>{{store.category}}</h1>\n    <p>اكتشف أفضل منتجات {{store.name}} بأسعار واضحة وتوصيل لجميع المحافظات.</p>\n  </div>\n  <div class=\"swift-filters\">\n    <span class=\"swift-chip active\">الكل</span>\n    <span class=\"swift-chip\">الأكثر طلبًا</span>\n    <span class=\"swift-chip\">وصل حديثًا</span>\n    <span class=\"swift-chip\">عروض خاصة</span>\n  </div>\n  <div class=\"swift-grid\">{{products.grid}}</div>\n</section>",
+        "templates/cart.html": "{{section.shopping-cart}}",
+        "sections/announcement-bar.html": "<div class=\"swift-announcement\">\n  <span>{{store.announcement}}</span>\n</div>",
+        "sections/header.html": "<header class=\"swift-header\">\n  <div class=\"swift-brand\">\n    <span class=\"swift-logo-dot\"></span>\n    <strong>{{store.name}}</strong>\n  </div>\n  {{section.navigation}}\n  <a href=\"#cart\" class=\"swift-cart-btn\">السلة (2)</a>\n</header>",
+        "sections/navigation.html": "<nav class=\"swift-nav\">\n  <a href=\"#home\">الرئيسية</a>\n  <a href=\"#category\">الأقسام</a>\n  <a href=\"#offers\">العروض</a>\n  <a href=\"#faq\">الأسئلة</a>\n</nav>",
+        "sections/hero-banner.html": "<section class=\"swift-hero\">\n  <div class=\"swift-hero-copy\">\n    <span class=\"swift-eyebrow\">Swift Store AI Theme</span>\n    <h1>{{store.headline}}</h1>\n    <p>{{store.subheadline}}</p>\n    <div class=\"swift-hero-actions\">\n      {{snippet.button}}\n    </div>\n  </div>\n</section>",
+        "sections/promotional-banner.html": "<section class=\"swift-promo\">\n  <div>\n    <strong>عرض نهاية الأسبوع</strong>\n    <span>خصم 15% على الطلب الأول بكود WELCOME15</span>\n  </div>\n  <span class=\"swift-promo-tag\">شحن سريع</span>\n</section>",
+        "sections/product-card.html": "<article class=\"swift-card\">\n  <div class=\"swift-card-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n    <span class=\"swift-card-tag\">{{product.category}}</span>\n  </div>\n  <div class=\"swift-card-body\">\n    <h3>{{product.name}}</h3>\n    {{snippet.rating-stars}}\n    {{snippet.price-badge}}\n    <button class=\"swift-add-btn\" type=\"button\">أضف للسلة</button>\n  </div>\n</article>",
+        "sections/product-details.html": "<section class=\"swift-pdp\">\n  <div class=\"swift-pdp-media\">\n    <img src=\"{{product.image}}\" alt=\"{{product.name}}\" />\n  </div>\n  <div class=\"swift-pdp-info\">\n    <span class=\"swift-eyebrow\">{{product.category}}</span>\n    <h1>{{product.name}}</h1>\n    {{snippet.rating-stars}}\n    <div class=\"swift-pdp-price\">{{product.price}} {{store.currency}}</div>\n    <p>{{product.description}}</p>\n    <div class=\"swift-size-row\">\n      <span class=\"swift-chip active\">M</span>\n      <span class=\"swift-chip\">L</span>\n      <span class=\"swift-chip\">XL</span>\n    </div>\n    <button class=\"swift-primary-btn\" type=\"button\">اطلب الآن — الدفع عند الاستلام</button>\n  </div>\n</section>",
+        "sections/shopping-cart.html": "<section class=\"swift-cart\">\n  <h1>سلة المشتريات</h1>\n  <div class=\"swift-cart-layout\">\n    <div class=\"swift-cart-items\">{{cart.items}}</div>\n    <aside class=\"swift-cart-summary\">\n      <h3>ملخص الطلب</h3>\n      <div class=\"swift-summary-row\"><span>الإجمالي الفرعي</span><strong>{{cart.subtotal}} {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row\"><span>الشحن التقديري</span><strong>55 {{store.currency}}</strong></div>\n      <div class=\"swift-summary-row total\"><span>الإجمالي</span><strong>{{cart.total}} {{store.currency}}</strong></div>\n      <button class=\"swift-primary-btn\" type=\"button\">إتمام الطلب عبر المتجر</button>\n    </aside>\n  </div>\n</section>",
+        "sections/countdown-timer.html": "<section class=\"swift-countdown\">\n  <span>ينتهي العرض خلال</span>\n  <div class=\"swift-timer-boxes\" dir=\"ltr\">\n    <div><strong data-timer-h>04</strong><small>ساعة</small></div>\n    <div><strong data-timer-m>22</strong><small>دقيقة</small></div>\n    <div><strong data-timer-s>48</strong><small>ثانية</small></div>\n  </div>\n</section>",
+        "sections/product-reviews.html": "<section class=\"swift-reviews\">\n  <h2>آراء عملائنا</h2>\n  <div class=\"swift-reviews-grid\">\n    <div class=\"swift-review-card\">\n      <strong>سارة محمود</strong>\n      <p>الخامة ممتازة والتغليف شيك جدًا ووصلني تاني يوم.</p>\n    </div>\n    <div class=\"swift-review-card\">\n      <strong>أحمد خالد</strong>\n      <p>تجربة الطلب أسهل بكتير من الرسائل، أكيد هكرر الشراء.</p>\n    </div>\n  </div>\n</section>",
+        "sections/faq.html": "<section class=\"swift-faq\" id=\"faq\">\n  <h2>الأسئلة الشائعة</h2>\n  <div class=\"swift-faq-item\">\n    <strong>هل يوجد دفع عند الاستلام؟</strong>\n    <p>نعم، يمكنك المعاينة والدفع عند الاستلام في جميع المحافظات.</p>\n  </div>\n  <div class=\"swift-faq-item\">\n    <strong>كم مدة التوصيل؟</strong>\n    <p>من 24 إلى 72 ساعة حسب المحافظة.</p>\n  </div>\n</section>",
+        "sections/footer.html": "<footer class=\"swift-footer\">\n  <p>© 2026 {{store.name}} — مدعوم بمنصة Swift Store AI</p>\n</footer>",
+        "snippets/price-badge.html": "<div class=\"swift-price\">{{product.price}} {{store.currency}}</div>",
+        "snippets/button.html": "<button class=\"swift-primary-btn\" type=\"button\">تسوّق التشكيلة الآن</button>",
+        "snippets/rating-stars.html": "<div class=\"swift-stars\" aria-label=\"4.9 out of 5\">★★★★★ <span>(4.9)</span></div>",
+        "assets/theme.css": ":root {\n  --swift-primary: #0B1120;\n  --swift-secondary: #2563EB;\n  --swift-accent: #4F46E5;\n  --swift-surface: #F6F7FB;\n  --swift-ink: #0b1120;\n  --swift-muted: #475569;\n  --swift-border: #e2e8f0;\n  --swift-radius: 16px;\n}\n\n* { box-sizing: border-box; }\nbody.swift-body {\n  margin: 0;\n  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;\n  background: var(--swift-surface);\n  color: var(--swift-ink);\n  line-height: 1.6;\n}\n.swift-announcement {\n  background: var(--swift-primary);\n  color: #fff;\n  text-align: center;\n  padding: 8px 16px;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 14px 24px;\n  background: #fff;\n  border-bottom: 1px solid var(--swift-border);\n}\n.swift-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; }\n.swift-logo-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--swift-secondary), var(--swift-accent));\n}\n.swift-nav { display: flex; gap: 18px; font-size: 13px; font-weight: 600; }\n.swift-nav a { color: var(--swift-muted); text-decoration: none; }\n.swift-cart-btn {\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--swift-primary);\n  color: #fff;\n  text-decoration: none;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }\n.swift-hero {\n  border-radius: 24px;\n  padding: 44px 32px;\n  background: linear-gradient(135deg, var(--swift-primary) 0%, var(--swift-secondary) 100%);\n  color: #fff;\n}\n.swift-eyebrow {\n  display: inline-block;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n  opacity: 0.9;\n  margin-bottom: 8px;\n}\n.swift-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }\n.swift-hero p { margin: 0 0 20px; max-width: 560px; opacity: 0.92; font-size: 14px; }\n.swift-primary-btn {\n  border: 0;\n  cursor: pointer;\n  padding: 12px 22px;\n  border-radius: 12px;\n  font-weight: 800;\n  font-size: 13px;\n  background: var(--swift-secondary);\n  color: #fff;\n}\n.swift-hero .swift-primary-btn { background: #fff; color: var(--swift-primary); }\n.swift-promo {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n}\n.swift-promo-tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: var(--swift-secondary);\n  font-size: 11px;\n  font-weight: 800;\n}\n.swift-countdown {\n  margin-top: 18px;\n  padding: 14px 20px;\n  border-radius: 14px;\n  background: #0f172a;\n  color: #fff;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 13px;\n  font-weight: 700;\n}\n.swift-timer-boxes { display: flex; gap: 8px; }\n.swift-timer-boxes div {\n  background: rgba(255,255,255,0.12);\n  border-radius: 10px;\n  padding: 6px 10px;\n  text-align: center;\n  min-width: 54px;\n}\n.swift-timer-boxes small { display: block; font-size: 10px; opacity: 0.75; }\n.swift-section { margin-top: 28px; }\n.swift-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }\n.swift-section-head h2 { margin: 0; font-size: 20px; }\n.swift-badge {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--swift-secondary);\n  background: #eff6ff;\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.swift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }\n.swift-card {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: var(--swift-radius);\n  overflow: hidden;\n}\n.swift-card-media { position: relative; aspect-ratio: 1 / 1; background: #e2e8f0; }\n.swift-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.swift-card-tag {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  background: rgba(255,255,255,0.92);\n  padding: 3px 8px;\n  border-radius: 999px;\n  font-size: 10px;\n  font-weight: 700;\n}\n.swift-card-body { padding: 14px; display: grid; gap: 6px; }\n.swift-card-body h3 { margin: 0; font-size: 14px; }\n.swift-stars { color: #f59e0b; font-size: 12px; }\n.swift-stars span { color: var(--swift-muted); }\n.swift-price { font-size: 14px; font-weight: 800; color: var(--swift-secondary); }\n.swift-add-btn {\n  margin-top: 4px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  color: var(--swift-ink);\n  border-radius: 10px;\n  padding: 8px 12px;\n  font-weight: 700;\n  font-size: 12px;\n  cursor: pointer;\n}\n.swift-pdp {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 24px;\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 20px;\n  padding: 20px;\n}\n.swift-pdp-media img { width: 100%; border-radius: 14px; aspect-ratio: 1 / 1; object-fit: cover; }\n.swift-pdp-price { font-size: 24px; font-weight: 900; color: var(--swift-secondary); margin: 10px 0; }\n.swift-size-row, .swift-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }\n.swift-chip {\n  padding: 6px 14px;\n  border-radius: 999px;\n  border: 1px solid var(--swift-border);\n  background: #fff;\n  font-size: 12px;\n  font-weight: 700;\n}\n.swift-chip.active { background: var(--swift-primary); color: #fff; border-color: var(--swift-primary); }\n.swift-cart-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }\n.swift-cart-items, .swift-cart-summary {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 16px;\n  padding: 18px;\n}\n.swift-cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--swift-border); }\n.swift-cart-row:last-child { border-bottom: 0; }\n.swift-cart-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }\n.swift-summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }\n.swift-summary-row.total { font-size: 16px; border-top: 1px solid var(--swift-border); margin-top: 6px; padding-top: 10px; }\n.swift-reviews, .swift-faq { margin-top: 28px; }\n.swift-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }\n.swift-review-card, .swift-faq-item {\n  background: #fff;\n  border: 1px solid var(--swift-border);\n  border-radius: 14px;\n  padding: 14px;\n  font-size: 13px;\n}\n.swift-faq-item { margin-bottom: 10px; }\n.swift-faq-item p, .swift-review-card p { margin: 4px 0 0; color: var(--swift-muted); }\n.swift-footer {\n  text-align: center;\n  padding: 20px;\n  font-size: 12px;\n  color: var(--swift-muted);\n  border-top: 1px solid var(--swift-border);\n  background: #fff;\n}\n@media (max-width: 720px) {\n  .swift-nav { display: none; }\n  .swift-cart-layout { grid-template-columns: 1fr; }\n}",
+        "assets/theme.js": "// Sandboxed storefront script (isolated from admin & secrets)\ndocument.querySelectorAll('.swift-add-btn').forEach((btn) => {\n  btn.addEventListener('click', () => {\n    btn.textContent = '✓ تمت الإضافة للسلة';\n    setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1400);\n  });\n});",
+        "config/settings_schema.json": "{\n  \"theme_name\": \"Swift Store Theme\",\n  \"version\": \"1.0.0\",\n  \"settings\": [\n    {\n      \"id\": \"primaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Primary Color\",\n      \"default\": \"#0B1120\"\n    },\n    {\n      \"id\": \"secondaryColor\",\n      \"type\": \"color\",\n      \"label\": \"Electric Blue Accent\",\n      \"default\": \"#2563EB\"\n    },\n    {\n      \"id\": \"surfaceColor\",\n      \"type\": \"color\",\n      \"label\": \"Background Surface\",\n      \"default\": \"#F6F7FB\"\n    },\n    {\n      \"id\": \"fontFamily\",\n      \"type\": \"text\",\n      \"label\": \"Font Family\",\n      \"default\": \"IBM Plex Sans Arabic\"\n    }\n  ]\n}",
+        "config/settings_data.json": "{\n  \"storeName\": \"Swift Store\",\n  \"announcementText\": \"شحن سريع لجميع المحافظات المصرية — الدفع عند الاستلام\",\n  \"headline\": \"أهلًا بكم في Swift Store\",\n  \"subheadline\": \"منتجات مختارة بعناية مع تجربة شراء سريعة ومنظمة.\",\n  \"currency\": \"EGP\",\n  \"colors\": {\n    \"primary\": \"#0B1120\",\n    \"secondary\": \"#2563EB\",\n    \"accent\": \"#4F46E5\",\n    \"surface\": \"#F6F7FB\"\n  },\n  \"fontFamily\": \"IBM Plex Sans Arabic\"\n}",
+        "locales/ar.json": "{\n  \"add_to_cart\": \"أضف للسلة\",\n  \"checkout\": \"إتمام الطلب\",\n  \"featured\": \"الأكثر مبيعًا\",\n  \"free_shipping_note\": \"توصيل سريع لجميع محافظات مصر\"\n}",
+        "locales/en.json": "{\n  \"add_to_cart\": \"Add to cart\",\n  \"checkout\": \"Proceed to checkout\",\n  \"featured\": \"Best sellers\",\n  \"free_shipping_note\": \"Fast delivery across Egypt\"\n}"
+      },
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-20T10:00:00.000Z"
+    }
+  ],
+  "marketplaceApps": [
+    {
+      "id": "app-wa-order",
+      "slug": "whatsapp-order-integration",
+      "nameAr": "ربط طلبات واتساب الذكي",
+      "nameEn": "WhatsApp Order Integration",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "summaryAr": "يرسل ملخص الطلب مباشرة لرقم واتساب التاجر برسالة منسقة.",
+      "summaryEn": "Sends formatted order summaries straight to merchant WhatsApp.",
+      "descriptionAr": "تطبيق خفيف يحوّل كل أوردر جديد إلى رسالة جاهزة باسم العميل والعنوان والمنتجات والمجموع.",
+      "descriptionEn": "Streamlines order confirmation with pre-filled WhatsApp receipts.",
+      "featuresAr": [
+        "قالب رسالة قابل للتخصيص",
+        "زر طلب سريع",
+        "تضمين كود الكوبون"
+      ],
+      "featuresEn": [
+        "Custom message template",
+        "Quick order CTA",
+        "Includes coupon details"
+      ],
+      "priceEgp": 0,
+      "billingCycle": "free",
+      "permissions": [
+        "orders:read",
+        "store:contact_read"
+      ],
+      "rating": 4.9,
+      "reviewsCount": 64,
+      "installsCount": 310,
+      "version": "1.3.0",
+      "categoryLabelAr": "مبيعات ورسائل",
+      "categoryLabelEn": "Sales & Messaging",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "whatsappTemplate",
+          "labelAr": "قالب الرسالة",
+          "labelEn": "Message Template",
+          "placeholder": "طلب جديد #{orderCode} بقيمة {total}"
+        }
+      ],
+      "createdAt": "2026-10-05T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "app-product-reviews",
+      "slug": "product-reviews-pro",
+      "nameAr": "تقييمات وآراء العملاء",
+      "nameEn": "Product Reviews",
+      "developerId": "dev-nile-code",
+      "developerName": "NileCode Commerce",
+      "summaryAr": "اجمع تقييمات النجوم والصور من المشترين لزيادة ثقة العملاء الجدد.",
+      "summaryEn": "Collect verified star ratings and customer feedback on every PDP.",
+      "descriptionAr": "يعرض متوسط التقييمات في بطاقة المنتج وصفحة التفاصيل مع مراجعة قبل النشر.",
+      "descriptionEn": "Adds rating badges and moderated reviews to your theme.",
+      "featuresAr": [
+        "تقييم بالنجوم",
+        "اعتماد قبل النشر",
+        "تضمين تلقائي في الثيم"
+      ],
+      "featuresEn": [
+        "Star ratings",
+        "Moderation queue",
+        "Theme section ready"
+      ],
+      "priceEgp": 120,
+      "billingCycle": "monthly",
+      "permissions": [
+        "products:read",
+        "theme:section_mount"
+      ],
+      "rating": 4.8,
+      "reviewsCount": 33,
+      "installsCount": 145,
+      "version": "2.0.1",
+      "categoryLabelAr": "ثقة وتحويل",
+      "categoryLabelEn": "Trust & Conversion",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "autoApprove",
+          "labelAr": "الموافقة التلقائية (yes/no)",
+          "labelEn": "Auto Approve (yes/no)",
+          "placeholder": "no"
+        }
+      ],
+      "createdAt": "2026-10-12T10:00:00.000Z",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "id": "app-loyalty-program",
+      "slug": "loyalty-points",
+      "nameAr": "برنامج الولاء والنقاط",
+      "nameEn": "Loyalty Program",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "summaryAr": "اكسب عملائك المتكررين بنقاط خصم على كل عملية شراء.",
+      "summaryEn": "Reward repeat shoppers with redeemable points on every order.",
+      "descriptionAr": "يحدد التاجر عدد النقاط لكل 100 جنيه وقيمة الاستبدال بكوبونات داخل المتجر.",
+      "descriptionEn": "Configurable earn/burn rules linked to merchant checkout.",
+      "featuresAr": [
+        "قواعد مرنة للنقاط",
+        "تحويل لكوبون",
+        "زيادة معدل العودة"
+      ],
+      "featuresEn": [
+        "Flexible earn rules",
+        "Coupon redemption",
+        "Boosts retention"
+      ],
+      "priceEgp": 199,
+      "billingCycle": "monthly",
+      "permissions": [
+        "customers:read",
+        "coupons:write"
+      ],
+      "rating": 4.7,
+      "reviewsCount": 18,
+      "installsCount": 68,
+      "version": "1.1.0",
+      "categoryLabelAr": "ولاء العملاء",
+      "categoryLabelEn": "Retention",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "pointsPer100",
+          "labelAr": "نقاط لكل 100 جنيه",
+          "labelEn": "Points per 100 EGP",
+          "placeholder": "10"
+        }
+      ],
+      "createdAt": "2026-11-01T10:00:00.000Z",
+      "updatedAt": "2026-12-04T10:00:00.000Z"
+    },
+    {
+      "id": "app-advanced-filters",
+      "slug": "advanced-product-filters",
+      "nameAr": "فلاتر المنتجات المتقدمة",
+      "nameEn": "Advanced Product Filters",
+      "developerId": "dev-nile-code",
+      "developerName": "NileCode Commerce",
+      "summaryAr": "فلترة فورية بالسعر والمقاس واللون والقسم داخل الكتالوج.",
+      "summaryEn": "Instant filtering by price, size, color, and category.",
+      "descriptionAr": "يحسّن تجربة التصفح للمتاجر اللي عندها أكتر من 30 منتجًا.",
+      "descriptionEn": "Helps buyers narrow large catalogs in seconds.",
+      "featuresAr": [
+        "شريط سعر مرن",
+        "فلترة بالمقاس واللون",
+        "متوافق مع الجوال"
+      ],
+      "featuresEn": [
+        "Price range filter",
+        "Size & color chips",
+        "Mobile drawer"
+      ],
+      "priceEgp": 150,
+      "billingCycle": "one_time",
+      "permissions": [
+        "products:read",
+        "theme:section_mount"
+      ],
+      "rating": 4.9,
+      "reviewsCount": 29,
+      "installsCount": 112,
+      "version": "1.4.0",
+      "categoryLabelAr": "تجربة التسوق",
+      "categoryLabelEn": "Merchandising",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "defaultSort",
+          "labelAr": "الترتيب الافتراضي",
+          "labelEn": "Default Sort",
+          "placeholder": "bestselling"
+        }
+      ],
+      "createdAt": "2026-11-03T10:00:00.000Z",
+      "updatedAt": "2026-12-07T10:00:00.000Z"
+    },
+    {
+      "id": "app-countdown-offers",
+      "slug": "countdown-offers",
+      "nameAr": "عدادات العروض والخصومات",
+      "nameEn": "Countdown Offers",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "summaryAr": "أضف مؤقت تنازلي جذاب داخل الصفحة الرئيسية وصفحة المنتج.",
+      "summaryEn": "High-urgency countdown timers for flash sales and drops.",
+      "descriptionAr": "يرتبط مباشرة مع قسم countdown-timer.html داخل محرر الثيمات.",
+      "descriptionEn": "Connects directly with the countdown-timer theme section.",
+      "featuresAr": [
+        "تصميم نظيف ومتجاوب",
+        "إخفاء تلقائي بعد الانتهاء",
+        "لون متناسق مع الثيم"
+      ],
+      "featuresEn": [
+        "Responsive styling",
+        "Auto-hide on expiry",
+        "Inherits theme tokens"
+      ],
+      "priceEgp": 0,
+      "billingCycle": "free",
+      "permissions": [
+        "theme:section_mount"
+      ],
+      "rating": 4.8,
+      "reviewsCount": 45,
+      "installsCount": 224,
+      "version": "1.2.1",
+      "categoryLabelAr": "عروض وتسويق",
+      "categoryLabelEn": "Promotions",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "offerLabel",
+          "labelAr": "عنوان العرض",
+          "labelEn": "Offer Headline",
+          "placeholder": "خصم نهاية الأسبوع"
+        }
+      ],
+      "createdAt": "2026-11-08T10:00:00.000Z",
+      "updatedAt": "2026-12-09T10:00:00.000Z"
+    },
+    {
+      "id": "app-upsell-crosssell",
+      "slug": "upsell-cross-sell",
+      "nameAr": "اقتراحات البيع الإضافي (Upsell)",
+      "nameEn": "Upsell & Cross-sell",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "summaryAr": "ارفع متوسط قيمة الطلب بعروض مكمّلة داخل السلة.",
+      "summaryEn": "Boost average order value with complementary cart suggestions.",
+      "descriptionAr": "يعرض للعميل منتجًا مكملًا قبل إتمام الطلب مع خصم باقة اختياري.",
+      "descriptionEn": "Recommends matching items inside the shopping cart.",
+      "featuresAr": [
+        "اقتراحات داخل السلة",
+        "خصم باقة مخصص",
+        "تتبع المبيعات الإضافية"
+      ],
+      "featuresEn": [
+        "In-cart recommendations",
+        "Bundle discounts",
+        "Uplift tracking"
+      ],
+      "priceEgp": 220,
+      "billingCycle": "one_time",
+      "permissions": [
+        "products:read",
+        "cart:suggest"
+      ],
+      "rating": 4.8,
+      "reviewsCount": 21,
+      "installsCount": 89,
+      "version": "1.0.5",
+      "categoryLabelAr": "رفع المبيعات",
+      "categoryLabelEn": "AOV Growth",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "bundleDiscount",
+          "labelAr": "نسبة خصم الباقة (%)",
+          "labelEn": "Bundle Discount (%)",
+          "placeholder": "10"
+        }
+      ],
+      "createdAt": "2026-11-12T10:00:00.000Z",
+      "updatedAt": "2026-12-10T10:00:00.000Z"
+    },
+    {
+      "id": "app-shipping-integrations",
+      "slug": "shipping-integrations",
+      "nameAr": "ربط شركات الشحن",
+      "nameEn": "Shipping Integrations",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "summaryAr": "قواعد شحن موحدة لمحافظات مصر وتجهيز بوالص بوسطة وأرامكس.",
+      "summaryEn": "Automated Egyptian shipping zones and courier manifest prep.",
+      "descriptionAr": "ينظم أسعار الشحن والتتبع بدون كشف أي مفاتيح API داخل المتجر.",
+      "descriptionEn": "Organizes courier rates and tracking securely server-side.",
+      "featuresAr": [
+        "27 محافظة مصرية",
+        "شحن مجاني فوق حد معين",
+        "تجهيز بيانات البوليصة"
+      ],
+      "featuresEn": [
+        "27 Egyptian zones",
+        "Free shipping threshold",
+        "Manifest export"
+      ],
+      "priceEgp": 180,
+      "billingCycle": "monthly",
+      "permissions": [
+        "orders:read",
+        "shipping:configure"
+      ],
+      "rating": 4.7,
+      "reviewsCount": 26,
+      "installsCount": 103,
+      "version": "1.6.0",
+      "categoryLabelAr": "الشحن واللوجستيات",
+      "categoryLabelEn": "Shipping",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "courierName",
+          "labelAr": "شركة الشحن المفضلة",
+          "labelEn": "Preferred Courier",
+          "placeholder": "Bosta / Aramex"
+        }
+      ],
+      "createdAt": "2026-11-15T10:00:00.000Z",
+      "updatedAt": "2026-12-12T10:00:00.000Z"
+    },
+    {
+      "id": "app-marketing-automation",
+      "slug": "marketing-automation",
+      "nameAr": "أتمتة التسويق والسلات المتروكة",
+      "nameEn": "Marketing Automation",
+      "developerId": "dev-nile-code",
+      "developerName": "NileCode Commerce",
+      "summaryAr": "تذكير العملاء بالسلات المتروكة وإرسال كوبونات إعادة الاستهداف.",
+      "summaryEn": "Automate abandoned cart reminders and win-back coupons.",
+      "descriptionAr": "يجهّز رسائل متابعة ذكية للعملاء الذين لم يكملوا الشراء.",
+      "descriptionEn": "Prepares smart follow-up campaigns for stalled checkouts.",
+      "featuresAr": [
+        "استرداد السلات",
+        "كوبونات تلقائية",
+        "جدولة الرسائل"
+      ],
+      "featuresEn": [
+        "Cart recovery",
+        "Auto coupons",
+        "Campaign scheduling"
+      ],
+      "priceEgp": 250,
+      "billingCycle": "monthly",
+      "permissions": [
+        "orders:read",
+        "customers:read",
+        "coupons:write"
+      ],
+      "rating": 4.8,
+      "reviewsCount": 16,
+      "installsCount": 57,
+      "version": "1.0.2",
+      "categoryLabelAr": "تسويق",
+      "categoryLabelEn": "Marketing",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "recoveryDelayHours",
+          "labelAr": "التأخير بالساعات",
+          "labelEn": "Delay (hours)",
+          "placeholder": "2"
+        }
+      ],
+      "createdAt": "2026-11-18T10:00:00.000Z",
+      "updatedAt": "2026-12-14T10:00:00.000Z"
+    },
+    {
+      "id": "app-advanced-analytics",
+      "slug": "advanced-analytics",
+      "nameAr": "التحليلات والتقارير المتقدمة",
+      "nameEn": "Advanced Analytics",
+      "developerId": "dev-swift-studio",
+      "developerName": "Swift Studio Labs",
+      "summaryAr": "لوحة أرقام معمّقة لأفضل المنتجات والمدن ومعدل التحويل.",
+      "summaryEn": "Deep reporting for top SKUs, governorates, and conversion funnel.",
+      "descriptionAr": "يستخرج تقارير واضحة لصاحب المتجر بدون مشاركة بيانات حساسة مع أطراف خارجية.",
+      "descriptionEn": "Privacy-safe merchant KPIs with zero third-party secret exposure.",
+      "featuresAr": [
+        "تحليل حسب المحافظة",
+        "المنتجات الأعلى ربحية",
+        "تصدير CSV"
+      ],
+      "featuresEn": [
+        "Regional breakdown",
+        "Top-margin products",
+        "CSV export"
+      ],
+      "priceEgp": 149,
+      "billingCycle": "monthly",
+      "permissions": [
+        "analytics:read",
+        "orders:read"
+      ],
+      "rating": 4.9,
+      "reviewsCount": 22,
+      "installsCount": 94,
+      "version": "1.5.1",
+      "categoryLabelAr": "تحليلات",
+      "categoryLabelEn": "Analytics",
+      "status": "approved",
+      "configFields": [
+        {
+          "key": "reportDay",
+          "labelAr": "يوم التقرير الأسبوعي",
+          "labelEn": "Weekly Report Day",
+          "placeholder": "sunday"
+        }
+      ],
+      "createdAt": "2026-11-22T10:00:00.000Z",
+      "updatedAt": "2026-12-16T10:00:00.000Z"
+    }
+  ],
+  "developers": [
+    {
+      "id": "dev-swift-studio",
+      "name": "Karim Nabil",
+      "email": "studio@swiftmynd.com",
+      "studioName": "Swift Studio Labs",
+      "bio": "Official theme and extension team crafting fast RTL-first themes for Egyptian & GCC brands.",
+      "status": "active",
+      "verified": true,
+      "pendingBalanceEgp": 1200,
+      "availableBalanceEgp": 4800,
+      "totalEarnedEgp": 6000,
+      "totalSalesCount": 14,
+      "createdAt": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "id": "dev-nile-code",
+      "name": "Mariam Hassan",
+      "email": "mariam@nilecode.dev",
+      "studioName": "NileCode Commerce",
+      "bio": "Independent frontend engineer specializing in fashion, beauty, and perfume storefronts.",
+      "status": "active",
+      "verified": true,
+      "pendingBalanceEgp": 640,
+      "availableBalanceEgp": 2560,
+      "totalEarnedEgp": 3200,
+      "totalSalesCount": 8,
+      "createdAt": "2026-11-05T10:00:00.000Z"
+    }
+  ],
+  "developerPasswords": {},
+  "marketplaceSales": [],
+  "developerPayouts": [],
+  "marketplaceSettings": {
+    "platformCommissionPercent": 20,
+    "payoutHoldDays": 7,
+    "autoBackupBeforeInstall": true
+  }
 }

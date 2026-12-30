@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, ExternalLink, LayoutGrid, MessageCircle, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, ExternalLink, LayoutGrid, MessageCircle, Package, Pencil, Plus, Store, Trash2 } from 'lucide-react';
 import type { AppLanguage, AppRoute, ProjectStatus, StoreProject } from '../types/store';
 import { TEMPLATE_META } from '../utils/storeLogic';
 import {
@@ -7,6 +7,7 @@ import {
   TEMPLATE_META_AR,
   localizeCountryToArabic,
 } from '../utils/arabicLocale';
+import { buildStoreSubdomainUrl } from '../utils/merchantPortal';
 import { formatLastViewed } from '../utils/outreach';
 import { OutreachModal } from './OutreachModal';
 import { StoreOrdersPanel } from './StoreOrdersPanel';
@@ -174,7 +175,12 @@ export function UserDashboard({
                       </span>
                     </td>
                     <td className="px-2.5 py-3.5 font-mono text-[11px] text-[#334155] whitespace-nowrap">
-                      <span dir="ltr" className="inline-block">/preview/{proj.preview.slug}</span>
+                      <span dir="ltr" className="block text-[#2563EB] font-semibold">
+                        {buildStoreSubdomainUrl(proj.preview.slug, previewDomain).replace(/^https?:\/\//, '')}
+                      </span>
+                      <span dir="ltr" className="block text-[10px] text-[#94A3B8]">
+                        /preview/{proj.preview.slug}
+                      </span>
                     </td>
                     <td className="px-2.5 py-3.5 text-xs whitespace-nowrap">
                       <div className="inline-flex items-center gap-1 font-semibold text-[#0B1120] tabular-nums">
@@ -190,6 +196,25 @@ export function UserDashboard({
                     </td>
                     <td className="px-4 py-3.5 text-end whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectProject(proj.id);
+                            onNavigate({
+                              page: 'merchant-admin',
+                              projectId: proj.id,
+                              slug: proj.preview.slug,
+                              tab: 'products_new',
+                              welcome: proj.products.length === 0,
+                            });
+                          }}
+                          aria-label={isAr ? `لوحة إدارة متجر ${proj.analysis.brandName}` : `Admin portal for ${proj.analysis.brandName}`}
+                          title={isAr ? 'لوحة الإدارة الكاملة وإضافة منتج' : 'Full Merchant Admin Portal'}
+                          className="px-2 py-1.5 text-[11px] font-semibold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] hover:opacity-95 rounded-lg inline-flex items-center gap-1"
+                        >
+                          <Store className="w-3.5 h-3.5" />
+                          {isAr ? 'إدارة المتجر' : 'Admin'}
+                        </button>
                         <button
                           type="button"
                           onClick={() => setOrdersProject(proj)}

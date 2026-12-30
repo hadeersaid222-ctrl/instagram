@@ -1,5 +1,5 @@
 import type { AppLanguage, StoreProject } from '../types/store';
-import { resolveProjectSiteType } from './storeLogic';
+import { resolveProjectSiteType } from './storeLogic.ts';
 
 export type OutreachChannel = 'whatsapp' | 'instagram_dm' | 'followup';
 
