@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Package } from 'lucide-react';
 
 interface SafeImageProps {
@@ -6,9 +6,10 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  style?: CSSProperties;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
+export function SafeImage({ src, alt, className = '', fallbackTitle, style }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -17,6 +18,7 @@ export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImage
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50 text-slate-500 p-4 text-center ${className}`}
         role="img"
         aria-label={alt}
+        style={style}
       >
         <Package className="w-7 h-7 mb-2 text-slate-400" strokeWidth={1.5} />
         {fallbackTitle && (
@@ -35,6 +37,7 @@ export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImage
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
+      style={style}
     />
   );
 }

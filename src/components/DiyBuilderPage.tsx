@@ -28,7 +28,12 @@ import type {
 } from '../types/store';
 import { getEffectiveCommerceConfig } from '../utils/commerce';
 import { DEFAULT_DIY_SECTIONS, moveSectionOrder } from '../utils/platformSuite';
-import { READY_TEMPLATES } from '../utils/templateCatalog';
+import {
+  READY_TEMPLATES,
+  getTemplateThemePreset,
+  type ReadyTemplateIdea,
+  type TemplateHeroLayout,
+} from '../utils/templateCatalog';
 import { STYLE_PRESETS } from '../utils/growthToolkit';
 import { formatCurrencyPriceLocalized } from '../utils/arabicLocale';
 import { SafeImage } from './SafeImage';
@@ -76,6 +81,10 @@ export function DiyBuilderPage({
   const [headerStyle, setHeaderStyle] = useState<DesignHeaderStyle>(cfg.diyHeaderStyle || 'light');
   const [stylePresetId, setStylePresetId] = useState<string>(cfg.stylePresetId || 'swift');
   const [cardRadius, setCardRadius] = useState<'8px' | '16px' | '24px'>(cfg.cardRadius || '16px');
+  const [heroLayout, setHeroLayout] = useState<TemplateHeroLayout>('split');
+  const [activeTemplateId, setActiveTemplateId] = useState<string>('');
+  const [templateScope, setTemplateScope] = useState<'matching' | 'all'>('matching');
+  const [templateNotice, setTemplateNotice] = useState('');
 
   useEffect(() => {
     const c = getEffectiveCommerceConfig(project);
@@ -148,19 +157,55 @@ export function DiyBuilderPage({
     }
   };
 
-  const applyPalettePreset = (tplColors: { primary: string; accent: string; surface: string }) => {
-    setPrimaryColor(tplColors.primary);
-    setAccentColor(tplColors.accent);
-    setSurfaceColor(tplColors.surface);
+  const applyTemplateLook = (tpl: ReadyTemplateIdea) => {
+    const preset = getTemplateThemePreset(tpl);
+    setPrimaryColor(preset.primary);
+    setAccentColor(preset.accent);
+    setSurfaceColor(preset.surface);
+    setHeaderStyle(preset.headerStyle);
+    setFontFamily(preset.fontFamily);
+    setCardRadius(preset.cardRadius);
+    setHeroLayout(preset.heroLayout);
+    setActiveTemplateId(tpl.id);
+    setStylePresetId('');
+    setTemplateNotice(
+      isAr
+        ? `تم تطبيق شكل «${tpl.nameAr}» على موقعك — اسم براندك ومنتجاتك وصورك محفوظين زي ما هما!`
+        : `Applied "${tpl.nameEn}" visual theme — your brand name, photos & products stay intact.`
+    );
   };
+
+  const projectSiteType = project.siteType || project.analysis.siteType || 'ecommerce';
+  const filteredTemplates = useMemo(() => {
+    if (templateScope === 'all') return READY_TEMPLATES;
+    return READY_TEMPLATES.filter((tpl) => tpl.siteType === projectSiteType);
+  }, [templateScope, projectSiteType]);
+
+  const isDarkSurface = useMemo(() => {
+    const hex = (surfaceColor || '').replace('#', '');
+    if (hex.length !== 6) return false;
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return false;
+    return 0.299 * r + 0.587 * g + 0.114 * b < 110;
+  }, [surfaceColor]);
+
+  const surfaceText = isDarkSurface ? '#F8FAFC' : '#0B1120';
+  const surfaceMuted = isDarkSurface ? '#CBD5E1' : '#475569';
+  const surfaceCardBg = isDarkSurface ? '#151F33' : '#FFFFFF';
+  const surfaceBorder = isDarkSurface ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)';
 
   const headerBg =
     headerStyle === 'dark'
       ? '#0B1120'
       : headerStyle === 'tinted'
-        ? '#EEF2FF'
-        : '#FFFFFF';
-  const headerText = headerStyle === 'dark' ? '#FFFFFF' : '#0B1120';
+        ? primaryColor
+        : isDarkSurface
+          ? '#0F172A'
+          : '#FFFFFF';
+  const headerText =
+    headerStyle === 'dark' || headerStyle === 'tinted' || isDarkSurface ? '#FFFFFF' : '#0B1120';
 
   const visibleSections = sections.filter((s) => s.visible);
 
@@ -225,13 +270,13 @@ export function DiyBuilderPage({
             {[
               { id: 'sections' as const, label: isAr ? 'الأقسام' : 'Sections', icon: Layers },
               { id: 'style' as const, label: isAr ? 'الشكل والنص' : 'Style & Copy', icon: Palette },
-              { id: 'templates' as const, label: isAr ? 'القوالب (17)' : 'Templates', icon: LayoutTemplate },
+              { id: 'templates' as const, label: isAr ? 'الثيمات' : 'Themes', icon: LayoutTemplate },
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`py-2 px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-all ${
+                className={`py-2 px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-all ${
                   tab === id
                     ? 'bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0B1120]'
@@ -486,51 +531,118 @@ export function DiyBuilderPage({
             </div>
           )}
 
-          {/* Tab 3: Starter Palettes from the 17 templates */}
+          {/* Tab 3: Distinct Visual Themes (keeps brand & products intact) */}
           {tab === 'templates' && (
-            <div className="space-y-2 max-h-[560px] overflow-y-auto pe-0.5">
-              <p className="text-xs font-bold text-[#0B1120]">
-                {isAr ? 'اختر باليت وهوية من الـ 17 قالب جاهز' : 'Apply a look from 17 ready templates'}
-              </p>
-              {READY_TEMPLATES.map((tpl) => (
+            <div className="space-y-3">
+              <div className="p-2.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[11px] text-[#3730A3] leading-relaxed">
+                {isAr
+                  ? 'القالب بيغيّر شكل الموقع بس (الألوان، الخلفية، الهيدر، الخط، وترتيب الواجهة) — اسم براندك ومنتجاتك وصورك بتفضل زي ما هي.'
+                  : 'Switching a theme changes only the visual design (colors, surface, header, font & hero layout) — your brand and products stay intact.'}
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0]">
                 <button
-                  key={tpl.id}
                   type="button"
-                  onClick={() =>
-                    applyPalettePreset({
-                      primary: tpl.palette[0] || '#2563EB',
-                      accent: tpl.palette[1] || '#6D28D9',
-                      surface: '#F8FAFC',
-                    })
-                  }
-                  className="w-full p-2.5 rounded-xl border border-[#E2E8F0] hover:border-[#4F46E5] bg-[#F8FAFC] flex items-center justify-between gap-2 text-start transition-colors"
+                  onClick={() => setTemplateScope('matching')}
+                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors ${
+                    templateScope === 'matching'
+                      ? 'bg-white text-[#0B1120] shadow-xs'
+                      : 'text-[#64748B] hover:text-[#0B1120]'
+                  }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <SafeImage
-                      src={tpl.image}
-                      alt={isAr ? tpl.nameAr : tpl.nameEn}
-                      className="w-11 h-11 rounded-lg object-cover shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#0B1120] truncate">
-                        {isAr ? tpl.nameAr : tpl.nameEn}
-                      </p>
-                      <p className="text-[10.5px] text-[#64748B] truncate">
-                        {isAr ? tpl.badgeAr : tpl.badgeEn}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {tpl.palette.slice(0, 3).map((hex) => (
-                      <span
-                        key={hex}
-                        className="w-3.5 h-3.5 rounded-full border border-black/15"
-                        style={{ backgroundColor: hex }}
-                      />
-                    ))}
-                  </div>
+                  {isAr
+                    ? projectSiteType === 'business_website'
+                      ? 'المناسبة لموقعك'
+                      : 'المناسبة لمتجرك'
+                    : 'Best for you'}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setTemplateScope('all')}
+                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors ${
+                    templateScope === 'all'
+                      ? 'bg-white text-[#0B1120] shadow-xs'
+                      : 'text-[#64748B] hover:text-[#0B1120]'
+                  }`}
+                >
+                  {isAr ? `الكل (${READY_TEMPLATES.length})` : `All (${READY_TEMPLATES.length})`}
+                </button>
+              </div>
+
+              {templateNotice && (
+                <p className="px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 leading-relaxed">
+                  {templateNotice}
+                </p>
+              )}
+
+              <div className="space-y-2 max-h-[470px] overflow-y-auto pe-0.5">
+                {filteredTemplates.map((tpl) => {
+                  const preset = getTemplateThemePreset(tpl);
+                  const isActive = activeTemplateId === tpl.id;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => applyTemplateLook(tpl)}
+                      className={`w-full p-2.5 rounded-xl border flex items-center justify-between gap-2 text-start transition-all ${
+                        isActive
+                          ? 'border-[#4F46E5] bg-[#EEF2FF]/75 ring-1 ring-[#4F46E5]/25'
+                          : 'border-[#E2E8F0] hover:border-[#4F46E5] bg-[#F8FAFC]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="w-11 h-11 rounded-lg border shrink-0 flex flex-col overflow-hidden"
+                          style={{
+                            borderColor: 'rgba(15,23,42,0.12)',
+                            backgroundColor: preset.surface,
+                          }}
+                          aria-hidden="true"
+                        >
+                          <span
+                            className="h-3 w-full"
+                            style={{
+                              backgroundColor:
+                                preset.headerStyle === 'dark'
+                                  ? '#0B1120'
+                                  : preset.headerStyle === 'tinted'
+                                    ? preset.primary
+                                    : '#FFFFFF',
+                            }}
+                          />
+                          <span className="flex-1 flex items-center justify-center gap-1 px-1">
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.primary }} />
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.accent }} />
+                          </span>
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#0B1120] truncate flex items-center gap-1.5">
+                            {isAr ? tpl.nameAr : tpl.nameEn}
+                            {isActive && (
+                              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[#4F46E5] text-white shrink-0">
+                                {isAr ? 'مطبّق' : 'Active'}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[10.5px] text-[#64748B] truncate">
+                            {isAr ? preset.styleLabelAr : preset.styleLabelEn}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {[preset.primary, preset.accent, preset.surface].map((hex, i) => (
+                          <span
+                            key={`${tpl.id}-${hex}-${i}`}
+                            className="w-3.5 h-3.5 rounded-full border border-black/20"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -617,18 +729,134 @@ export function DiyBuilderPage({
             <div className="divide-y divide-black/5">
               {visibleSections.map((sec) => {
                 if (sec.type === 'hero') {
+                  if (heroLayout === 'centered') {
+                    return (
+                      <div key={sec.id} className="p-6 text-center space-y-4">
+                        <div className="max-w-lg mx-auto space-y-2.5">
+                          <h3 dir="auto" className="text-2xl font-extrabold leading-snug" style={{ color: surfaceText }}>
+                            {heroHeadline}
+                          </h3>
+                          <p dir="auto" className="text-xs leading-relaxed" style={{ color: surfaceMuted }}>
+                            {heroSubheadline}
+                          </p>
+                          <span
+                            className="inline-block px-5 py-2.5 text-xs font-bold text-white"
+                            style={{
+                              background: `linear-gradient(270deg, ${primaryColor}, ${accentColor})`,
+                              borderRadius: cardRadius,
+                            }}
+                          >
+                            {heroCtaText}
+                          </span>
+                        </div>
+                        <div className="max-w-xl mx-auto">
+                          <SafeImage
+                            src={project.pages.heroImage}
+                            alt={brandName}
+                            className="w-full h-52 object-cover border"
+                            style={{ borderRadius: cardRadius, borderColor: surfaceBorder }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (heroLayout === 'banner') {
+                    return (
+                      <div
+                        key={sec.id}
+                        className="relative overflow-hidden min-h-[250px] flex items-end p-6"
+                        style={{ backgroundColor: primaryColor }}
+                      >
+                        <SafeImage
+                          src={project.pages.heroImage}
+                          alt={brandName}
+                          className="absolute inset-0 w-full h-full object-cover opacity-35"
+                        />
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background: `linear-gradient(to top, ${primaryColor}ee, ${primaryColor}66 55%, transparent)`,
+                          }}
+                        />
+                        <div className="relative z-10 max-w-lg space-y-2.5 text-white">
+                          <h3 dir="auto" className="text-2xl font-extrabold leading-snug">
+                            {heroHeadline}
+                          </h3>
+                          <p dir="auto" className="text-xs text-white/90 leading-relaxed">
+                            {heroSubheadline}
+                          </p>
+                          <span
+                            className="inline-block px-5 py-2 text-xs font-bold"
+                            style={{
+                              backgroundColor: '#FFFFFF',
+                              color: '#0B1120',
+                              borderRadius: cardRadius,
+                            }}
+                          >
+                            {heroCtaText}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (heroLayout === 'gallery') {
+                    return (
+                      <div key={sec.id} className="p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div className="md:col-span-6 space-y-2.5">
+                          <h3 dir="auto" className="text-xl font-extrabold leading-snug" style={{ color: surfaceText }}>
+                            {heroHeadline}
+                          </h3>
+                          <p dir="auto" className="text-xs leading-relaxed" style={{ color: surfaceMuted }}>
+                            {heroSubheadline}
+                          </p>
+                          <span
+                            className="inline-block px-4 py-2 text-xs font-bold text-white"
+                            style={{
+                              background: `linear-gradient(270deg, ${primaryColor}, ${accentColor})`,
+                              borderRadius: cardRadius,
+                            }}
+                          >
+                            {heroCtaText}
+                          </span>
+                        </div>
+                        <div className="md:col-span-6 grid grid-cols-2 gap-2.5">
+                          <SafeImage
+                            src={project.pages.heroImage}
+                            alt={brandName}
+                            className="w-full h-40 object-cover border col-span-2"
+                            style={{ borderRadius: cardRadius, borderColor: surfaceBorder }}
+                          />
+                          {project.products.slice(0, 2).map((p) => (
+                            <SafeImage
+                              key={p.id}
+                              src={p.images[0] || project.pages.heroImage}
+                              alt={p.name}
+                              className="w-full h-24 object-cover border"
+                              style={{ borderRadius: cardRadius, borderColor: surfaceBorder }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }
+
                   return (
                     <div key={sec.id} className="p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                       <div className="md:col-span-7 space-y-2.5">
-                        <h3 dir="auto" className="text-xl font-extrabold text-[#0B1120] leading-snug">
+                        <h3 dir="auto" className="text-xl font-extrabold leading-snug" style={{ color: surfaceText }}>
                           {heroHeadline}
                         </h3>
-                        <p dir="auto" className="text-xs text-[#475569] leading-relaxed">
+                        <p dir="auto" className="text-xs leading-relaxed" style={{ color: surfaceMuted }}>
                           {heroSubheadline}
                         </p>
                         <span
-                          className="inline-block px-4 py-2 rounded-xl text-xs font-bold text-white"
-                          style={{ background: `linear-gradient(270deg, ${primaryColor}, ${accentColor})` }}
+                          className="inline-block px-4 py-2 text-xs font-bold text-white"
+                          style={{
+                            background: `linear-gradient(270deg, ${primaryColor}, ${accentColor})`,
+                            borderRadius: cardRadius,
+                          }}
                         >
                           {heroCtaText}
                         </span>
@@ -637,7 +865,8 @@ export function DiyBuilderPage({
                         <SafeImage
                           src={project.pages.heroImage}
                           alt={brandName}
-                          className="w-full aspect-[4/3] object-cover rounded-xl border border-black/10"
+                          className="w-full aspect-[4/3] object-cover border"
+                          style={{ borderRadius: cardRadius, borderColor: surfaceBorder }}
                         />
                       </div>
                     </div>
@@ -646,10 +875,17 @@ export function DiyBuilderPage({
 
                 if (sec.type === 'trust_bar') {
                   return (
-                    <div key={sec.id} className="px-6 py-3 bg-white/80 flex flex-wrap justify-around gap-3 text-[11px] font-bold text-[#0B1120]">
-                      <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> {isAr ? 'معاينة قبل الاستلام' : 'Inspect on delivery'}</span>
-                      <span className="inline-flex items-center gap-1"><Gift className="w-3.5 h-3.5 text-[#6D28D9]" /> {isAr ? 'هدية مجانية مع الطلب' : 'Free gift unlock'}</span>
-                      <span className="inline-flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#2563EB]" /> {isAr ? 'شحن لجميع المحافظات' : 'Nationwide delivery'}</span>
+                    <div
+                      key={sec.id}
+                      className="px-6 py-3 flex flex-wrap justify-around gap-3 text-[11px] font-bold"
+                      style={{
+                        backgroundColor: isDarkSurface ? '#0F172A' : 'rgba(255,255,255,0.85)',
+                        color: surfaceText,
+                      }}
+                    >
+                      <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> {isAr ? 'معاينة قبل الاستلام' : 'Inspect on delivery'}</span>
+                      <span className="inline-flex items-center gap-1"><Gift className="w-3.5 h-3.5" style={{ color: accentColor }} /> {isAr ? 'هدية مجانية مع الطلب' : 'Free gift unlock'}</span>
+                      <span className="inline-flex items-center gap-1"><Check className="w-3.5 h-3.5" style={{ color: primaryColor }} /> {isAr ? 'شحن لجميع المحافظات' : 'Nationwide delivery'}</span>
                     </div>
                   );
                 }
@@ -657,15 +893,23 @@ export function DiyBuilderPage({
                 if (sec.type === 'products') {
                   return (
                     <div key={sec.id} className="p-6 space-y-3">
-                      <p className="text-sm font-extrabold text-[#0B1120]">
+                      <p className="text-sm font-extrabold" style={{ color: surfaceText }}>
                         {isAr ? 'المنتجات المميزة' : 'Featured Products'}
                       </p>
                       <div className={`grid gap-3 ${viewport === 'mobile' ? 'grid-cols-2' : 'grid-cols-3'}`}>
                         {project.products.slice(0, 3).map((p) => (
-                          <div key={p.id} className="rounded-xl bg-white border border-black/10 overflow-hidden">
+                          <div
+                            key={p.id}
+                            className="border overflow-hidden"
+                            style={{
+                              backgroundColor: surfaceCardBg,
+                              borderColor: surfaceBorder,
+                              borderRadius: cardRadius,
+                            }}
+                          >
                             <SafeImage src={p.images[0] || project.pages.heroImage} alt={p.name} className="w-full h-24 object-cover" />
                             <div className="p-2.5 space-y-1">
-                              <p dir="auto" className="text-[11px] font-bold text-[#0B1120] truncate">{p.name}</p>
+                              <p dir="auto" className="text-[11px] font-bold truncate" style={{ color: surfaceText }}>{p.name}</p>
                               <p className="text-[11px] font-extrabold" style={{ color: primaryColor }}>
                                 {formatCurrencyPriceLocalized(p.price, project.currency, isAr)}
                               </p>
