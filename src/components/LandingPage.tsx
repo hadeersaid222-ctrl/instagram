@@ -170,6 +170,12 @@ const FAQS: Array<{ qEn: string; aEn: string; qAr: string; aAr: string }> = [
     qAr: 'هل الموقع بيألف أسعار من دماغه؟',
     aAr: 'لا خالص. إنت اللي بتحدد وتأكد كل سعر بنفسك، وأي منتج أو خدمة من غير سعر بتظهر بوضوح بعبارة «السعر عند الطلب».',
   },
+  {
+    qEn: 'Can I migrate my store to Swift Store from another platform?',
+    aEn: 'Yes. From Settings › Data Import you can migrate products directly from Shopify, WooCommerce, Easy Orders, or Wuilt, or upload an Excel/CSV file from the Products page.',
+    qAr: 'هل أقدر أنقل متجري لـ Swift Store من منصة تانية؟',
+    aAr: 'أيوه. من «الإعدادات ‹ استيراد البيانات» تقدر تنقل منتجاتك مباشرة من Shopify أو WooCommerce أو Easy Orders أو Wuilt، أو ترفعها بملف Excel أو CSV من صفحة المنتجات من أي منصة.',
+  },
 ];
 
 export function LandingPage({
@@ -1348,12 +1354,12 @@ export function LandingPage({
                   {isAr ? 'النموذج الهجين · اشتراك ثابت بدون عمولة' : 'Hybrid Model · Flat Monthly Subscription'}
                 </p>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1120] tracking-[-0.02em]">
-                  {isAr ? 'باقات Swift Store AI المقترحة' : 'Simple, Scalable SaaS Plans'}
+                  {isAr ? '3 باقات واضحة تناسب كل مرحلة' : '3 Clear Plans for Every Stage'}
                 </h2>
                 <p className="mt-2 text-sm sm:text-[15px] text-[#475569]">
                   {isAr
-                    ? 'استهدفنا براندات Instagram القائمة بنموذج هجين: اشتغل بنفسك فورًا، أو اطلب تجهيز كامل من فريق Swift Mynd.'
-                    : 'Run it yourself in minutes, or let the Swift Mynd team handle full catalog setup and branding.'}
+                    ? 'ابدأ فورًا بلينك متجر مجاني، وعند النمو أو التوسّع تشتري دومين باسمك بالجنيه المصري أو تربط دومينك الخاص.'
+                    : 'Start with a free store link, then buy a domain in EGP or connect your own domain on Growth and Scale.'}
                 </p>
               </div>
 
@@ -1391,7 +1397,7 @@ export function LandingPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
               {SWIFT_STORE_PLANS.map((pkg) => {
                 const isFeatured = Boolean(pkg.featured);
                 const priceDisplay =
@@ -1485,7 +1491,7 @@ export function LandingPage({
                       }`}
                     >
                       {pkg.id === 'free'
-                        ? isAr ? 'ابدأ معاينة مجانية' : 'Start Free Preview'
+                        ? isAr ? 'ابدأ بلينك مجاني' : 'Start with Free Link'
                         : isAr ? 'اختار الباقة' : 'Choose Plan'}
                     </button>
                   </div>
@@ -1495,8 +1501,8 @@ export function LandingPage({
 
             <p className="mt-4 text-[11px] text-[#64748B] text-center leading-relaxed">
               {isAr
-                ? 'لا توجد عمولة من Swift Store AI على مبيعاتك — تدفع اشتراكك فقط. أسعار مقترحة للاختبار ولا تشمل رسوم بوابات الدفع أو الشحن أو الدومين أو الخدمات الخارجية.'
-                : '0% commission on store sales. Proposed pilot pricing; excludes payment gateway, shipping, and domain registrar fees.'}
+                ? 'لا توجد عمولة من Swift Store AI على مبيعاتك — تدفع اشتراكك فقط. في باقتي النمو والتوسّع يمكنك شراء دومين باسمك بالجنيه المصري أو ربط دومينك الخاص مباشرة.'
+                : '0% commission on store sales. Growth and Scale support buying a domain in EGP or connecting your own custom domain.'}
             </p>
 
             {/* Professional Done-For-You Setup Services Table (Swift Mynd) */}

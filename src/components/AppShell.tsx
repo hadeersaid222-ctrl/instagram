@@ -3,6 +3,7 @@ import {
   Compass,
   ExternalLink,
   Globe,
+  Home,
   LayoutDashboard,
   LayoutGrid,
   LayoutTemplate,
@@ -191,6 +192,14 @@ export function AppShell({
         <div className="p-4 border-t border-[#1E293B] space-y-2">
           <button
             type="button"
+            onClick={() => handleNavClick({ page: 'landing' })}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-white bg-[#162033] hover:bg-[#1E293B] border border-[#334155] transition-colors"
+          >
+            <Home className="w-3.5 h-3.5 shrink-0" />
+            {isAr ? 'العودة للمنصة' : 'Back to Platform'}
+          </button>
+          <button
+            type="button"
             onClick={onToggleLang}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#CBD5E1] hover:text-white hover:bg-[#162033] transition-colors"
           >
@@ -221,6 +230,14 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'landing' })}
+              className="px-3 py-2 text-xs sm:text-sm font-semibold text-[#0B1120] bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
+            >
+              <Home className="w-3.5 h-3.5 shrink-0" />
+              <span>{isAr ? 'العودة للمنصة' : 'Back to Platform'}</span>
+            </button>
             {activeProject && (
               <button
                 type="button"

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
@@ -43,6 +44,13 @@ import {
   extractRootDomain,
   resolveSubdomainFromHost,
 } from './src/utils/merchantPortal.ts';
+import {
+  isPrivateOrReservedIpv4,
+  normalizeProductKey,
+  parseShopifyJsonCatalog,
+  parseWooCommerceStoreApiCatalog,
+  validateImportStoreUrl,
+} from './src/utils/productImport.ts';
 import {
   hydrateThemeMarketplaceSlice,
   registerThemeMarketplaceRoutes,
@@ -345,12 +353,16 @@ async function startServer() {
   });
 
   app.post('/api/auth/register', (req, res) => {
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 120) : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 160) : '';
+    const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim().slice(0, 40) : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const company = typeof req.body?.company === 'string' ? req.body.company.trim() : name;
+    const company = typeof req.body?.company === 'string' ? req.body.company.trim().slice(0, 120) : name;
     if (!name || !isValidEmail(email) || password.length < 6) {
       return res.status(400).json({ error: 'Provide a valid name, email address, and password (min 6 characters).' });
+    }
+    if (phone && normalizePhoneForMatch(phone).length < 8) {
+      return res.status(400).json({ error: 'Please provide a valid phone or WhatsApp number.' });
     }
     if (db.users.some((u) => u.email.toLowerCase() === email)) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
@@ -359,6 +371,7 @@ async function startServer() {
       id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name,
       email,
+      ...(phone ? { phone } : {}),
       company: company || name,
       role: 'client',
       createdAt: new Date().toISOString(),
@@ -1245,7 +1258,7 @@ async function startServer() {
     return res.json({ ok: true, project });
   });
 
-  // Bulk CSV import endpoint
+  // Bulk CSV / Excel / Platform migration import endpoint
   app.post('/api/projects/:id/products/bulk', (req, res) => {
     const project = db.projects.find((p) => p.id === req.params.id);
     if (!project) return res.status(404).json({ error: 'Project not found.' });
@@ -1253,41 +1266,219 @@ async function startServer() {
     if (rawItems.length === 0) {
       return res.status(400).json({ error: 'No valid products provided for import.' });
     }
+    const rawMode = String(req.body?.duplicateMode || 'create');
+    const duplicateMode: 'skip' | 'update' | 'create' =
+      rawMode === 'skip' || rawMode === 'update' ? rawMode : 'create';
+
+    const byName = new Map<string, StoreProject['products'][number]>();
+    const bySku = new Map<string, StoreProject['products'][number]>();
+    for (const existing of project.products) {
+      const k = normalizeProductKey(existing.name);
+      if (k) byName.set(k, existing);
+      const skuKey = existing.sku.trim().toLowerCase();
+      if (skuKey) bySku.set(skuKey, existing);
+    }
+
     const created: StoreProject['products'] = [];
-    for (const p of rawItems.slice(0, 50)) {
+    let updatedCount = 0;
+    let skippedCount = 0;
+
+    for (const p of rawItems.slice(0, 250)) {
       const name = String(p?.name || '').trim();
       if (!name) continue;
+      const skuInput = String(p?.sku || '').trim().slice(0, 40);
       const images = Array.isArray(p?.images)
         ? p.images
             .map((item: unknown) => sanitizeImageDataUrl(item))
             .filter((x: string | null): x is string => Boolean(x))
+            .slice(0, 6)
         : [];
-      const newProduct = {
+      const parsedPrice =
+        p?.price === null || p?.price === '' || p?.price === undefined || Number.isNaN(Number(p.price))
+          ? null
+          : Math.max(0, Math.min(10_000_000, Math.round(Number(p.price) * 100) / 100));
+      const parsedCost =
+        p?.costPrice === null || p?.costPrice === '' || p?.costPrice === undefined || Number.isNaN(Number(p.costPrice))
+          ? undefined
+          : Math.max(0, Math.min(10_000_000, Math.round(Number(p.costPrice) * 100) / 100));
+      const parsedStock =
+        p?.stockQty === null || p?.stockQty === '' || p?.stockQty === undefined || Number.isNaN(Number(p.stockQty))
+          ? undefined
+          : Math.max(0, Math.min(1_000_000, Math.round(Number(p.stockQty))));
+      const availability =
+        p?.availability === 'out_of_stock' ||
+        p?.availability === 'low_stock' ||
+        p?.availability === 'preorder'
+          ? p.availability
+          : parsedStock === 0
+            ? ('out_of_stock' as const)
+            : parsedStock !== undefined && parsedStock <= 5
+              ? ('low_stock' as const)
+              : ('in_stock' as const);
+
+      const existingMatch =
+        (skuInput && bySku.get(skuInput.toLowerCase())) ||
+        byName.get(normalizeProductKey(name));
+
+      if (existingMatch && duplicateMode === 'skip') {
+        skippedCount += 1;
+        continue;
+      }
+
+      if (existingMatch && duplicateMode === 'update') {
+        if (parsedPrice !== null) existingMatch.price = parsedPrice;
+        if (parsedCost !== undefined) existingMatch.costPrice = parsedCost;
+        if (parsedStock !== undefined) existingMatch.stockQty = parsedStock;
+        existingMatch.availability = availability;
+        const nextDesc = String(p?.description || '').trim();
+        if (nextDesc) existingMatch.description = nextDesc.slice(0, 900);
+        const nextCat = String(p?.category || '').trim();
+        if (nextCat && nextCat !== 'عام' && nextCat !== 'General') {
+          existingMatch.category = nextCat.slice(0, 80);
+        }
+        if (images.length > 0) existingMatch.images = images;
+        if (Array.isArray(p?.variations) && p.variations.length > 0) {
+          existingMatch.variations = p.variations
+            .map((v: unknown) => String(v).trim())
+            .filter(Boolean)
+            .slice(0, 12);
+        }
+        updatedCount += 1;
+        continue;
+      }
+
+      const newProduct: StoreProject['products'][number] = {
         id: `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         name: name.slice(0, 140),
         description: String(p?.description || '').slice(0, 900),
-        price:
-          p?.price === null || p?.price === '' || p?.price === undefined || Number.isNaN(Number(p.price))
-            ? null
-            : Math.max(0, Number(p.price)),
+        price: parsedPrice,
+        ...(parsedCost !== undefined ? { costPrice: parsedCost } : {}),
+        ...(parsedStock !== undefined ? { stockQty: parsedStock } : {}),
         currency: project.currency,
-        category: String(p?.category || 'General').slice(0, 80),
-        sku: String(p?.sku || `CSV-${project.products.length + created.length + 101}`).slice(0, 40),
-        availability: 'in_stock' as const,
+        category: String(p?.category || 'عام').slice(0, 80),
+        sku: skuInput || `IMP-${project.products.length + created.length + 101}`,
+        availability,
         images: images.length > 0 ? images : project.pages.heroImage ? [project.pages.heroImage] : [],
         variations: Array.isArray(p?.variations)
-          ? p.variations.map((v: unknown) => String(v).trim()).filter(Boolean).slice(0, 10)
+          ? p.variations.map((v: unknown) => String(v).trim()).filter(Boolean).slice(0, 12)
           : [],
       };
       project.products.push(newProduct);
       created.push(newProduct);
+      byName.set(normalizeProductKey(newProduct.name), newProduct);
+      if (newProduct.sku) bySku.set(newProduct.sku.toLowerCase(), newProduct);
     }
-    if (created.length === 0) {
+
+    if (created.length === 0 && updatedCount === 0 && skippedCount === 0) {
       return res.status(400).json({ error: 'Could not import any products — check product names.' });
     }
     project.updatedAt = new Date().toISOString();
     persist();
-    return res.status(201).json({ addedCount: created.length, products: created, project });
+    return res.status(created.length > 0 ? 201 : 200).json({
+      addedCount: created.length,
+      updatedCount,
+      skippedCount,
+      products: created,
+      project,
+    });
+  });
+
+  // Safe SSRF-guarded live catalog preview import from public Shopify / WooCommerce URLs
+  app.post('/api/projects/:id/import-from-url', async (req, res) => {
+    const project = db.projects.find((p) => p.id === req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+
+    const platform = req.body?.platform === 'woocommerce' ? 'woocommerce' : 'shopify';
+    const check = validateImportStoreUrl(String(req.body?.storeUrl || ''));
+    if (!check.ok) {
+      return res.status(400).json({ error: check.errorAr, errorEn: check.errorEn });
+    }
+
+    const hostname = new URL(check.origin).hostname;
+    try {
+      const addresses = await dns.lookup(hostname, { all: true });
+      if (!addresses.length) {
+        return res.status(400).json({
+          error: 'تعذّر الوصول إلى نطاق المتجر. تأكد من الرابط أو ارفع ملف CSV/Excel.',
+        });
+      }
+      for (const addr of addresses) {
+        if (addr.family === 4 && isPrivateOrReservedIpv4(addr.address)) {
+          return res.status(400).json({ error: 'هذا الرابط غير مسموح بالاتصال به لأسباب أمنية.' });
+        }
+        if (addr.family === 6) {
+          const low = addr.address.toLowerCase();
+          if (low === '::1' || low.startsWith('fc') || low.startsWith('fd') || low.startsWith('fe80:')) {
+            return res.status(400).json({ error: 'هذا الرابط غير مسموح بالاتصال به لأسباب أمنية.' });
+          }
+        }
+      }
+    } catch {
+      return res.status(400).json({
+        error: 'تعذّر التحقق من رابط المتجر. تأكد من كتابته بشكل صحيح أو ارفع ملف CSV/Excel.',
+      });
+    }
+
+    const endpoint =
+      platform === 'shopify'
+        ? `${check.origin}/products.json?limit=100`
+        : `${check.origin}/wp-json/wc/store/v1/products?per_page=100`;
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'SwiftStoreCatalogImporter/1.0',
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (!response.ok) {
+        return res.status(422).json({
+          error:
+            platform === 'shopify'
+              ? 'تعذّر قراءة المنتجات تلقائيًا (قد يكون المتجر مغلق بكلمة مرور). صدّر ملف CSV من Shopify وارفعه هنا.'
+              : 'تعذّر قراءة واجهة WooCommerce العامة لهذا المتجر. صدّر ملف CSV من لوحة ووردبريس وارفعه هنا.',
+        });
+      }
+
+      const contentLen = Number(response.headers.get('content-length') || 0);
+      if (contentLen > 5_000_000) {
+        return res.status(413).json({ error: 'حجم الكتالوج كبير جدًا. استخدم ملف CSV/Excel للاستيراد.' });
+      }
+      const rawText = await response.text();
+      if (rawText.length > 5_000_000) {
+        return res.status(413).json({ error: 'حجم الكتالوج كبير جدًا. استخدم ملف CSV/Excel للاستيراد.' });
+      }
+
+      let jsonPayload: unknown;
+      try {
+        jsonPayload = JSON.parse(rawText);
+      } catch {
+        return res.status(422).json({
+          error: 'الرابط لم يُرجع بيانات منتجات بصيغة JSON صالحة. صدّر ملف CSV وارفعه مباشرة.',
+        });
+      }
+
+      const drafts =
+        platform === 'shopify'
+          ? parseShopifyJsonCatalog(jsonPayload, project.products)
+          : parseWooCommerceStoreApiCatalog(jsonPayload, project.products);
+
+      if (drafts.length === 0) {
+        return res.status(404).json({
+          error: 'لم يتم العثور على منتجات متاحة للعامة على هذا الرابط. جرب رفع ملف CSV/Excel.',
+        });
+      }
+
+      return res.json({ platform, count: drafts.length, products: drafts });
+    } catch {
+      return res.status(502).json({
+        error: 'تعذّر الاتصال بالمتجر حاليًا (انتهت المهلة أو الاتصال محجوب). يمكنك رفع ملف CSV/Excel بدلًا من ذلك.',
+      });
+    }
   });
 
   // Update store commerce configuration (shipping, coupons, pixels, domain, branding)
@@ -2126,11 +2317,45 @@ async function startServer() {
     res.json({
       projects: db.projects,
       leads: db.leads,
+      orders: db.orders,
       aiLogs: db.aiLogs,
       users: db.users,
       settings: db.settings,
       adminConfigured: isAdminConfigured(),
     });
+  });
+
+  app.post('/api/admin/customers', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const name = String(req.body?.name || '').trim().slice(0, 120);
+    const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 160);
+    const phone = String(req.body?.phone || '').trim().slice(0, 40);
+    const company = String(req.body?.company || '').trim().slice(0, 120);
+    if (!name || !isValidEmail(email) || normalizePhoneForMatch(phone).length < 8) {
+      return res.status(400).json({
+        error: 'Please enter name, valid email address, and phone number.',
+      });
+    }
+    const existing = db.users.find((u) => u.email.toLowerCase() === email);
+    if (existing) {
+      existing.name = name;
+      existing.phone = phone;
+      if (company) existing.company = company;
+      persist();
+      return res.json({ user: existing, updated: true });
+    }
+    const newUser: WorkspaceUser = {
+      id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      email,
+      phone,
+      company: company || name,
+      role: 'client',
+      createdAt: new Date().toISOString(),
+    };
+    db.users.unshift(newUser);
+    persist();
+    return res.status(201).json({ user: newUser, updated: false });
   });
 
   app.patch('/api/admin/leads/:id', (req, res) => {

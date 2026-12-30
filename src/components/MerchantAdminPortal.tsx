@@ -41,6 +41,7 @@ import {
   Target,
   Trash2,
   TrendingUp,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
@@ -63,6 +64,7 @@ import {
   sanitizeSubdomainSlug,
   summarizeCatalogTaxonomy,
 } from '../utils/merchantPortal';
+import { DataImportPanel } from './DataImportPanel';
 import { SafeImage } from './SafeImage';
 import { StoreAddonsTab } from './StoreAddonsTab';
 import { ThemeCodeEditor } from './ThemeCodeEditor';
@@ -91,7 +93,8 @@ export type MerchantAdminTab =
   | 'brands'
   | 'variants'
   | 'addons'
-  | 'settings';
+  | 'settings'
+  | 'data_import';
 
 interface MerchantAdminPortalProps {
   project: StoreProject;
@@ -129,6 +132,7 @@ const VALID_TABS: Set<string> = new Set([
   'variants',
   'addons',
   'settings',
+  'data_import',
 ]);
 
 export function MerchantAdminPortal({
@@ -719,7 +723,18 @@ export function MerchantAdminPortal({
                     className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#334155] hover:bg-[#F6F7FB]"
                   >
                     <ArrowRight className={`w-3.5 h-3.5 text-[#64748B] ${isAr ? '' : 'rotate-180'}`} />
-                    {isAr ? 'العودة للمنصة' : 'Back to Workspace'}
+                    {isAr ? 'لوحة المشاريع' : 'Projects Dashboard'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSwitcherOpen(false);
+                      onNavigate({ page: 'landing' });
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#0B1120] hover:bg-[#F6F7FB]"
+                  >
+                    <Home className="w-3.5 h-3.5 text-[#2563EB]" />
+                    {isAr ? 'العودة للمنصة' : 'Back to Platform'}
                   </button>
                 </div>
               </div>
@@ -765,10 +780,16 @@ export function MerchantAdminPortal({
               <Menu className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-1.5 text-xs text-[#64748B] truncate">
-              <button type="button" onClick={() => goTab('products')} className="hover:text-[#0B1120]">
+              <button
+                type="button"
+                onClick={() => goTab(tab === 'data_import' ? 'settings' : 'products')}
+                className="hover:text-[#0B1120]"
+              >
                 {tab === 'products_new' || tab === 'products'
                   ? (isAr ? 'المنتجات' : 'Products')
-                  : (isAr ? 'لوحة المتجر' : 'Store Admin')}
+                  : tab === 'data_import'
+                    ? (isAr ? 'الإعدادات' : 'Settings')
+                    : (isAr ? 'لوحة المتجر' : 'Store Admin')}
               </button>
               <ChevronLeft className={`w-3.5 h-3.5 shrink-0 ${isAr ? '' : 'rotate-180'}`} />
               <span className="font-bold text-[#0B1120] truncate">
@@ -778,7 +799,9 @@ export function MerchantAdminPortal({
                     ? (isAr ? 'الرئيسية' : 'Overview')
                     : tab === 'settings'
                       ? (isAr ? 'الإعدادات والدومين الفرعي' : 'Settings & Subdomain')
-                      : navGroups.flatMap((g) => g.items).find((i) => i.id === tab)?.label || tab}
+                      : tab === 'data_import'
+                        ? (isAr ? 'استيراد البيانات' : 'Data Import')
+                        : navGroups.flatMap((g) => g.items).find((i) => i.id === tab)?.label || tab}
               </span>
             </div>
           </div>
@@ -786,9 +809,17 @@ export function MerchantAdminPortal({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => onNavigate({ page: 'landing' })}
+              className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#0B1120] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            >
+              <Home className="w-3.5 h-3.5 shrink-0" />
+              <span>{isAr ? 'العودة للمنصة' : 'Back to Platform'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => copyText('top-sub', subdomainUrl)}
               dir="ltr"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[11px] font-bold text-[#2563EB] hover:bg-[#E0E7FF]"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[11px] font-bold text-[#2563EB] hover:bg-[#E0E7FF]"
             >
               <Globe className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate max-w-[200px]">{project.preview.slug}.{rootDomain}</span>
@@ -797,7 +828,7 @@ export function MerchantAdminPortal({
             <button
               type="button"
               onClick={() => onNavigate({ page: 'preview', slug: project.preview.slug })}
-              className="px-3 py-1.5 rounded-lg bg-[#0B1120] text-white text-xs font-bold inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-[#0B1120] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Eye className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{isAr ? 'معاينة' : 'Preview'}</span>
@@ -1387,14 +1418,24 @@ export function MerchantAdminPortal({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-extrabold text-[#0B1120]">{isAr ? 'المنتجات' : 'Products'}</h1>
-                <button
-                  type="button"
-                  onClick={() => goTab('products_new')}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4" />
-                  {isAr ? 'إضافة منتج' : 'Add Product'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => goTab('data_import')}
+                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0B1120] text-xs font-extrabold inline-flex items-center gap-1.5"
+                  >
+                    <Upload className="w-4 h-4 text-[#2563EB]" />
+                    {isAr ? 'استيراد Excel / CSV' : 'Import Excel / CSV'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goTab('products_new')}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {isAr ? 'إضافة منتج' : 'Add Product'}
+                  </button>
+                </div>
               </div>
               <input
                 type="search"
@@ -1797,64 +1838,129 @@ export function MerchantAdminPortal({
             </div>
           )}
 
-          {/* === TAB: SETTINGS & SUBDOMAIN DNS === */}
-          {tab === 'settings' && (
+          {/* === TAB: SETTINGS & SUBDOMAIN DNS / DATA IMPORT === */}
+          {(tab === 'settings' || tab === 'data_import') && (
             <div className="space-y-4">
-              <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {isAr ? 'الإعدادات والدومين الفرعي' : 'Settings & Subdomain'}
-              </h1>
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#334155]">
-                    {isAr ? 'الدومين الفرعي لمتجرك (Subdomain)' : 'Store Subdomain'}
-                  </span>
-                  <div dir="ltr" className="flex items-center border border-[#CBD5E1] rounded-xl overflow-hidden">
-                    <input
-                      value={slugInput}
-                      onChange={(e) => setSlugInput(sanitizeSubdomainSlug(e.target.value))}
-                      className="flex-1 px-3.5 py-2.5 text-sm font-bold text-start focus:outline-none"
-                    />
-                    <span className="px-3 py-2.5 bg-[#F8FAFC] border-s border-[#E2E8F0] text-xs font-bold text-[#475569]">
-                      .{rootDomain}
-                    </span>
-                  </div>
-                </label>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-extrabold text-[#0B1120]">
+                  {tab === 'data_import'
+                    ? isAr ? 'الإعدادات ‹ استيراد البيانات' : 'Settings › Data Import'
+                    : isAr ? 'الإعدادات والدومين الفرعي' : 'Settings & Subdomain'}
+                </h1>
 
-                <div className="p-4 rounded-xl bg-[#0B1120] text-white space-y-2 text-xs">
-                  <p className="font-bold text-[#93C5FD]">
-                    {isAr ? 'إعداد Wildcard Subdomain على Vercel / Cloudflare / Hostinger' : 'Wildcard Subdomain DNS Setup'}
-                  </p>
-                  <p dir="ltr" className="text-start font-mono text-emerald-300">
-                    Type: CNAME | Name: * | Value: cname.vercel-dns.com
-                  </p>
-                  <p className="text-[#CBD5E1] leading-relaxed">
-                    {isAr
-                      ? `بعد ربط الـ Wildcard، أي متجر جديد هياخد رابط مستقل تلقائياً زي ${subdomainUrl} ولوحة إدارته الكاملة على ${adminPortalUrl}.`
-                      : `Once wildcard DNS points to the app, every new store opens directly at ${subdomainUrl} with its admin panel at ${adminPortalUrl}.`}
-                  </p>
+                <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E8F0] rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => goTab('settings')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                      tab === 'settings'
+                        ? 'bg-[#0B1120] text-white'
+                        : 'text-[#475569] hover:text-[#0B1120]'
+                    }`}
+                  >
+                    {isAr ? 'الإعدادات والدومين' : 'General & Domain'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goTab('data_import')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
+                      tab === 'data_import'
+                        ? 'bg-[#0B1120] text-white'
+                        : 'text-[#475569] hover:text-[#0B1120]'
+                    }`}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    {isAr ? 'استيراد البيانات' : 'Data Import'}
+                  </button>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="block space-y-1">
-                    <span className="text-xs font-bold text-[#334155]">{isAr ? 'رقم واتساب المتجر' : 'Store WhatsApp'}</span>
-                    <input dir="ltr" value={whatsappInput} onChange={(e) => setWhatsappInput(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start" />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="text-xs font-bold text-[#334155]">{isAr ? 'أيام الاسترجاع' : 'Return Days'}</span>
-                    <input type="number" min={1} max={60} value={returnDays} onChange={(e) => setReturnDays(Number(e.target.value) || 14)} className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl" />
-                  </label>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={savingSettings}
-                  onClick={() => void saveProjectAndCommerce()}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold inline-flex items-center gap-1.5"
-                >
-                  <Save className="w-4 h-4" />
-                  {isAr ? 'حفظ الإعدادات والدومين' : 'Save Settings & Subdomain'}
-                </button>
               </div>
+
+              {tab === 'data_import' ? (
+                <DataImportPanel
+                  project={project}
+                  lang={lang}
+                  onUpdateProject={onUpdateProject}
+                  onOpenProducts={() => goTab('products')}
+                  onToast={flashToast}
+                />
+              ) : (
+                <div className="space-y-4">
+                  {/* Quick Migration Card */}
+                  <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-extrabold text-[#0B1120]">
+                        {isAr ? 'عايز تنقل متجرك من منصة تانية؟' : 'Migrating from another platform?'}
+                      </p>
+                      <p className="text-xs text-[#334155]">
+                        {isAr
+                          ? 'انقل منتجاتك مباشرة من Shopify أو WooCommerce أو Easy Orders أو Wuilt أو ملف Excel / CSV.'
+                          : 'Import directly from Shopify, WooCommerce, Easy Orders, Wuilt, or Excel/CSV.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => goTab('data_import')}
+                      className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      {isAr ? 'استيراد البيانات' : 'Open Data Import'}
+                    </button>
+                  </div>
+
+                  <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-bold text-[#334155]">
+                        {isAr ? 'الدومين الفرعي لمتجرك (Subdomain)' : 'Store Subdomain'}
+                      </span>
+                      <div dir="ltr" className="flex items-center border border-[#CBD5E1] rounded-xl overflow-hidden">
+                        <input
+                          value={slugInput}
+                          onChange={(e) => setSlugInput(sanitizeSubdomainSlug(e.target.value))}
+                          className="flex-1 px-3.5 py-2.5 text-sm font-bold text-start focus:outline-none"
+                        />
+                        <span className="px-3 py-2.5 bg-[#F8FAFC] border-s border-[#E2E8F0] text-xs font-bold text-[#475569]">
+                          .{rootDomain}
+                        </span>
+                      </div>
+                    </label>
+
+                    <div className="p-4 rounded-xl bg-[#0B1120] text-white space-y-2 text-xs">
+                      <p className="font-bold text-[#93C5FD]">
+                        {isAr ? 'إعداد Wildcard Subdomain على Vercel / Cloudflare / Hostinger' : 'Wildcard Subdomain DNS Setup'}
+                      </p>
+                      <p dir="ltr" className="text-start font-mono text-emerald-300">
+                        Type: CNAME | Name: * | Value: cname.vercel-dns.com
+                      </p>
+                      <p className="text-[#CBD5E1] leading-relaxed">
+                        {isAr
+                          ? `بعد ربط الـ Wildcard، أي متجر جديد هياخد رابط مستقل تلقائياً زي ${subdomainUrl} ولوحة إدارته الكاملة على ${adminPortalUrl}.`
+                          : `Once wildcard DNS points to the app, every new store opens directly at ${subdomainUrl} with its admin panel at ${adminPortalUrl}.`}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <label className="block space-y-1">
+                        <span className="text-xs font-bold text-[#334155]">{isAr ? 'رقم واتساب المتجر' : 'Store WhatsApp'}</span>
+                        <input dir="ltr" value={whatsappInput} onChange={(e) => setWhatsappInput(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start" />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-xs font-bold text-[#334155]">{isAr ? 'أيام الاسترجاع' : 'Return Days'}</span>
+                        <input type="number" min={1} max={60} value={returnDays} onChange={(e) => setReturnDays(Number(e.target.value) || 14)} className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl" />
+                      </label>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={savingSettings}
+                      onClick={() => void saveProjectAndCommerce()}
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <Save className="w-4 h-4" />
+                      {isAr ? 'حفظ الإعدادات والدومين' : 'Save Settings & Subdomain'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>

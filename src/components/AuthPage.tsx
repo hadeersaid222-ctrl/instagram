@@ -14,6 +14,7 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
   const isAr = lang === 'ar';
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,7 +26,8 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
     setLoading(true);
     try {
       const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const body = mode === 'register' ? { name, company, email, password } : { email, password };
+      const body =
+        mode === 'register' ? { name, company, phone, email, password } : { email, password };
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -114,6 +116,21 @@ export function AuthPage({ lang = 'ar', mode, onNavigate, onAuthenticated }: Aut
                     onChange={(e) => setCompany(e.target.value)}
                     placeholder={isAr ? 'اختياري' : ''}
                     className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="auth-phone" className="block text-xs font-medium text-[#334155] mb-1">
+                    {isAr ? 'رقم الهاتف / واتساب' : 'Phone / WhatsApp Number'}
+                  </label>
+                  <input
+                    id="auth-phone"
+                    type="tel"
+                    dir="ltr"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="01012345678"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-lg text-start focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
               </>

@@ -532,6 +532,7 @@ export interface WorkspaceUser {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   role: 'admin' | 'client';
   company: string;
   createdAt: string;
@@ -545,6 +546,7 @@ export interface PublicAppState {
 export interface AdminAppState {
   projects: StoreProject[];
   leads: Lead[];
+  orders?: StoreOrder[];
   aiLogs: AiGenerationLog[];
   users: WorkspaceUser[];
   settings: AgencySettings;

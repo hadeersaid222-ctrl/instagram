@@ -1,5 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ExternalLink, Lock, LogOut, MessageCircle, RefreshCw, ShieldCheck } from 'lucide-react';
+import {
+  Download,
+  ExternalLink,
+  Lock,
+  LogOut,
+  Mail,
+  MessageCircle,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import type {
   AdminAppState,
   AppLanguage,
@@ -9,9 +21,24 @@ import type {
   StoreProject,
   TemplateId,
 } from '../types/store';
-import { LEAD_STATUS_OPTIONS, TEMPLATE_META, computeAgencyKpis, computePilotMetrics } from '../utils/storeLogic';
+import {
+  LEAD_STATUS_OPTIONS,
+  TEMPLATE_META,
+  buildWhatsAppHref,
+  computeAgencyKpis,
+  computePilotMetrics,
+  isValidEmail,
+} from '../utils/storeLogic';
 import { LEAD_STATUS_AR, PROJECT_STATUS_AR, TEMPLATE_META_AR } from '../utils/arabicLocale';
 import { formatLastViewed } from '../utils/outreach';
+import {
+  buildCustomersCsv,
+  buildLeadsCsv,
+  buildUnifiedCustomerBase,
+  computeCustomerBaseStats,
+  filterCustomerBase,
+  type CustomerSource,
+} from '../utils/customerBase';
 import { OutreachModal } from './OutreachModal';
 import { AdminMarketplacePanel } from './AdminMarketplacePanel';
 
@@ -47,8 +74,20 @@ export function AdminDashboard({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [leadFilter, setLeadFilter] = useState<'all' | LeadStatus>('all');
+  const [leadSearch, setLeadSearch] = useState('');
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [noteInput, setNoteInput] = useState('');
+
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [customerSourceFilter, setCustomerSourceFilter] = useState<'all' | CustomerSource>('all');
+  const [showAddCustomer, setShowAddCustomer] = useState(false);
+  const [newCustName, setNewCustName] = useState('');
+  const [newCustPhone, setNewCustPhone] = useState('');
+  const [newCustEmail, setNewCustEmail] = useState('');
+  const [newCustCompany, setNewCustCompany] = useState('');
+  const [newCustError, setNewCustError] = useState('');
+  const [newCustSaving, setNewCustSaving] = useState(false);
+  const [customerFeedback, setCustomerFeedback] = useState('');
 
   const [settingsAgencyName, setSettingsAgencyName] = useState('Swift Mynd');
   const [settingsPreviewDomain, setSettingsPreviewDomain] = useState('preview.swiftmynd.com');
@@ -220,6 +259,76 @@ export function AdminDashboard({
   const leadStatusLabel = (status: string) =>
     isAr ? LEAD_STATUS_AR[status] || status : status.replace('_', ' ');
 
+  const triggerCsvDownload = (csvContent: string, filename: string) => {
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleAddCustomer = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!adminToken) return;
+    setNewCustError('');
+    setCustomerFeedback('');
+    setNewCustSaving(true);
+    try {
+      const res = await fetch('/api/admin/customers', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          name: newCustName,
+          phone: newCustPhone,
+          email: newCustEmail,
+          company: newCustCompany,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setNewCustError(
+          data.error || (isAr ? 'راجع الاسم ورقم الهاتف والبريد الإلكتروني.' : 'Check name, phone, and email.')
+        );
+        return;
+      }
+      setState((prev) => {
+        if (!prev) return prev;
+        const exists = prev.users.some((u) => u.id === data.user.id);
+        return {
+          ...prev,
+          users: exists
+            ? prev.users.map((u) => (u.id === data.user.id ? data.user : u))
+            : [data.user, ...prev.users],
+        };
+      });
+      setCustomerFeedback(
+        isAr
+          ? data.updated
+            ? 'تم تحديث بيانات العميل في قاعدة العملاء بنجاح.'
+            : 'تمت إضافة العميل إلى قاعدة العملاء وحفظه بنجاح.'
+          : data.updated
+            ? 'Customer record updated.'
+            : 'Customer added to the database.'
+      );
+      setNewCustName('');
+      setNewCustPhone('');
+      setNewCustEmail('');
+      setNewCustCompany('');
+      setShowAddCustomer(false);
+    } catch {
+      setNewCustError(isAr ? 'مشكلة في الاتصال بالسيرفر.' : 'Network error.');
+    } finally {
+      setNewCustSaving(false);
+    }
+  };
+
   // Inline first-run Admin claim / login gate
   if (!adminToken) {
     return (
@@ -311,7 +420,20 @@ export function AdminDashboard({
 
   const kpis = computeAgencyKpis(state.projects, state.leads);
   const pilot = computePilotMetrics(state.projects, state.leads, 10);
-  const filteredLeads = state.leads.filter((l) => leadFilter === 'all' || l.status === leadFilter);
+  const customerBase = buildUnifiedCustomerBase(state.users, state.leads, state.orders || []);
+  const customerStats = computeCustomerBaseStats(customerBase);
+  const filteredCustomers = filterCustomerBase(customerBase, customerSearch, customerSourceFilter);
+  const normalizedLeadSearch = leadSearch.trim().toLowerCase();
+  const filteredLeads = state.leads.filter((l) => {
+    if (leadFilter !== 'all' && l.status !== leadFilter) return false;
+    if (!normalizedLeadSearch) return true;
+    return (
+      l.name.toLowerCase().includes(normalizedLeadSearch) ||
+      l.brandName.toLowerCase().includes(normalizedLeadSearch) ||
+      l.email.toLowerCase().includes(normalizedLeadSearch) ||
+      l.phone.toLowerCase().includes(normalizedLeadSearch)
+    );
+  });
 
   const templateCounts = (Object.keys(TEMPLATE_META) as TemplateId[]).map((id) => ({
     id,
@@ -356,7 +478,7 @@ export function AdminDashboard({
       <div className="flex flex-wrap gap-1.5 border-b border-[#E2E8F0] pb-3" role="tablist">
         {([
           { id: 'overview', label: isAr ? 'نظرة عامة' : 'Overview' },
-          { id: 'clients', label: isAr ? 'العملاء' : 'Clients' },
+          { id: 'clients', label: isAr ? `قاعدة العملاء (${customerBase.length})` : `Customer Base (${customerBase.length})` },
           { id: 'projects', label: isAr ? 'المشاريع' : 'Projects' },
           { id: 'leads', label: isAr ? `طلبات العملاء (${state.leads.length})` : `Leads (${state.leads.length})` },
           { id: 'analytics', label: isAr ? 'الإحصائيات والذكاء الاصطناعي' : 'AI & Analytics' },
@@ -499,38 +621,280 @@ export function AdminDashboard({
         </div>
       )}
 
-      {/* CLIENTS */}
+      {/* UNIFIED CUSTOMER DATABASE */}
       {tab === 'clients' && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
-              <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-xs font-semibold text-[#334155]">
-                <tr>
-                  <th className="px-5 py-3.5 text-start">{isAr ? 'اسم العميل' : 'Client Name'}</th>
-                  <th className="px-4 py-3.5 text-start">{isAr ? 'الشركة / البراند' : 'Company'}</th>
-                  <th className="px-4 py-3.5 text-start">{isAr ? 'الإيميل' : 'Email'}</th>
-                  <th className="px-4 py-3.5 text-start">{isAr ? 'الدور' : 'Role'}</th>
-                  <th className="px-5 py-3.5 text-end">{isAr ? 'تاريخ الانضمام' : 'Joined'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                {state.users.map((u) => (
-                  <tr key={u.id}>
-                    <td className="px-5 py-3.5 font-semibold text-[#0B1120]">{u.name}</td>
-                    <td className="px-4 py-3.5 text-[#334155]">{u.company}</td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[#334155]">
-                      <span dir="ltr" className="inline-block">{u.email}</span>
-                    </td>
-                    <td className="px-4 py-3.5 text-xs text-[#334155]">
-                      {isAr ? (u.role === 'admin' ? 'أدمن' : 'عميل') : u.role}
-                    </td>
-                    <td className="px-5 py-3.5 text-end font-mono text-xs text-[#64748B]">
-                      {new Date(u.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}
-                    </td>
-                  </tr>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { label: isAr ? 'إجمالي قاعدة العملاء' : 'Total Records', value: customerStats.total },
+              { label: isAr ? 'حسابات مسجلة' : 'Registered Accounts', value: customerStats.accounts },
+              { label: isAr ? 'طلبات تواصل ومهتمين' : 'Inquiry Leads', value: customerStats.leads },
+              { label: isAr ? 'مشترين من المتاجر' : 'Store Buyers', value: customerStats.buyers },
+            ].map((s) => (
+              <div key={s.label} className="bg-white border border-[#E2E8F0] rounded-2xl p-4">
+                <p className="text-xs font-medium text-[#64748B]">{s.label}</p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#0B1120] mt-1">{s.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 text-[#64748B] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+                <input
+                  type="text"
+                  value={customerSearch}
+                  onChange={(e) => setCustomerSearch(e.target.value)}
+                  placeholder={isAr ? 'ابحث بالاسم، رقم التليفون، الإيميل، أو البراند...' : 'Search name, phone, email, or brand...'}
+                  className="w-full ps-9 pe-3 py-2 text-xs border border-[#CBD5E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewCustError('');
+                    setShowAddCustomer((v) => !v);
+                  }}
+                  className="px-3.5 py-2 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] rounded-xl inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  {showAddCustomer ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  {isAr ? (showAddCustomer ? 'إلغاء' : 'إضافة عميل') : showAddCustomer ? 'Cancel' : 'Add Customer'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerCsvDownload(buildCustomersCsv(filteredCustomers, lang), 'swift-store-customers.csv')}
+                  className="px-3.5 py-2 text-xs font-semibold text-[#0B1120] bg-[#F6F7FB] border border-[#CBD5E1] hover:bg-[#EEF2F7] rounded-xl inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {isAr ? 'تصدير Excel (CSV)' : 'Export CSV'}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {([
+                  { id: 'all', label: isAr ? `الكل (${customerBase.length})` : `All (${customerBase.length})` },
+                  { id: 'account', label: isAr ? 'حسابات مسجلة' : 'Accounts' },
+                  { id: 'lead', label: isAr ? 'طلبات تواصل' : 'Leads' },
+                  { id: 'order', label: isAr ? 'مشترين' : 'Buyers' },
+                ] as const).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setCustomerSourceFilter(f.id)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg ${
+                      customerSourceFilter === f.id
+                        ? 'bg-[#0B1120] text-white'
+                        : 'bg-[#F6F7FB] border border-[#E2E8F0] text-[#334155] hover:bg-[#EEF2F7]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
                 ))}
-              </tbody>
-            </table>
+              </div>
+              <p className="text-[11px] text-[#64748B]">
+                {isAr
+                  ? 'بيتم تجميع الاسم ورقم التليفون والإيميل تلقائيًا من الحسابات والطلبات والمبيعات.'
+                  : 'Automatically merges Name, Phone, and Email from accounts, leads, and orders.'}
+              </p>
+            </div>
+
+            {customerFeedback && (
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                {customerFeedback}
+              </div>
+            )}
+
+            {showAddCustomer && (
+              <form onSubmit={handleAddCustomer} className="p-4 rounded-xl bg-[#F6F7FB] border border-[#E2E8F0] space-y-3">
+                <p className="text-xs font-bold text-[#0B1120]">
+                  {isAr ? 'إضافة عميل جديد لقاعدة البيانات' : 'Add Customer to Database'}
+                </p>
+                {newCustError && (
+                  <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">{newCustError}</div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label htmlFor="nc-name" className="block text-[11px] font-medium text-[#334155] mb-1">
+                      {isAr ? 'الاسم بالكامل *' : 'Full Name *'}
+                    </label>
+                    <input
+                      id="nc-name"
+                      type="text"
+                      required
+                      value={newCustName}
+                      onChange={(e) => setNewCustName(e.target.value)}
+                      placeholder={isAr ? 'أحمد محمود' : 'Ahmed Mahmoud'}
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="nc-phone" className="block text-[11px] font-medium text-[#334155] mb-1">
+                      {isAr ? 'رقم التليفون / واتساب *' : 'Phone / WhatsApp *'}
+                    </label>
+                    <input
+                      id="nc-phone"
+                      type="tel"
+                      dir="ltr"
+                      required
+                      value={newCustPhone}
+                      onChange={(e) => setNewCustPhone(e.target.value)}
+                      placeholder="01012345678"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-start"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="nc-email" className="block text-[11px] font-medium text-[#334155] mb-1">
+                      {isAr ? 'البريد الإلكتروني *' : 'Email *'}
+                    </label>
+                    <input
+                      id="nc-email"
+                      type="email"
+                      dir="ltr"
+                      required
+                      value={newCustEmail}
+                      onChange={(e) => setNewCustEmail(e.target.value)}
+                      placeholder="client@brand.com"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-start"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="nc-company" className="block text-[11px] font-medium text-[#334155] mb-1">
+                      {isAr ? 'البراند / الشركة' : 'Brand / Company'}
+                    </label>
+                    <input
+                      id="nc-company"
+                      type="text"
+                      value={newCustCompany}
+                      onChange={(e) => setNewCustCompany(e.target.value)}
+                      placeholder={isAr ? 'اختياري' : 'Optional'}
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={newCustSaving}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-60 rounded-lg"
+                  >
+                    {newCustSaving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : isAr ? 'حفظ العميل' : 'Save Customer'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-start text-sm">
+                <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-xs font-semibold text-[#334155]">
+                  <tr>
+                    <th className="px-5 py-3.5 text-start">{isAr ? 'الاسم' : 'Name'}</th>
+                    <th className="px-4 py-3.5 text-start">{isAr ? 'رقم التليفون' : 'Phone'}</th>
+                    <th className="px-4 py-3.5 text-start">{isAr ? 'البريد الإلكتروني' : 'Email'}</th>
+                    <th className="px-4 py-3.5 text-start">{isAr ? 'البراند / الشركة' : 'Brand / Company'}</th>
+                    <th className="px-4 py-3.5 text-start">{isAr ? 'المصدر' : 'Source'}</th>
+                    <th className="px-5 py-3.5 text-end">{isAr ? 'آخر نشاط' : 'Last Activity'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {filteredCustomers.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-10 text-center text-xs text-[#64748B]">
+                        {isAr ? 'لا توجد نتائج مطابقة للبحث.' : 'No matching customer records found.'}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredCustomers.map((c) => {
+                      const waHref = c.phone
+                        ? buildWhatsAppHref(c.phone, isAr ? `أهلاً ${c.name}، بنكلمك من ${settingsAgencyName}` : `Hi ${c.name}, reaching out from ${settingsAgencyName}`)
+                        : null;
+                      return (
+                        <tr key={c.id} className="hover:bg-[#F6F7FB]/60">
+                          <td className="px-5 py-3.5">
+                            <p className="font-semibold text-[#0B1120]">{c.name}</p>
+                            {c.role === 'admin' && (
+                              <span className="text-[10px] font-semibold text-[#4F46E5]">
+                                {isAr ? 'حساب أدمن' : 'Admin'}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-xs text-[#334155] whitespace-nowrap">
+                            {c.phone ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <span dir="ltr" className="inline-block">{c.phone}</span>
+                                {waHref && (
+                                  <a
+                                    href={waHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={isAr ? `واتساب ${c.name}` : `WhatsApp ${c.name}`}
+                                    className="p-1 text-emerald-700 hover:bg-emerald-50 rounded-md"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                  </a>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[#94A3B8]">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-xs text-[#334155] whitespace-nowrap">
+                            {c.email && isValidEmail(c.email) ? (
+                              <a
+                                href={`mailto:${c.email}`}
+                                className="inline-flex items-center gap-1 hover:text-[#4F46E5]"
+                              >
+                                <span dir="ltr" className="inline-block">{c.email}</span>
+                                <Mail className="w-3 h-3 text-[#94A3B8]" />
+                              </a>
+                            ) : (
+                              <span className="text-[#94A3B8]">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 text-xs text-[#334155]">{c.brandOrCompany || '—'}</td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex flex-wrap gap-1">
+                              {c.sources.map((src) => (
+                                <span
+                                  key={src}
+                                  className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${
+                                    src === 'account'
+                                      ? 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4F46E5]'
+                                      : src === 'lead'
+                                        ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                        : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                  }`}
+                                >
+                                  {isAr
+                                    ? src === 'account'
+                                      ? 'حساب'
+                                      : src === 'lead'
+                                        ? 'طلب'
+                                        : 'مشتري'
+                                    : src === 'account'
+                                      ? 'Account'
+                                      : src === 'lead'
+                                        ? 'Lead'
+                                        : 'Buyer'}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-end font-mono text-xs text-[#64748B] whitespace-nowrap">
+                            {new Date(c.lastActivityAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -621,6 +985,26 @@ export function AdminDashboard({
       {/* LEADS CRM */}
       {tab === 'leads' && (
         <div className="space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-[#64748B] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+              <input
+                type="text"
+                value={leadSearch}
+                onChange={(e) => setLeadSearch(e.target.value)}
+                placeholder={isAr ? 'ابحث في الطلبات بالاسم أو التليفون أو الإيميل...' : 'Search leads by name, phone, or email...'}
+                className="w-full ps-9 pe-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => triggerCsvDownload(buildLeadsCsv(filteredLeads, lang), 'swift-store-leads.csv')}
+              className="px-3.5 py-2 text-xs font-semibold text-[#0B1120] bg-white border border-[#CBD5E1] hover:bg-[#EEF2F7] rounded-xl inline-flex items-center gap-1.5 self-start md:self-auto"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isAr ? 'تصدير الطلبات (CSV)' : 'Export Leads CSV'}
+            </button>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"

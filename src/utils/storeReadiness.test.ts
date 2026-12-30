@@ -8,18 +8,25 @@ import {
 } from './storeReadiness.ts';
 
 describe('Swift Store AI strategy & free lead-magnet helpers', () => {
-  it('defines the 4 Egyptian-market SaaS plans with exact monthly/annual pricing & AI credits', () => {
-    assert.equal(SWIFT_STORE_PLANS.length, 4);
+  it('defines the 3 Egyptian-market SaaS plans (free link, Growth, Scale) with domain options', () => {
+    assert.equal(SWIFT_STORE_PLANS.length, 3);
+    assert.equal(SWIFT_STORE_PLANS[0].id, 'free');
     assert.equal(SWIFT_STORE_PLANS[0].monthlyEgp, 0);
-    assert.equal(SWIFT_STORE_PLANS[1].monthlyEgp, 299);
-    assert.equal(SWIFT_STORE_PLANS[1].annualTotalEgp, 2990);
-    assert.equal(SWIFT_STORE_PLANS[1].aiCreditsMonthly, 30);
-    assert.equal(SWIFT_STORE_PLANS[2].monthlyEgp, 599);
-    assert.equal(SWIFT_STORE_PLANS[2].annualTotalEgp, 5990);
-    assert.equal(SWIFT_STORE_PLANS[2].aiCreditsMonthly, 150);
-    assert.equal(SWIFT_STORE_PLANS[3].monthlyEgp, 1299);
-    assert.equal(SWIFT_STORE_PLANS[3].annualTotalEgp, 12990);
-    assert.equal(SWIFT_STORE_PLANS[3].aiCreditsMonthly, 500);
+    assert.ok(SWIFT_STORE_PLANS[0].featuresAr.some((f) => f.includes('لينك متجر مجاني')));
+
+    assert.equal(SWIFT_STORE_PLANS[1].id, 'growth');
+    assert.equal(SWIFT_STORE_PLANS[1].monthlyEgp, 599);
+    assert.equal(SWIFT_STORE_PLANS[1].annualTotalEgp, 5990);
+    assert.equal(SWIFT_STORE_PLANS[1].aiCreditsMonthly, 150);
+    assert.ok(SWIFT_STORE_PLANS[1].featuresAr.some((f) => f.includes('بالجنيه') && f.includes('دومين')));
+
+    assert.equal(SWIFT_STORE_PLANS[2].id, 'business');
+    assert.equal(SWIFT_STORE_PLANS[2].nameAr, 'باقة التوسّع');
+    assert.equal(SWIFT_STORE_PLANS[2].monthlyEgp, 1299);
+    assert.equal(SWIFT_STORE_PLANS[2].annualTotalEgp, 12990);
+    assert.equal(SWIFT_STORE_PLANS[2].aiCreditsMonthly, 500);
+    assert.ok(SWIFT_STORE_PLANS[2].featuresAr.some((f) => f.includes('بالجنيه') && f.includes('دومين')));
+
     assert.equal(SWIFT_SETUP_SERVICES.length, 4);
   });
 

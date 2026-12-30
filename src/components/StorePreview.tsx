@@ -12,6 +12,7 @@ import {
   Gift,
   Handshake,
   Heart,
+  Home,
   Instagram,
   Layers,
   MessageCircle,
@@ -1356,6 +1357,14 @@ export function StorePreview({
       {/* Sticky Agency Preview Chrome */}
       <div className="sticky top-0 z-40 bg-[#0B1120] text-white border-b border-[#1E293B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: 'landing' })}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white whitespace-nowrap transition-colors"
+          >
+            <Home className="w-3.5 h-3.5 shrink-0" />
+            {isUiAr ? 'العودة للمنصة' : 'Back to Platform'}
+          </button>
           <button
             type="button"
             onClick={() => onNavigate({ page: 'website-builder', projectId: project.id })}
