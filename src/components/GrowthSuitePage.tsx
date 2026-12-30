@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Mic,
   Package,
+  Palette,
   Plus,
   Printer,
   Radio,
@@ -77,6 +78,7 @@ import {
 } from '../utils/salesBoosters';
 import { formatCurrencyPriceLocalized } from '../utils/arabicLocale';
 import { SafeImage } from './SafeImage';
+import { BrandToolkitPanel } from './BrandToolkitPanel';
 
 interface GrowthSuitePageProps {
   project: StoreProject;
@@ -89,6 +91,7 @@ type SuiteTab =
   | 'instagram'
   | 'brand_os'
   | 'retention_sales'
+  | 'brand_toolkit'
   | 'bio'
   | 'protection'
   | 'sales'
@@ -642,6 +645,7 @@ export function GrowthSuitePage({
   const tabs: Array<{ id: SuiteTab; label: string; icon: typeof Instagram }> = [
     { id: 'brand_os', label: isAr ? 'نظام التشغيل (Brand OS)' : 'Brand OS', icon: Radio },
     { id: 'retention_sales', label: isAr ? 'أدوات البيع والإعادة (+8)' : 'Sales & Retention', icon: Gift },
+    { id: 'brand_toolkit', label: isAr ? 'استوديو البراند والأدوات (+12)' : 'Brand & Toolkit', icon: Palette },
     { id: 'instagram', label: isAr ? 'إنستجرام والأوتوميشن' : 'IG & Automation', icon: Instagram },
     { id: 'sales', label: isAr ? 'المبيعات والمواسم والولاء' : 'Seasons & Loyalty', icon: Tag },
     { id: 'bio', label: isAr ? 'صفحة Bio والقطاعات' : 'Bio & Verticals', icon: Smartphone },
@@ -724,6 +728,10 @@ export function GrowthSuitePage({
           </button>
         ))}
       </div>
+
+      {tab === 'brand_toolkit' && (
+        <BrandToolkitPanel project={project} lang={lang} onUpdateProject={onUpdateProject} />
+      )}
 
       {/* TAB 0: Social-to-Brand OS (7 EasyOrders-Killer Engines) */}
       {tab === 'retention_sales' && (

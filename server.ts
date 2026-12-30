@@ -1559,6 +1559,58 @@ async function startServer() {
         body.reorderDays !== undefined && Number.isFinite(Number(body.reorderDays))
           ? Math.max(0, Math.min(365, Math.round(Number(body.reorderDays))))
           : current.reorderDays,
+      stylePresetId:
+        ['minimal', 'swift', 'luxury_dark', 'soft_pastel', 'bold_street'].includes(body.stylePresetId)
+          ? body.stylePresetId
+          : current.stylePresetId,
+      cardRadius:
+        ['8px', '16px', '24px'].includes(body.cardRadius)
+          ? body.cardRadius
+          : current.cardRadius,
+      beforeAfterEnabled:
+        typeof body.beforeAfterEnabled === 'boolean' ? body.beforeAfterEnabled : current.beforeAfterEnabled,
+      beforeImage:
+        typeof body.beforeImage === 'string'
+          ? (sanitizeImageDataUrl(body.beforeImage) || current.beforeImage)
+          : current.beforeImage,
+      afterImage:
+        typeof body.afterImage === 'string'
+          ? (sanitizeImageDataUrl(body.afterImage) || current.afterImage)
+          : current.afterImage,
+      beforeLabelAr:
+        typeof body.beforeLabelAr === 'string' && body.beforeLabelAr.trim()
+          ? body.beforeLabelAr.trim().slice(0, 40)
+          : current.beforeLabelAr,
+      afterLabelAr:
+        typeof body.afterLabelAr === 'string' && body.afterLabelAr.trim()
+          ? body.afterLabelAr.trim().slice(0, 40)
+          : current.afterLabelAr,
+      sizeFinderEnabled:
+        typeof body.sizeFinderEnabled === 'boolean' ? body.sizeFinderEnabled : current.sizeFinderEnabled,
+      wishlistCompareEnabled:
+        typeof body.wishlistCompareEnabled === 'boolean' ? body.wishlistCompareEnabled : current.wishlistCompareEnabled,
+      flashDropEnabled:
+        typeof body.flashDropEnabled === 'boolean' ? body.flashDropEnabled : current.flashDropEnabled,
+      flashDropTitle:
+        typeof body.flashDropTitle === 'string' && body.flashDropTitle.trim()
+          ? body.flashDropTitle.trim().slice(0, 80)
+          : current.flashDropTitle,
+      flashDropDiscountPercent:
+        body.flashDropDiscountPercent !== undefined && Number.isFinite(Number(body.flashDropDiscountPercent))
+          ? Math.min(60, Math.max(5, Math.round(Number(body.flashDropDiscountPercent))))
+          : current.flashDropDiscountPercent,
+      flashDropEndsAt:
+        body.flashDropEndsAt === null
+          ? null
+          : typeof body.flashDropEndsAt === 'string' && body.flashDropEndsAt.trim()
+            ? body.flashDropEndsAt.trim().slice(0, 40)
+            : current.flashDropEndsAt,
+      returnPolicyDays:
+        body.returnPolicyDays !== undefined && Number.isFinite(Number(body.returnPolicyDays))
+          ? Math.min(60, Math.max(1, Math.round(Number(body.returnPolicyDays))))
+          : current.returnPolicyDays,
+      bookingEnabled:
+        typeof body.bookingEnabled === 'boolean' ? body.bookingEnabled : current.bookingEnabled,
     };
     project.updatedAt = new Date().toISOString();
     persist();

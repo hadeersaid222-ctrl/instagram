@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -10,6 +11,7 @@ import {
   ExternalLink,
   Gift,
   Handshake,
+  Heart,
   Instagram,
   Layers,
   MessageCircle,
@@ -18,6 +20,8 @@ import {
   Monitor,
   Package,
   Radio,
+  Ruler,
+  Scale,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -95,6 +99,18 @@ import {
   formatGiftCardValue,
   recommendProductFromQuiz,
 } from '../utils/platformSuite';
+import {
+  buildStructuredWhatsAppOrderText,
+  computeFlashDropRemaining,
+  generateStorePolicies,
+  getDefaultBookingDays,
+  getDefaultBookingSlots,
+  pickComparePair,
+  recommendClothingSize,
+  toggleCompareSelection,
+  toggleWishlistId,
+  type FitPreference,
+} from '../utils/growthToolkit';
 import { SafeImage } from './SafeImage';
 
 interface StorePreviewProps {
@@ -215,6 +231,29 @@ export function StorePreview({
   const [scratchOpen, setScratchOpen] = useState(false);
   const [scratchRevealed, setScratchRevealed] = useState(false);
 
+  // Growth Toolkit (+12) interactive storefront state
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(`swift_wl_${slug}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [policyModalTab, setPolicyModalTab] = useState<'return' | 'shipping' | 'privacy' | null>(null);
+  const [sliderPos, setSliderPos] = useState(50);
+  const [sizeFinderOpen, setSizeFinderOpen] = useState(false);
+  const [sizeHeight, setSizeHeight] = useState(172);
+  const [sizeWeight, setSizeWeight] = useState(72);
+  const [sizeFit, setSizeFit] = useState<FitPreference>('regular');
+  const [contactBookingDay, setContactBookingDay] = useState(() => getDefaultBookingDays()[0]);
+  const [contactBookingTime, setContactBookingTime] = useState(() => getDefaultBookingSlots()[3]);
+
   useEffect(() => {
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
@@ -280,6 +319,22 @@ export function StorePreview({
     }, 1000);
     return () => window.clearInterval(id);
   }, [liveMode]);
+
+  // Persist wishlist per storefront slug in localStorage
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(`swift_wl_${slug}`, JSON.stringify(wishlistIds));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [slug, wishlistIds]);
+
+  // Ticking clock for Flash Drop countdown banner
+  useEffect(() => {
+    if (!commerce.flashDropEnabled || !commerce.flashDropEndsAt) return;
+    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [commerce.flashDropEnabled, commerce.flashDropEndsAt]);
 
   // Debounced Cross-Store Buyer Trust Score check inside checkout
   useEffect(() => {
@@ -705,6 +760,31 @@ export function StorePreview({
       project.analysis.brandName,
       isSiteAr
     );
+    const structuredText = buildStructuredWhatsAppOrderText({
+      brandName: project.analysis.brandName,
+      orderCode: order.orderCode,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      governorate: order.governorate,
+      address: order.address,
+      items: order.items.map((it) => ({
+        name: it.name,
+        qty: it.qty,
+        unitPrice: it.unitPrice,
+        variation: it.variant,
+      })),
+      subtotal: order.subtotal,
+      shippingFee: order.shippingFee,
+      discountAmount: order.discountAmount,
+      total: order.total,
+      currency: order.currency,
+      bookingSlot: `${contactBookingDay} — ${contactBookingTime}`,
+      notes: order.notes,
+    });
+    const cleanWaDigits = (project.pages.whatsappNumber || project.pages.contactPhone || '').replace(/[^\d]/g, '');
+    const structuredWaUrl = cleanWaDigits
+      ? `https://wa.me/${cleanWaDigits}?text=${encodeURIComponent(structuredText)}`
+      : waUrl;
     return (
       <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-3 text-center">
         <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
@@ -733,15 +813,15 @@ export function StorePreview({
             <strong>{order.governorate}</strong>
           </div>
         </div>
-        {waUrl && (
+        {(structuredWaUrl || waUrl) && (
           <a
-            href={waUrl}
+            href={structuredWaUrl || waUrl || undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-2.5 px-4 text-xs font-bold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl inline-flex items-center justify-center gap-1.5"
           >
             <MessageCircle className="w-4 h-4" />
-            {isSiteAr ? 'ابعت تفاصيل الأوردر على واتساب' : 'Send order on WhatsApp'}
+            {isSiteAr ? 'ابعت ملخص الأوردر المنظم على واتساب' : 'Send structured order on WhatsApp'}
           </a>
         )}
         <button
@@ -1590,10 +1670,34 @@ export function StorePreview({
           style={{
             backgroundColor: colors.surface,
             color: colors.text,
-            fontFamily: isSiteAr ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif' : undefined,
+            fontFamily: commerce.diyFontFamily
+              ? `"${commerce.diyFontFamily}", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif`
+              : isSiteAr
+                ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif'
+                : undefined,
           }}
           className={`min-h-[calc(100vh-52px)] flex flex-col transition-all duration-200 ${frameWidthClass}`}
         >
+          {/* Timed Flash Drop Countdown Banner */}
+          {commerce.flashDropEnabled && (() => {
+            const flash = computeFlashDropRemaining(commerce.flashDropEndsAt, nowTick);
+            if (!flash.active) return null;
+            return (
+              <div className="bg-[#0B1120] text-white px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-xs font-bold border-b border-white/10">
+                <span className="inline-flex items-center gap-1.5 text-amber-300">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span dir="auto">{commerce.flashDropTitle || (isSiteAr ? 'عرض محدود الوقت' : 'Flash Drop')}</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#0B1120] text-[10.5px] font-extrabold">
+                  {isSiteAr ? `خصم ${commerce.flashDropDiscountPercent ?? 20}%` : `${commerce.flashDropDiscountPercent ?? 20}% OFF`}
+                </span>
+                <span dir="ltr" className="font-mono tabular-nums px-2 py-0.5 rounded bg-white/10 text-emerald-300 tracking-wider">
+                  {flash.label}
+                </span>
+              </div>
+            );
+          })()}
+
           {/* Seasonal Campaign Banner */}
           {commerce.seasonalPack && commerce.seasonalPack !== 'none' && (() => {
             const season = SEASONAL_PACKS[commerce.seasonalPack];
@@ -1616,7 +1720,7 @@ export function StorePreview({
               style={{ backgroundColor: colors.primary }}
               className="text-white text-xs text-center py-2 px-4 font-medium"
             >
-              {project.pages.announcementText}
+              <span dir="auto">{project.pages.announcementText}</span>
               {!isWebsite && commerce.coupons.some((c) => c.active) && (
                 <span className="ms-2 opacity-90">
                   · {isSiteAr ? `كود خصم ${commerce.coupons.find((c) => c.active)?.code}` : `Use code ${commerce.coupons.find((c) => c.active)?.code}`}
@@ -1626,7 +1730,18 @@ export function StorePreview({
           )}
 
           {/* Storefront Header */}
-          <header className="border-b border-black/10 px-6 py-4 flex items-center justify-between gap-4">
+          <header
+            style={{
+              backgroundColor:
+                commerce.diyHeaderStyle === 'dark'
+                  ? '#0B1120'
+                  : commerce.diyHeaderStyle === 'tinted'
+                    ? '#EEF2FF'
+                    : undefined,
+              color: commerce.diyHeaderStyle === 'dark' ? '#FFFFFF' : undefined,
+            }}
+            className="border-b border-black/10 px-6 py-4 flex items-center justify-between gap-4"
+          >
             <button
               type="button"
               onClick={() => setStorePage('home')}
@@ -1713,13 +1828,14 @@ export function StorePreview({
                       · {displayLocation}
                     </p>
                     <h1
+                      dir="auto"
                       className={`${
                         viewport === 'mobile' ? 'text-2xl' : 'text-3xl sm:text-5xl'
                       } font-bold leading-[1.2] text-balance ${headingFont}`}
                     >
                       {resolvedPreview.headline}
                     </h1>
-                    <p className="text-sm sm:text-base opacity-75 leading-relaxed max-w-md">
+                    <p dir="auto" className="text-sm sm:text-base opacity-75 leading-relaxed max-w-md">
                       {resolvedPreview.subheadline}
                     </p>
                     <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -1788,57 +1904,162 @@ export function StorePreview({
                             : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7'
                     }
                   >
-                    {previewItems.slice(0, 4).map((p) => (
-                      <div key={p.id} className="group flex flex-col">
-                        <button
-                          type="button"
-                          onClick={() => openProduct(p)}
-                          className="aspect-[4/3] rounded-lg overflow-hidden bg-black/5 mb-3 text-start"
-                        >
-                          <SafeImage
-                            src={p.images[0]}
-                            alt={p.name}
-                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                            fallbackTitle={p.name}
-                          />
-                        </button>
-                        <p className="text-xs opacity-60">{p.category}</p>
-                        <button
-                          type="button"
-                          onClick={() => openProduct(p)}
-                          className="text-start text-base font-semibold mt-0.5 hover:underline"
-                        >
-                          {p.name}
-                        </button>
-                        {!isWebsite && (
-                          <>
-                            <p className="text-sm font-mono tabular-nums mt-1 opacity-80">
-                              {formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}
-                            </p>
-                            <div className="flex gap-2 mt-3">
-                              <button
-                                type="button"
-                                onClick={() => addToBag(p, p.variations[0] || '')}
-                                className="flex-1 py-2 text-xs font-semibold border border-black/20 rounded-lg hover:bg-black/5"
-                              >
-                                {isSiteAr ? 'أضف للسلة' : 'Add to bag'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openProduct(p, true)}
-                                style={{ backgroundColor: colors.primary }}
-                                className="px-3 py-2 text-xs font-bold text-white rounded-lg hover:opacity-90 inline-flex items-center gap-1"
-                              >
-                                <Zap className="w-3 h-3" />
-                                {isSiteAr ? 'اطلب فوراً' : 'Buy now'}
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    ))}
+                    {previewItems.slice(0, 4).map((p) => {
+                      const inWish = wishlistIds.includes(p.id);
+                      const inCmp = compareIds.includes(p.id);
+                      return (
+                        <div key={p.id} className="group flex flex-col">
+                          <div
+                            style={{ borderRadius: commerce.cardRadius || '16px' }}
+                            className="relative aspect-[4/3] overflow-hidden bg-black/5 mb-3"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => openProduct(p)}
+                              className="w-full h-full block text-start"
+                            >
+                              <SafeImage
+                                src={p.images[0]}
+                                alt={p.name}
+                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                                fallbackTitle={p.name}
+                              />
+                            </button>
+                            {!isWebsite && commerce.wishlistCompareEnabled !== false && (
+                              <div className="absolute top-2 end-2 flex flex-col gap-1.5">
+                                <button
+                                  type="button"
+                                  aria-label={isSiteAr ? 'أضف للمفضلة' : 'Save to wishlist'}
+                                  onClick={() => setWishlistIds((prev) => toggleWishlistId(prev, p.id))}
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-colors ${
+                                    inWish
+                                      ? 'bg-rose-500 border-rose-500 text-white'
+                                      : 'bg-white/95 border-slate-200 text-slate-700 hover:text-rose-500'
+                                  }`}
+                                >
+                                  <Heart className={`w-3.5 h-3.5 ${inWish ? 'fill-current' : ''}`} />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={isSiteAr ? 'قارن المنتج' : 'Compare product'}
+                                  onClick={() => {
+                                    const next = toggleCompareSelection(compareIds, p.id);
+                                    setCompareIds(next);
+                                    if (next.length === 2) setCompareOpen(true);
+                                  }}
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-colors ${
+                                    inCmp
+                                      ? 'bg-[#4F46E5] border-[#4F46E5] text-white'
+                                      : 'bg-white/95 border-slate-200 text-slate-700 hover:text-[#4F46E5]'
+                                  }`}
+                                >
+                                  <Scale className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-xs opacity-60">{p.category}</p>
+                          <button
+                            type="button"
+                            dir="auto"
+                            onClick={() => openProduct(p)}
+                            className="text-start text-base font-semibold mt-0.5 hover:underline"
+                          >
+                            {p.name}
+                          </button>
+                          {!isWebsite && (
+                            <>
+                              <p className={`text-sm tabular-nums mt-1 opacity-80 ${isSiteAr ? '' : 'font-mono'}`}>
+                                {formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}
+                              </p>
+                              <div className="flex gap-2 mt-3">
+                                <button
+                                  type="button"
+                                  onClick={() => addToBag(p, p.variations[0] || '')}
+                                  className="flex-1 py-2 text-xs font-semibold border border-black/20 rounded-lg hover:bg-black/5"
+                                >
+                                  {isSiteAr ? 'أضف للسلة' : 'Add to bag'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openProduct(p, true)}
+                                  style={{ backgroundColor: colors.primary }}
+                                  className="px-3 py-2 text-xs font-bold text-white rounded-lg hover:opacity-90 inline-flex items-center gap-1"
+                                >
+                                  <Zap className="w-3 h-3" />
+                                  {isSiteAr ? 'اطلب فوراً' : 'Buy now'}
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </section>
+
+                {/* Interactive Before & After Comparison Slider */}
+                {commerce.beforeAfterEnabled !== false && (
+                  <section className="max-w-6xl mx-auto px-6 py-10 border-t border-black/10">
+                    <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+                      <div>
+                        <p className="text-xs font-bold text-[#4F46E5]">
+                          {isSiteAr ? 'مقارنة تفاعلية' : 'Interactive Result'}
+                        </p>
+                        <h2 className={`text-xl sm:text-2xl font-bold ${headingFont}`}>
+                          {isSiteAr ? 'اسحب وشوف الفرق بنفسك' : 'Drag to Compare Before & After'}
+                        </h2>
+                      </div>
+                      <span className="text-xs opacity-65">
+                        {commerce.beforeLabelAr || (isSiteAr ? 'قبل' : 'Before')} ↔ {commerce.afterLabelAr || (isSiteAr ? 'بعد' : 'After')}
+                      </span>
+                    </div>
+                    <div
+                      dir="ltr"
+                      style={{ borderRadius: commerce.cardRadius || '16px' }}
+                      className="relative aspect-[16/7] max-h-[380px] w-full overflow-hidden bg-slate-900 select-none border border-black/10"
+                    >
+                      <SafeImage
+                        src={commerce.afterImage || resolvedPreview.heroImage || previewItems[0]?.images[0]}
+                        alt={commerce.afterLabelAr || 'After'}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <div
+                        style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+                        className="absolute inset-0 w-full h-full"
+                      >
+                        <SafeImage
+                          src={commerce.beforeImage || resolvedPreview.heroImage || previewItems[0]?.images[0]}
+                          alt={commerce.beforeLabelAr || 'Before'}
+                          className="w-full h-full object-cover grayscale contrast-90"
+                        />
+                      </div>
+                      <div
+                        style={{ left: `${sliderPos}%` }}
+                        className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-lg"
+                      >
+                        <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-[#0B1120] shadow-md flex items-center justify-center text-xs font-black">
+                          ↔
+                        </span>
+                      </div>
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0B1120]/75 text-white text-[11px] font-bold">
+                        {commerce.beforeLabelAr || (isSiteAr ? 'قبل الاستخدام' : 'Before')}
+                      </span>
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#2563EB]/90 text-white text-[11px] font-bold">
+                        {commerce.afterLabelAr || (isSiteAr ? 'بعد النتيجة' : 'After')}
+                      </span>
+                      <input
+                        type="range"
+                        min={5}
+                        max={95}
+                        value={sliderPos}
+                        aria-label={isSiteAr ? 'شريط مقارنة قبل وبعد' : 'Before and after comparison slider'}
+                        onChange={(e) => setSliderPos(Number(e.target.value))}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
+                      />
+                    </div>
+                  </section>
+                )}
 
                 <section
                   style={{ backgroundColor: colors.secondary }}
@@ -2276,22 +2497,58 @@ export function StorePreview({
                         : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7'
                   }
                 >
-                  {filteredProducts.map((p) => (
+                  {filteredProducts.map((p) => {
+                    const inWish = wishlistIds.includes(p.id);
+                    const inCmp = compareIds.includes(p.id);
+                    return (
                     <article key={p.id} className="flex flex-col">
-                      <button
-                        type="button"
-                        onClick={() => openProduct(p)}
-                        className="aspect-[4/3] rounded-lg overflow-hidden bg-black/5 mb-3"
+                      <div
+                        style={{ borderRadius: commerce.cardRadius || '16px' }}
+                        className="relative aspect-[4/3] overflow-hidden bg-black/5 mb-3"
                       >
-                        <SafeImage src={p.images[0]} alt={p.name} className="w-full h-full object-cover" fallbackTitle={p.name} />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => openProduct(p)}
+                          className="w-full h-full block"
+                        >
+                          <SafeImage src={p.images[0]} alt={p.name} className="w-full h-full object-cover" fallbackTitle={p.name} />
+                        </button>
+                        {!isWebsite && commerce.wishlistCompareEnabled !== false && (
+                          <div className="absolute top-2 end-2 flex flex-col gap-1.5">
+                            <button
+                              type="button"
+                              aria-label={isSiteAr ? 'أضف للمفضلة' : 'Save to wishlist'}
+                              onClick={() => setWishlistIds((prev) => toggleWishlistId(prev, p.id))}
+                              className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border ${
+                                inWish ? 'bg-rose-500 border-rose-500 text-white' : 'bg-white/95 border-slate-200 text-slate-700'
+                              }`}
+                            >
+                              <Heart className={`w-3.5 h-3.5 ${inWish ? 'fill-current' : ''}`} />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={isSiteAr ? 'قارن المنتج' : 'Compare product'}
+                              onClick={() => {
+                                const next = toggleCompareSelection(compareIds, p.id);
+                                setCompareIds(next);
+                                if (next.length === 2) setCompareOpen(true);
+                              }}
+                              className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border ${
+                                inCmp ? 'bg-[#4F46E5] border-[#4F46E5] text-white' : 'bg-white/95 border-slate-200 text-slate-700'
+                              }`}
+                            >
+                              <Scale className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                       <p className="text-xs opacity-60">
                         {p.category}
                         {!isWebsite && (
                           <> · {isSiteAr ? AVAILABILITY_AR[p.availability] || p.availability : p.availability.replace('_', ' ')}</>
                         )}
                       </p>
-                      <h2 className="text-base font-semibold mt-0.5">{p.name}</h2>
+                      <h2 dir="auto" className="text-base font-semibold mt-0.5">{p.name}</h2>
                       {!isWebsite && (() => {
                         const badge = getStockBadge(p, isSiteAr);
                         return (
@@ -2344,7 +2601,8 @@ export function StorePreview({
                         </div>
                       )}
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             )}
@@ -2537,6 +2795,85 @@ export function StorePreview({
                         </div>
                       </div>
                     )}
+
+                    {/* Smart Size Finder Calculator */}
+                    {commerce.sizeFinderEnabled !== false && (() => {
+                      const rec = recommendClothingSize(sizeHeight, sizeWeight, sizeFit);
+                      const matchingVariant = selectedProduct.variations.find(
+                        (v) => v.toUpperCase().includes(rec.size)
+                      );
+                      return (
+                        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-[#0B1120] inline-flex items-center gap-1.5">
+                              <Ruler className="w-3.5 h-3.5 text-[#4F46E5]" />
+                              {isSiteAr ? 'اعرف مقاسك المثالي في ثواني' : 'Smart Size Finder'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setSizeFinderOpen((o) => !o)}
+                              className="text-[11px] font-bold text-[#4F46E5] hover:underline"
+                            >
+                              {sizeFinderOpen ? (isSiteAr ? 'إخفاء' : 'Hide') : (isSiteAr ? 'احسب مقاسي' : 'Find size')}
+                            </button>
+                          </div>
+                          {sizeFinderOpen && (
+                            <div className="space-y-2.5 pt-1">
+                              <div className="grid grid-cols-3 gap-2">
+                                <label className="text-[10.5px] font-bold text-[#475569]">
+                                  {isSiteAr ? 'الطول (سم)' : 'Height (cm)'}
+                                  <input
+                                    type="number"
+                                    min={135}
+                                    max={215}
+                                    value={sizeHeight}
+                                    onChange={(e) => setSizeHeight(Number(e.target.value) || 170)}
+                                    className="mt-1 w-full px-2 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs text-[#0B1120]"
+                                  />
+                                </label>
+                                <label className="text-[10.5px] font-bold text-[#475569]">
+                                  {isSiteAr ? 'الوزن (كجم)' : 'Weight (kg)'}
+                                  <input
+                                    type="number"
+                                    min={35}
+                                    max={180}
+                                    value={sizeWeight}
+                                    onChange={(e) => setSizeWeight(Number(e.target.value) || 70)}
+                                    className="mt-1 w-full px-2 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs text-[#0B1120]"
+                                  />
+                                </label>
+                                <label className="text-[10.5px] font-bold text-[#475569]">
+                                  {isSiteAr ? 'الستايل' : 'Fit'}
+                                  <select
+                                    value={sizeFit}
+                                    onChange={(e) => setSizeFit(e.target.value as FitPreference)}
+                                    className="mt-1 w-full px-2 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs text-[#0B1120]"
+                                  >
+                                    <option value="slim">{isSiteAr ? 'مظبوط' : 'Slim'}</option>
+                                    <option value="regular">{isSiteAr ? 'كلاسيك' : 'Regular'}</option>
+                                    <option value="oversized">{isSiteAr ? 'واسع' : 'Oversized'}</option>
+                                  </select>
+                                </label>
+                              </div>
+                              <div className="p-2.5 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-[#312E81]">
+                                  {isSiteAr ? rec.noteAr : rec.noteEn}
+                                </span>
+                                {matchingVariant && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedVariant(matchingVariant)}
+                                    className="px-2.5 py-1 rounded-md bg-[#4F46E5] text-white text-[10.5px] font-bold"
+                                  >
+                                    {isSiteAr ? `اختار ${matchingVariant}` : `Apply ${matchingVariant}`}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Tiered Quantity Bundles */}
                     {commerce.bundlesEnabled !== false && (selectedProduct.price || 0) > 0 && (
@@ -3079,9 +3416,57 @@ export function StorePreview({
                     <>
                       <input type="text" required placeholder={isSiteAr ? 'اسمك' : 'Your Name'} className="w-full px-3 py-2 text-sm border border-black/15 rounded-md bg-white" />
                       <input type="email" dir="ltr" required placeholder={isSiteAr ? 'بريدك الإلكتروني' : 'Your Email'} className="w-full px-3 py-2 text-sm border border-black/15 rounded-md bg-white text-start" />
+                      {commerce.bookingEnabled !== false && (
+                        <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+                          <p className="text-[11px] font-bold text-[#0B1120] inline-flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-[#4F46E5]" />
+                            {isSiteAr ? 'احجز ميعاد استشارة أو معاينة' : 'Pick a Consultation Slot'}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {getDefaultBookingDays().map((d) => (
+                              <button
+                                key={d}
+                                type="button"
+                                onClick={() => {
+                                  setContactBookingDay(d);
+                                  setBookingSlot(`${d} ${contactBookingTime}`);
+                                }}
+                                className={`px-2 py-1 rounded-md text-[10.5px] font-bold border ${
+                                  contactBookingDay === d
+                                    ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
+                                    : 'bg-white text-[#334155] border-[#CBD5E1]'
+                                }`}
+                              >
+                                {d}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {getDefaultBookingSlots().map((t) => (
+                              <button
+                                key={t}
+                                type="button"
+                                onClick={() => {
+                                  setContactBookingTime(t);
+                                  setBookingSlot(`${contactBookingDay} ${t}`);
+                                }}
+                                className={`px-2 py-1 rounded-md text-[10.5px] font-bold border ${
+                                  contactBookingTime === t
+                                    ? 'bg-[#0B1120] text-white border-[#0B1120]'
+                                    : 'bg-white text-[#334155] border-[#CBD5E1]'
+                                }`}
+                              >
+                                {t}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       <textarea rows={3} required placeholder={isSiteAr ? 'نقدر نساعدك إزاي؟' : 'How can we help?'} className="w-full px-3 py-2 text-sm border border-black/15 rounded-md bg-white resize-none" />
                       <button type="submit" style={{ backgroundColor: colors.primary }} className="w-full py-2.5 text-sm font-semibold text-white rounded-md">
-                        {isSiteAr ? 'ابعت الرسالة' : 'Send Message'}
+                        {commerce.bookingEnabled !== false
+                          ? (isSiteAr ? `تأكيد الحجز (${contactBookingDay} · ${contactBookingTime})` : `Book Slot (${contactBookingDay} · ${contactBookingTime})`)
+                          : (isSiteAr ? 'ابعت الرسالة' : 'Send Message')}
                       </button>
                     </>
                   )}
@@ -3130,6 +3515,15 @@ export function StorePreview({
                 )}
                 <button type="button" onClick={() => setStorePage('faq')} className="hover:underline">
                   {isSiteAr ? 'الأسئلة الشائعة' : 'FAQ'}
+                </button>
+                <button type="button" onClick={() => setPolicyModalTab('return')} className="hover:underline">
+                  {isSiteAr ? 'سياسة الاسترجاع' : 'Returns'}
+                </button>
+                <button type="button" onClick={() => setPolicyModalTab('shipping')} className="hover:underline">
+                  {isSiteAr ? 'سياسة الشحن' : 'Shipping'}
+                </button>
+                <button type="button" onClick={() => setPolicyModalTab('privacy')} className="hover:underline">
+                  {isSiteAr ? 'الخصوصية' : 'Privacy'}
                 </button>
                 <button type="button" onClick={() => setStorePage('contact')} className="hover:underline">
                   {isSiteAr ? 'تواصل معنا' : 'Contact'}
@@ -3353,6 +3747,160 @@ export function StorePreview({
           </div>
         </div>
       )}
+
+      {/* Floating Wishlist / Compare compact trigger */}
+      {!isWebsite && commerce.wishlistCompareEnabled !== false && !bioMode && !liveMode && (wishlistIds.length > 0 || compareIds.length > 0) && (
+        <div className="fixed bottom-32 start-5 z-30 flex flex-col gap-2">
+          {wishlistIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setWishlistOpen(true)}
+              className="px-3 py-2 rounded-full bg-white text-rose-600 border border-rose-200 shadow-lg text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <Heart className="w-3.5 h-3.5 fill-current" />
+              {isSiteAr ? `المفضلة (${wishlistIds.length})` : `Wishlist (${wishlistIds.length})`}
+            </button>
+          )}
+          {compareIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              className="px-3 py-2 rounded-full bg-[#0B1120] text-white shadow-lg text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <Scale className="w-3.5 h-3.5" />
+              {isSiteAr ? `قارن (${compareIds.length}/2)` : `Compare (${compareIds.length}/2)`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Wishlist Modal */}
+      {wishlistOpen && (
+        <div className="fixed inset-0 z-50 bg-[#0B1120]/60 flex items-center justify-center p-4" onClick={() => setWishlistOpen(false)}>
+          <div dir={isSiteAr ? 'rtl' : 'ltr'} className="w-full max-w-md rounded-2xl bg-white p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#0B1120]">{isSiteAr ? 'المنتجات المفضلة' : 'Saved Wishlist'}</h3>
+              <button type="button" onClick={() => setWishlistOpen(false)} className="p-1 text-slate-400 hover:text-slate-800"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="space-y-2.5 max-h-80 overflow-y-auto">
+              {project.products.filter((p) => wishlistIds.includes(p.id)).map((p) => (
+                <div key={p.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <SafeImage src={p.images[0]} alt={p.name} className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p dir="auto" className="text-xs font-bold text-[#0B1120] truncate">{p.name}</p>
+                    <p className="text-[11px] font-bold text-[#4F46E5]">{formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToBag(p, p.variations[0] || '');
+                      setWishlistOpen(false);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#2563EB] text-white text-[10.5px] font-bold shrink-0"
+                  >
+                    {isSiteAr ? 'أضف' : 'Add'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-Side Compare 2 Products Modal */}
+      {compareOpen && (() => {
+        const pair = pickComparePair(project.products, compareIds);
+        return (
+          <div className="fixed inset-0 z-50 bg-[#0B1120]/60 flex items-center justify-center p-4" onClick={() => setCompareOpen(false)}>
+            <div dir={isSiteAr ? 'rtl' : 'ltr'} className="w-full max-w-2xl rounded-2xl bg-white p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-[#0B1120]">{isSiteAr ? 'مقارنة المنتجات جنباً إلى جنب' : 'Compare Products Side-by-Side'}</h3>
+                <button type="button" onClick={() => setCompareOpen(false)} className="p-1 text-slate-400 hover:text-slate-800"><X className="w-4 h-4" /></button>
+              </div>
+              {pair.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">{isSiteAr ? 'اختار منتجين بأيقونة الميزان للمقارنة.' : 'Select up to 2 products to compare.'}</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-4">
+                  {pair.map((p) => (
+                    <div key={p.id} className="rounded-xl border border-[#E2E8F0] p-3 space-y-2">
+                      <SafeImage src={p.images[0]} alt={p.name} className="w-full aspect-[4/3] object-cover rounded-lg" />
+                      <p dir="auto" className="text-xs font-extrabold text-[#0B1120]">{p.name}</p>
+                      <p className="text-sm font-black text-[#4F46E5]">{formatCurrencyPriceLocalized(p.price, p.currency, isSiteAr)}</p>
+                      <p className="text-[11px] text-[#475569]">{p.category}</p>
+                      <p dir="auto" className="text-[11px] text-[#64748B] line-clamp-3">{p.description}</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCompareOpen(false);
+                          openProduct(p, true);
+                        }}
+                        className="w-full py-2 rounded-lg bg-[#0B1120] text-white text-[11px] font-bold"
+                      >
+                        {isSiteAr ? 'اطلب هذا المنتج' : 'Order this'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex justify-end">
+                <button type="button" onClick={() => { setCompareIds([]); setCompareOpen(false); }} className="text-xs font-bold text-slate-500 hover:text-slate-800">
+                  {isSiteAr ? 'مسح المقارنة' : 'Clear'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Store Policies Modal (Return / Shipping / Privacy) */}
+      {policyModalTab && (() => {
+        const policies = generateStorePolicies({
+          brandName: project.analysis.brandName,
+          phone: project.pages.whatsappNumber || project.pages.contactPhone,
+          email: project.pages.contactEmail,
+          location: project.pages.location,
+          returnDays: commerce.returnPolicyDays ?? 14,
+        });
+        const title =
+          policyModalTab === 'return'
+            ? (isSiteAr ? 'سياسة الاستبدال والاسترجاع' : 'Return Policy')
+            : policyModalTab === 'shipping'
+              ? (isSiteAr ? 'سياسة الشحن والتوصيل' : 'Shipping Policy')
+              : (isSiteAr ? 'سياسة الخصوصية' : 'Privacy Policy');
+        const body =
+          policyModalTab === 'return'
+            ? (isSiteAr ? policies.returnPolicyAr : policies.returnPolicyEn)
+            : policyModalTab === 'shipping'
+              ? (isSiteAr ? policies.shippingPolicyAr : policies.shippingPolicyEn)
+              : (isSiteAr ? policies.privacyPolicyAr : policies.privacyPolicyEn);
+        return (
+          <div className="fixed inset-0 z-50 bg-[#0B1120]/60 flex items-center justify-center p-4" onClick={() => setPolicyModalTab(null)}>
+            <div dir={isSiteAr ? 'rtl' : 'ltr'} className="w-full max-w-lg rounded-2xl bg-white p-6 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-extrabold text-[#0B1120]">{title}</h3>
+                <button type="button" onClick={() => setPolicyModalTab(null)} className="p-1 text-slate-400 hover:text-slate-800"><X className="w-4 h-4" /></button>
+              </div>
+              <div className="flex gap-2">
+                {(['return', 'shipping', 'privacy'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setPolicyModalTab(k)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${
+                      policyModalTab === k ? 'bg-[#4F46E5] text-white' : 'bg-[#F1F5F9] text-[#475569]'
+                    }`}
+                  >
+                    {k === 'return' ? (isSiteAr ? 'الاسترجاع' : 'Returns') : k === 'shipping' ? (isSiteAr ? 'الشحن' : 'Shipping') : (isSiteAr ? 'الخصوصية' : 'Privacy')}
+                  </button>
+                ))}
+              </div>
+              <p dir="auto" className="text-xs sm:text-sm text-[#334155] leading-relaxed bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+                {body}
+              </p>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

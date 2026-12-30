@@ -29,6 +29,7 @@ import type {
 import { getEffectiveCommerceConfig } from '../utils/commerce';
 import { DEFAULT_DIY_SECTIONS, moveSectionOrder } from '../utils/platformSuite';
 import { READY_TEMPLATES } from '../utils/templateCatalog';
+import { STYLE_PRESETS } from '../utils/growthToolkit';
 import { formatCurrencyPriceLocalized } from '../utils/arabicLocale';
 import { SafeImage } from './SafeImage';
 
@@ -73,6 +74,8 @@ export function DiyBuilderPage({
     cfg.diyFontFamily || 'IBM Plex Sans Arabic'
   );
   const [headerStyle, setHeaderStyle] = useState<DesignHeaderStyle>(cfg.diyHeaderStyle || 'light');
+  const [stylePresetId, setStylePresetId] = useState<string>(cfg.stylePresetId || 'swift');
+  const [cardRadius, setCardRadius] = useState<'8px' | '16px' | '24px'>(cfg.cardRadius || '16px');
 
   useEffect(() => {
     const c = getEffectiveCommerceConfig(project);
@@ -87,6 +90,8 @@ export function DiyBuilderPage({
     setSurfaceColor(project.analysis.colors.surface);
     setFontFamily(c.diyFontFamily || 'IBM Plex Sans Arabic');
     setHeaderStyle(c.diyHeaderStyle || 'light');
+    setStylePresetId(c.stylePresetId || 'swift');
+    setCardRadius(c.cardRadius || '16px');
   }, [project.id]);
 
   const handleSaveAndPublish = async () => {
@@ -125,6 +130,8 @@ export function DiyBuilderPage({
             diySections: sections,
             diyFontFamily: fontFamily,
             diyHeaderStyle: headerStyle,
+            stylePresetId,
+            cardRadius,
           }),
         }),
       ]);
@@ -317,6 +324,41 @@ export function DiyBuilderPage({
           {/* Tab 2: Style & Copy */}
           {tab === 'style' && (
             <div className="space-y-3 max-h-[560px] overflow-y-auto pe-0.5">
+              <div className="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
+                <p className="text-[11px] font-bold text-[#0B1120]">
+                  {isAr ? 'غيّر الروح كلها بضغطة واحدة' : 'One-Click Style Presets'}
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {STYLE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setPrimaryColor(preset.primary);
+                        setAccentColor(preset.accent);
+                        setSurfaceColor(preset.surface);
+                        setFontFamily(preset.fontFamily);
+                        setHeaderStyle(preset.headerStyle);
+                        setStylePresetId(preset.id);
+                        setCardRadius(preset.cardRadius);
+                      }}
+                      className={`p-2 rounded-xl border text-start transition-all ${
+                        stylePresetId === preset.id
+                          ? 'border-[#4F46E5] bg-[#EEF2FF]/70'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#4F46E5]/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1 mb-1">
+                        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: preset.primary }} />
+                        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: preset.accent }} />
+                      </div>
+                      <p className="text-[11px] font-extrabold text-[#0B1120] leading-tight">
+                        {isAr ? preset.nameAr : preset.nameEn}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div>
                 <label className="block text-[11px] font-bold text-[#334155] mb-1">
                   {isAr ? 'اسم البراند' : 'Brand Name'}

@@ -278,6 +278,22 @@ export interface StoreCommerceConfig {
   backInStockEnabled?: boolean;
   backInStockAlerts?: BackInStockAlert[];
   reorderDays?: number;
+  // Zero-payment Growth Toolkit fields
+  stylePresetId?: 'minimal' | 'swift' | 'luxury_dark' | 'soft_pastel' | 'bold_street';
+  cardRadius?: '8px' | '16px' | '24px';
+  beforeAfterEnabled?: boolean;
+  beforeImage?: string;
+  afterImage?: string;
+  beforeLabelAr?: string;
+  afterLabelAr?: string;
+  sizeFinderEnabled?: boolean;
+  wishlistCompareEnabled?: boolean;
+  flashDropEnabled?: boolean;
+  flashDropTitle?: string;
+  flashDropDiscountPercent?: number;
+  flashDropEndsAt?: string | null;
+  returnPolicyDays?: number;
+  bookingEnabled?: boolean;
 }
 
 export type DiySectionType =

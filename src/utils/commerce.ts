@@ -191,6 +191,23 @@ export function getEffectiveCommerceConfig(project?: Partial<StoreProject> | nul
     backInStockEnabled: c?.backInStockEnabled !== false,
     backInStockAlerts: Array.isArray(c?.backInStockAlerts) ? c!.backInStockAlerts : [],
     reorderDays: Number.isFinite(c?.reorderDays) ? Math.max(0, Math.round(Number(c!.reorderDays))) : 0,
+    stylePresetId: c?.stylePresetId || 'swift',
+    cardRadius: c?.cardRadius || '16px',
+    beforeAfterEnabled: c?.beforeAfterEnabled !== false,
+    beforeImage: typeof c?.beforeImage === 'string' ? c.beforeImage : '',
+    afterImage: typeof c?.afterImage === 'string' ? c.afterImage : '',
+    beforeLabelAr: typeof c?.beforeLabelAr === 'string' && c.beforeLabelAr.trim() ? c.beforeLabelAr.trim() : 'قبل الاستخدام',
+    afterLabelAr: typeof c?.afterLabelAr === 'string' && c.afterLabelAr.trim() ? c.afterLabelAr.trim() : 'بعد النتيجة',
+    sizeFinderEnabled: c?.sizeFinderEnabled !== false,
+    wishlistCompareEnabled: c?.wishlistCompareEnabled !== false,
+    flashDropEnabled: Boolean(c?.flashDropEnabled),
+    flashDropTitle: typeof c?.flashDropTitle === 'string' && c.flashDropTitle.trim() ? c.flashDropTitle.trim() : 'عرض الساعات الذهبية',
+    flashDropDiscountPercent: Number.isFinite(c?.flashDropDiscountPercent)
+      ? Math.min(60, Math.max(5, Number(c!.flashDropDiscountPercent)))
+      : 20,
+    flashDropEndsAt: typeof c?.flashDropEndsAt === 'string' ? c.flashDropEndsAt : null,
+    returnPolicyDays: Number.isFinite(c?.returnPolicyDays) ? Math.min(60, Math.max(1, Number(c!.returnPolicyDays))) : 14,
+    bookingEnabled: c?.bookingEnabled !== false,
   };
 }
 
