@@ -2683,7 +2683,8 @@ Language: ${isAr ? 'Arabic (ALL fields must be written in clear modern Arabic)' 
 
   app.post('/api/ai/apply-design-edit', async (req, res) => {
     const start = Date.now();
-    const { instruction, direction, announcementText, brandName } = req.body || {};
+    const { instruction, direction, announcementText, brandName, language } = req.body || {};
+    const isAr = language === 'ar';
     const safeInstruction = String(instruction || '').trim().slice(0, 400);
     if (!safeInstruction || !direction?.colors) {
       return res.status(400).json({ error: 'Design edit instruction and direction are required.' });
@@ -2702,8 +2703,9 @@ Language: ${isAr ? 'Arabic (ALL fields must be written in clear modern Arabic)' 
       const interaction = await ai.interactions.create({
         model: 'gemini-helium',
         store: false,
-        system_instruction:
-          'You apply safe, structured visual theme edits to a homepage design direction. Return ONLY valid JSON matching the schema. Use 6-digit hex codes with WCAG AA readable contrast between surface and text. Set showTestimonials, showPricing, or showHours to true only when the user asks to add/show testimonials/reviews, pricing/packages, or opening hours.',
+        system_instruction: `You apply safe, structured visual theme edits to a homepage design direction. Return ONLY valid JSON matching the schema. Use 6-digit hex codes with WCAG AA readable contrast between surface and text. Set showTestimonials, showPricing, or showHours to true only when the user asks to add/show testimonials/reviews, pricing/packages, or opening hours. Write summary, announcementText, and heroCtaText in ${
+          isAr ? 'clear natural Arabic' : 'concise English'
+        }.`,
         input: `Brand: ${String(brandName || 'Store')}
 User edit request: ${safeInstruction}
 Current direction: ${JSON.stringify({
@@ -2788,7 +2790,9 @@ Current direction: ${JSON.stringify({
           typeof parsed.showHours === 'boolean'
             ? parsed.showHours
             : Boolean(direction.showHours),
-        summary: String(parsed.summary || 'Applied your requested design edit.').slice(0, 200),
+        summary: String(
+          parsed.summary || (isAr ? 'تم تطبيق التعديل المطلوب.' : 'Applied your requested design edit.')
+        ).slice(0, 200),
       });
     } catch (err) {
       console.error('Gemini apply-design-edit error:', err);

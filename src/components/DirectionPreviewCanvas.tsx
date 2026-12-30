@@ -1146,6 +1146,7 @@ export function DirectionPreviewCanvas({
 
     return (
       <section
+        data-sec="optional-edits"
         style={{ borderColor: secBorder }}
         className={`shrink-0 border-t ${mode === 'card' ? 'px-3.5 py-2.5 space-y-2' : 'px-6 lg:px-8 py-12 max-w-6xl mx-auto w-full space-y-8'}`}
       >

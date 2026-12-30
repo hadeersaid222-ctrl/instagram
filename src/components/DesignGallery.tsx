@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -153,6 +153,8 @@ export function DesignGallery({
   const [editInstruction, setEditInstruction] = useState('');
   const [editBusy, setEditBusy] = useState(false);
   const [editFeedback, setEditFeedback] = useState('');
+  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const previewPaneRef = useRef<HTMLDivElement>(null);
 
   // Customer journey simulator modal
   const [journeyOpen, setJourneyOpen] = useState(false);
@@ -305,22 +307,88 @@ export function DesignGallery({
     }
   };
 
+  const getQuickEditLabel = (preset: string) => (isAr && QUICK_EDIT_AR[preset]) || preset;
+
+  const isPresetInInput = (preset: string) => {
+    const label = getQuickEditLabel(preset);
+    const sep = isAr ? '،' : ',';
+    const parts = editInstruction
+      .split(new RegExp(`[${sep},]`))
+      .map((p) => p.trim())
+      .filter(Boolean);
+    return parts.includes(label) || parts.includes(preset);
+  };
+
+  const toggleQuickEditChip = (preset: string) => {
+    const label = getQuickEditLabel(preset);
+    const sep = isAr ? '، ' : ', ';
+    setEditInstruction((prev) => {
+      const parts = prev
+        .split(/[،,]/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const exists = parts.includes(label) || parts.includes(preset);
+      const nextParts = exists
+        ? parts.filter((p) => p !== label && p !== preset)
+        : [...parts, label];
+      return nextParts.join(sep);
+    });
+    setEditFeedback('');
+    setTimeout(() => editTextareaRef.current?.focus(), 0);
+  };
+
+  const scrollToAddedSectionIfNeeded = (
+    prevDir: DesignDirection,
+    nextDir: DesignDirection,
+    instructionText: string
+  ) => {
+    const lower = instructionText.toLowerCase();
+    const askedForSection = /testimonial|review|آراء|اراء|تقييمات|ريفيو|شهادات|pricing|package|plans|باقات|أسعار|اسعار|خطط|opening hour|hours|مواعيد العمل|ساعات/.test(
+      lower
+    );
+    const addedSection =
+      (!prevDir.showTestimonials && nextDir.showTestimonials) ||
+      (!prevDir.showPricing && nextDir.showPricing) ||
+      (!prevDir.showHours && nextDir.showHours) ||
+      (askedForSection && (nextDir.showTestimonials || nextDir.showPricing || nextDir.showHours));
+    if (!addedSection) return;
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const el = previewPaneRef.current?.querySelector('[data-sec="optional-edits"]');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    });
+  };
+
   const handleApplyEdit = async (instructionText: string, preferLocal = false) => {
-    if (!editingDir || !instructionText.trim()) return;
+    const trimmed = instructionText.trim();
+    if (!editingDir || !trimmed) return;
+    const prevDir = editingDir;
     setEditBusy(true);
     setEditFeedback('');
 
+    const presetLabels = new Set(
+      activeQuickEdits.flatMap((preset) => [preset, getQuickEditLabel(preset)])
+    );
+    const parts = trimmed
+      .split(/[،,]/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const isPurePresets = parts.length > 0 && parts.every((p) => presetLabels.has(p));
+
     try {
-      if (preferLocal) {
+      if (preferLocal || isPurePresets) {
         const local = applyQuickDesignEdit(
           editingDir,
-          instructionText.trim(),
-          project.pages.announcementText
+          trimmed,
+          project.pages.announcementText,
+          isAr ? 'ar' : 'en'
         );
         setEditingDir(local.direction);
         setDirections((prev) => prev.map((d) => (d.id === local.direction.id ? local.direction : d)));
         setEditFeedback(local.summary);
         setEditInstruction('');
+        scrollToAddedSectionIfNeeded(prevDir, local.direction, trimmed);
         await persistDirectionToProject(local.direction, local.announcementText);
         return;
       }
@@ -329,10 +397,11 @@ export function DesignGallery({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          instruction: instructionText.trim(),
+          instruction: trimmed,
           direction: editingDir,
           announcementText: project.pages.announcementText,
           brandName: project.analysis.brandName,
+          language: isAr ? 'ar' : 'en',
         }),
       });
 
@@ -361,15 +430,16 @@ export function DesignGallery({
             typeof data.showHours === 'boolean'
               ? data.showHours
               : editingDir.showHours,
-          editHistory: [...(editingDir.editHistory || []), instructionText.trim()],
+          editHistory: [...(editingDir.editHistory || []), trimmed],
         };
         nextAnnouncement = data.announcementText ?? project.pages.announcementText;
-        summary = data.summary || (isAr ? 'تم تحديث اتجاه التصميم بالذكاء الاصطناعي.' : 'AI updated your design direction.');
+        summary = data.summary || (isAr ? 'تم تحديث اتجاه التصميم بنجاح.' : 'AI updated your design direction.');
       } else {
         const local = applyQuickDesignEdit(
           editingDir,
-          instructionText.trim(),
-          project.pages.announcementText
+          trimmed,
+          project.pages.announcementText,
+          isAr ? 'ar' : 'en'
         );
         nextDir = local.direction;
         nextAnnouncement = local.announcementText;
@@ -380,17 +450,20 @@ export function DesignGallery({
       setDirections((prev) => prev.map((d) => (d.id === nextDir.id ? nextDir : d)));
       setEditFeedback(summary);
       setEditInstruction('');
+      scrollToAddedSectionIfNeeded(prevDir, nextDir, trimmed);
       await persistDirectionToProject(nextDir, nextAnnouncement);
     } catch {
       const local = applyQuickDesignEdit(
         editingDir,
-        instructionText.trim(),
-        project.pages.announcementText
+        trimmed,
+        project.pages.announcementText,
+        isAr ? 'ar' : 'en'
       );
       setEditingDir(local.direction);
       setDirections((prev) => prev.map((d) => (d.id === local.direction.id ? local.direction : d)));
       setEditFeedback(local.summary);
       setEditInstruction('');
+      scrollToAddedSectionIfNeeded(prevDir, local.direction, trimmed);
     } finally {
       setEditBusy(false);
     }
@@ -1703,7 +1776,7 @@ export function DesignGallery({
             </div>
 
             <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-9 bg-[#EEF2F7] p-3 sm:p-5 overflow-y-auto h-full">
+              <div ref={previewPaneRef} className="lg:col-span-9 bg-[#EEF2F7] p-3 sm:p-5 overflow-y-auto h-full">
                 <div
                   className={`mx-auto rounded-xl border border-[#CBD5E1] shadow-sm bg-white ${
                     device === 'mobile'
@@ -1730,17 +1803,25 @@ export function DesignGallery({
                     {isAr ? 'تعديلات تصميم اختيارية' : 'Optional design edits'}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {activeQuickEdits.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        disabled={editBusy}
-                        onClick={() => handleApplyEdit(preset, true)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-[#334155] bg-[#F6F7FB] border border-[#E2E8F0] hover:border-[#4F46E5] hover:text-[#4F46E5] rounded-lg transition-colors"
-                      >
-                        {(isAr && QUICK_EDIT_AR[preset]) || preset}
-                      </button>
-                    ))}
+                    {activeQuickEdits.map((preset) => {
+                      const selected = isPresetInInput(preset);
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          aria-pressed={selected}
+                          disabled={editBusy}
+                          onClick={() => toggleQuickEditChip(preset)}
+                          className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                            selected
+                              ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                              : 'text-[#334155] bg-[#F6F7FB] border-[#E2E8F0] hover:border-[#4F46E5] hover:text-[#4F46E5]'
+                          }`}
+                        >
+                          {getQuickEditLabel(preset)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1755,21 +1836,22 @@ export function DesignGallery({
                     {isAr ? 'صف التعديل المطلوب' : 'Describe an edit'}
                   </label>
                   <textarea
+                    ref={editTextareaRef}
                     id="design-edit-input"
                     rows={3}
                     value={editInstruction}
                     onChange={(e) => setEditInstruction(e.target.value)}
                     placeholder={
                       isAr
-                        ? 'مثال: "اجعل الهيدر أغمق وغيّر الخط إلى كلاسيكي"'
-                        : 'e.g. "Make the header darker and switch to serif headings"'
+                        ? 'اضغط على أي تعديل جاهز فوق أو اكتب طلبك هنا...'
+                        : 'Click a quick edit above or describe your edit here...'
                     }
                     className="w-full px-3 py-2 text-xs border border-[#CBD5E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4F46E5] resize-none"
                   />
                   <button
                     type="submit"
                     disabled={editBusy || !editInstruction.trim()}
-                    className="w-full py-2.5 text-xs font-semibold text-white bg-[#0B1120] hover:bg-[#4F46E5] disabled:opacity-50 rounded-xl transition-colors"
+                    className="w-full py-2.5 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#3730A3] disabled:bg-[#94A3B8] disabled:cursor-not-allowed rounded-xl transition-colors"
                   >
                     {isAr
                       ? editBusy
@@ -1782,7 +1864,7 @@ export function DesignGallery({
                 </form>
 
                 {editFeedback && (
-                  <p className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                  <p className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 leading-relaxed">
                     {editFeedback}
                   </p>
                 )}
@@ -1794,7 +1876,9 @@ export function DesignGallery({
                     </p>
                     <ul className="space-y-1 text-xs text-[#334155]">
                       {editingDir.editHistory.slice(-4).map((h, i) => (
-                        <li key={`${h}-${i}`} className="truncate">· {h}</li>
+                        <li key={`${h}-${i}`} className="truncate">
+                          · {(isAr && QUICK_EDIT_AR[h]) || h}
+                        </li>
                       ))}
                     </ul>
                   </div>

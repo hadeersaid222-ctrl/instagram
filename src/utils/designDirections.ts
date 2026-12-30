@@ -439,93 +439,111 @@ export const QUICK_WEBSITE_EDITS = [
 export function applyQuickDesignEdit(
   direction: DesignDirection,
   instruction: string,
-  currentAnnouncement: string
+  currentAnnouncement: string,
+  language: 'en' | 'ar' = 'en'
 ): {
   direction: DesignDirection;
   announcementText: string;
   heroCtaText?: string;
   summary: string;
+  matchedCount: number;
 } {
-  const lower = instruction.toLowerCase();
+  const isAr = language === 'ar';
+  const cleanInstruction = instruction.trim();
+  const lower = cleanInstruction.toLowerCase();
   const next: DesignDirection = {
     ...direction,
     colors: { ...direction.colors },
-    editHistory: [...(direction.editHistory || []), instruction.trim()],
+    editHistory: [...(direction.editHistory || []), cleanInstruction],
   };
   let announcementText = direction.announcementText ?? currentAnnouncement;
   let heroCtaText = direction.heroCtaText;
   const changes: string[] = [];
 
-  if (/darker header|header darker|dark header|هيدر غامق|أغمق/.test(lower)) {
+  if (/darker header|header darker|dark header|هيدر غامق|الهيدر أغمق|أغمق/.test(lower)) {
     next.headerStyle = 'dark';
-    changes.push('switched header to dark contrast');
+    changes.push(isAr ? 'تم جعل الهيدر أغمق' : 'switched header to dark contrast');
   }
-  if (/lighter header|light header|white header|هيدر فاتح/.test(lower)) {
+  if (/lighter header|light header|white header|هيدر فاتح|الهيدر فاتح|أفتح/.test(lower)) {
     next.headerStyle = 'light';
-    changes.push('switched header to crisp light');
+    changes.push(isAr ? 'تم جعل الهيدر فاتح' : 'switched header to crisp light');
   }
-  if (/opening hour|hours|مواعيد العمل|ساعات/.test(lower)) {
-    announcementText = 'Open daily 10:00 AM – 10:00 PM · Fast Cairo & nationwide delivery';
+  if (/opening hour|hours|مواعيد العمل|ساعات العمل|ساعات/.test(lower)) {
+    announcementText = isAr
+      ? 'مفتوح يوميًا 10 ص – 10 م · توصيل سريع داخل مصر'
+      : 'Open daily 10:00 AM – 10:00 PM · Fast Cairo & nationwide delivery';
     next.announcementText = announcementText;
     next.showHours = true;
-    changes.push('added daily opening hours section & announcement bar');
+    changes.push(
+      isAr
+        ? 'تمت إضافة قسم ساعات العمل وشريط الإعلان'
+        : 'added daily opening hours section & announcement bar'
+    );
   }
   if (/testimonial|review|آراء|اراء|تقييمات|ريفيو|شهادات/.test(lower)) {
     next.showTestimonials = true;
-    changes.push('added client testimonials section');
+    changes.push(isAr ? 'تمت إضافة قسم آراء العملاء' : 'added client testimonials section');
   }
   if (/pricing|package|plans|باقات|أسعار|اسعار|خطط/.test(lower)) {
     next.showPricing = true;
-    changes.push('added pricing packages section');
+    changes.push(isAr ? 'تمت إضافة قسم باقات الأسعار' : 'added pricing packages section');
   }
-  if (/cream|warm|sand|beige|كريمي|دافئ/.test(lower)) {
+  if (/cream|warm|sand|beige|كريمي|كريمية|دافئ|دافئة/.test(lower)) {
     next.colors.surface = '#F5EFE6';
     next.colors.text = '#1F1B16';
-    changes.push('applied warm cream background');
+    changes.push(isAr ? 'تم تطبيق خلفية كريمية دافئة' : 'applied warm cream background');
   }
-  if (/dark mode|dark background|obsidian|خلفية غامقة/.test(lower)) {
+  if (/dark mode|dark background|obsidian|خلفية غامقة|وضع داكن/.test(lower)) {
     next.colors.surface = '#12131A';
     next.colors.text = '#F7F7F5';
     next.headerStyle = 'dark';
-    changes.push('switched storefront to deep dark surface');
+    changes.push(isAr ? 'تم تحويل الخلفية إلى داكنة' : 'switched storefront to deep dark surface');
   }
-  if (/serif|classic|luxury font|خط كلاسيك|فاخر/.test(lower)) {
+  if (/serif|classic|luxury font|خط كلاسيك|خطًا كلاسيك|خطا كلاسيك|كلاسيكي|كلاسيكية|فاخر/.test(lower)) {
     next.typography = 'luxury_serif';
-    changes.push('updated headings to luxury serif');
+    changes.push(isAr ? 'تم تغيير الخط إلى كلاسيكي' : 'updated headings to luxury serif');
   }
-  if (/sans|modern font|clean font|خط حديث|بسيط/.test(lower)) {
+  if (/sans|modern font|clean font|خط حديث|بسيط|عصري/.test(lower)) {
     next.typography = 'modern_sans';
-    changes.push('updated headings to modern sans-serif');
+    changes.push(isAr ? 'تم تغيير الخط إلى عصري بسيط' : 'updated headings to modern sans-serif');
   }
   if (/consultation|book|quote|حجز|استشارة|عرض سعر/.test(lower)) {
-    heroCtaText = 'Book a Consultation';
+    heroCtaText = isAr ? 'احجز استشارة' : 'Book a Consultation';
     next.heroCtaText = heroCtaText;
-    changes.push('highlighted consultation booking CTA');
+    changes.push(isAr ? 'تم إبراز زر حجز الاستشارة' : 'highlighted consultation booking CTA');
   } else if (/whatsapp|واتساب/.test(lower)) {
-    heroCtaText = 'Order on WhatsApp';
+    heroCtaText = isAr ? 'اطلب عبر واتساب' : 'Order on WhatsApp';
     next.heroCtaText = heroCtaText;
-    changes.push('highlighted WhatsApp ordering CTA');
+    changes.push(isAr ? 'تم إبراز زر الطلب عبر واتساب' : 'highlighted WhatsApp ordering CTA');
   }
   if (/violet|purple|بنفسجي/.test(lower)) {
     next.colors.primary = '#6D28D9';
     next.colors.accent = '#7C3AED';
-    changes.push('applied crisp violet accent');
+    changes.push(isAr ? 'تم تطبيق اللون البنفسجي للأزرار' : 'applied crisp violet accent');
   }
-  if (/emerald|green|أخضر|زمردي/.test(lower)) {
+  if (/emerald|green|أخضر|اخضر|زمردي|الزمردي/.test(lower)) {
     next.colors.primary = '#166534';
     next.colors.accent = '#15803D';
-    changes.push('applied emerald primary tone');
+    changes.push(isAr ? 'تم تطبيق اللون الأخضر الزمردي للأزرار' : 'applied emerald primary tone');
   }
 
-  if (changes.length === 0) {
+  const matchedCount = changes.length;
+  if (matchedCount === 0) {
     next.colors.primary = next.colors.primary === '#6D28D9' ? '#1B1023' : '#6D28D9';
-    changes.push(`saved custom note "${instruction.trim().slice(0, 60)}" and refreshed accent contrast`);
+    changes.push(
+      isAr
+        ? `تم حفظ ملاحظتك "${cleanInstruction.slice(0, 60)}" وتحديث تباين الألوان`
+        : `saved custom note "${cleanInstruction.slice(0, 60)}" and refreshed accent contrast`
+    );
   }
 
   return {
     direction: next,
     announcementText,
     heroCtaText,
-    summary: `Applied edit: ${changes.join(', ')}.`,
+    summary: isAr
+      ? `تم تطبيق التعديل: ${changes.join('، ')}.`
+      : `Applied edit: ${changes.join(', ')}.`,
+    matchedCount,
   };
 }

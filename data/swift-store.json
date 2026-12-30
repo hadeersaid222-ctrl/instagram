@@ -14,7 +14,7 @@
       "templateId": "beauty",
       "status": "published",
       "createdAt": "2026-12-12T09:15:00Z",
-      "updatedAt": "2026-12-30T12:24:19.443Z",
+      "updatedAt": "2026-12-30T13:32:16.395Z",
       "assignedSalesRep": "Salma Hassan",
       "assignedDeveloper": "Omar Adel",
       "internalNotes": "Sample showcase store for Beauty & Skincare template demonstrations.",
@@ -25,11 +25,11 @@
         "description": "Small-batch botanical serums and barrier-repair moisturizers crafted with cold-pressed Mediterranean oils for sensitive skin.",
         "visualIdentity": "Minimalist warm stone surfaces, frosted amber glass, natural daylight shadows.",
         "colors": {
-          "primary": "#1E293B",
+          "primary": "#166534",
           "secondary": "#F5F0E8",
-          "accent": "#8C6239",
-          "surface": "#FAF8F4",
-          "text": "#1C1917"
+          "accent": "#15803D",
+          "surface": "#F5EFE6",
+          "text": "#1F1B16"
         },
         "logoText": "NOURA",
         "typography": "luxury_serif",
@@ -151,17 +151,19 @@
           "name": "Editorial Daylight",
           "tagline": "Crisp light canvas with rich brand tones and calm product rhythm.",
           "colors": {
-            "primary": "#1E293B",
+            "primary": "#166534",
             "secondary": "#F5F0E8",
-            "accent": "#8C6239",
-            "surface": "#FAF8F4",
-            "text": "#1C1917"
+            "accent": "#15803D",
+            "surface": "#F5EFE6",
+            "text": "#1F1B16"
           },
           "typography": "luxury_serif",
           "headerStyle": "dark",
           "editHistory": [
             "Add client testimonials",
-            "Add pricing packages"
+            "Add pricing packages",
+            "أضف آراء العملاء",
+            "خلفية كريمية دافئة، استخدم خطًا كلاسيكيًا، أزرار باللون الأخضر الزمردي"
           ],
           "showTestimonials": true,
           "showPricing": true

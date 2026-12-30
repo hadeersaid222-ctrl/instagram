@@ -91,6 +91,7 @@ export const QUICK_EDIT_AR: Record<string, string> = {
   'Switch to serif headings': 'استخدم خطًا كلاسيكيًا',
   'Highlight WhatsApp ordering': 'أبرز الطلب عبر واتساب',
   'Highlight consultation booking': 'أبرز حجز الاستشارة',
+  'Use emerald accent buttons': 'أزرار باللون الأخضر الزمردي',
   'Use violet accent buttons': 'أزرار باللون البنفسجي',
 };
 

@@ -116,4 +116,18 @@ test('applyQuickDesignEdit toggles testimonials, pricing, and hours in Arabic an
   assert.equal(formatPackagePrice(starter, 'USD', 'monthly'), '$29 / mo');
 });
 
-
+test('applyQuickDesignEdit handles Arabic preset labels including tanween serif and emerald', () => {
+  const [d1] = buildDesignDirections({ analysis: sampleAnalysis }, 0, 'ecommerce');
+  const res = applyQuickDesignEdit(
+    d1,
+    'خلفية كريمية دافئة، استخدم خطًا كلاسيكيًا، أزرار باللون الأخضر الزمردي، أبرز الطلب عبر واتساب',
+    '',
+    'ar'
+  );
+  assert.equal(res.direction.colors.surface, '#F5EFE6');
+  assert.equal(res.direction.typography, 'luxury_serif');
+  assert.equal(res.direction.colors.primary, '#166534');
+  assert.equal(res.heroCtaText, 'اطلب عبر واتساب');
+  assert.equal(res.matchedCount, 4);
+  assert.match(res.summary, /^تم تطبيق التعديل:/);
+});
