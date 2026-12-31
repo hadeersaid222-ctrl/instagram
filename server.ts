@@ -48,6 +48,10 @@ import {
 } from './src/utils/seoToolkit.ts';
 import { sanitizeStoreDesign } from './src/utils/storeDesign.ts';
 import {
+  sanitizeFooterLinkGroups,
+  sanitizeStorePages,
+} from './src/utils/storePages.ts';
+import {
   extractRootDomain,
   resolveSubdomainFromHost,
 } from './src/utils/merchantPortal.ts';
@@ -1907,6 +1911,12 @@ async function startServer() {
         body.storeDesign && typeof body.storeDesign === 'object' && !Array.isArray(body.storeDesign)
           ? sanitizeStoreDesign(body.storeDesign, current.storeDesign)
           : current.storeDesign,
+      storePages: Array.isArray(body.storePages)
+        ? sanitizeStorePages(body.storePages)
+        : current.storePages,
+      footerLinkGroups: Array.isArray(body.footerLinkGroups)
+        ? sanitizeFooterLinkGroups(body.footerLinkGroups)
+        : current.footerLinkGroups,
     };
     project.updatedAt = new Date().toISOString();
     persist();

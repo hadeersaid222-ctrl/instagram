@@ -452,6 +452,15 @@ export function buildSitemapXml(project: StoreProject, baseUrl: string): string 
     });
   }
 
+  const visibleStorePages = (project.commerce?.storePages || []).filter((sp) => sp.visible);
+  for (const sp of visibleStorePages) {
+    urls.push({
+      loc: `${cleanBase}/?preview=${slug}&sp=${encodeURIComponent(sp.slug)}`,
+      priority: '0.6',
+      changefreq: 'monthly',
+    });
+  }
+
   for (const p of project.products.slice(0, 100)) {
     urls.push({
       loc: `${cleanBase}/?preview=${slug}#product-${encodeURIComponent(p.id)}`,

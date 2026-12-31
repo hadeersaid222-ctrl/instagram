@@ -14,7 +14,9 @@ import { LeadModal } from './components/LeadModal';
 import { MerchantAdminPortal } from './components/MerchantAdminPortal';
 import { ProductsManager } from './components/ProductsManager';
 import { SingleProductLandingView } from './components/SingleProductLandingView';
+import { StoreCustomPageView } from './components/StoreCustomPageView';
 import { StorePreview } from './components/StorePreview';
+import { getEffectiveStorePages } from './utils/storePages';
 import { SwiftDeveloperHub } from './components/SwiftDeveloperHub';
 import { ThemeMarketplacePanel } from './components/ThemeMarketplacePanel';
 import { UserDashboard } from './components/UserDashboard';
@@ -36,7 +38,8 @@ function parseInitialRoute(): AppRoute {
   const pathname = window.location.pathname || '/';
   const preview = params.get('preview');
   const landingSlug = params.get('lp') || undefined;
-  if (preview) return { page: 'preview', slug: preview, landingSlug };
+  const storePageSlug = params.get('sp') || undefined;
+  if (preview) return { page: 'preview', slug: preview, landingSlug, storePageSlug };
 
   if (pathname === '/developer-hub' || params.get('page') === 'developer-hub') {
     return { page: 'developer-hub' };
@@ -220,6 +223,23 @@ export default function App() {
           page={matchedLandingPage}
           lang={lang}
           onNavigate={navigate}
+        />
+      );
+    }
+    const matchedStorePage =
+      route.storePageSlug && matched
+        ? getEffectiveStorePages(matched).find((sp) => sp.slug === route.storePageSlug)
+        : undefined;
+    if (matched && matchedStorePage) {
+      return (
+        <StoreCustomPageView
+          project={matched}
+          pageItem={matchedStorePage}
+          lang={lang}
+          onBackToStore={() => navigate({ page: 'preview', slug: matched.preview.slug })}
+          onOpenStorePage={(pageSlug) =>
+            navigate({ page: 'preview', slug: matched.preview.slug, storePageSlug: pageSlug })
+          }
         />
       );
     }

@@ -302,6 +302,40 @@ export interface StoreCommerceConfig {
   landingPages?: LandingPageDesign[];
   // Full Store Design Studio configuration
   storeDesign?: StoreDesignConfig;
+  // Store Policy / Info Pages & Footer Link Groups
+  storePages?: StorePageItem[];
+  footerLinkGroups?: FooterLinkGroup[];
+}
+
+export type FooterLinkGroupId = 'support' | 'about';
+
+export interface StorePageItem {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  visible: boolean;
+  isSystem?: boolean;
+  footerGroup: FooterLinkGroupId | 'none';
+  seoTitle?: string;
+  seoDescription?: string;
+  updatedAt: string;
+}
+
+export interface FooterCustomLink {
+  id: string;
+  label: string;
+  url: string;
+  isExternal?: boolean;
+}
+
+export interface FooterLinkGroup {
+  id: FooterLinkGroupId;
+  title: string;
+  subtitle: string;
+  visible: boolean;
+  orderedPageSlugs: string[];
+  customLinks: FooterCustomLink[];
 }
 
 export type DesignHeaderLayout =
@@ -768,7 +802,7 @@ export type AppRoute =
   | { page: 'website-builder'; projectId?: string }
   | { page: 'diy-builder'; projectId?: string }
   | { page: 'growth-suite'; projectId?: string }
-  | { page: 'preview'; slug: string; landingSlug?: string }
+  | { page: 'preview'; slug: string; landingSlug?: string; storePageSlug?: string }
   | { page: 'merchant-admin'; slug?: string; projectId?: string; tab?: string; welcome?: boolean }
   | { page: 'theme-marketplace'; projectId?: string; subtab?: 'themes' | 'apps' }
   | { page: 'developer-hub' }

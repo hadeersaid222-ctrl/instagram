@@ -76,6 +76,7 @@ import { SafeImage } from './SafeImage';
 import { SeoSettingsPanel } from './SeoSettingsPanel';
 import { StoreAddonsTab } from './StoreAddonsTab';
 import { StoreDesignStudio } from './StoreDesignStudio';
+import { StorePagesManager } from './StorePagesManager';
 import { ThemeCodeEditor } from './ThemeCodeEditor';
 import { ThemeMarketplacePanel } from './ThemeMarketplacePanel';
 
@@ -1760,13 +1761,24 @@ export function MerchantAdminPortal({
             />
           )}
 
-          {/* === TAB: STOREFRONT / PAGES === */}
-          {(tab === 'storefront' || tab === 'pages') && (
+          {/* === TAB: STORE PAGES & FOOTER LINKS === */}
+          {tab === 'pages' && (
+            <StorePagesManager
+              project={project}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNotify={flashToast}
+              onOpenPagePreview={(pageSlug) =>
+                onNavigate({ page: 'preview', slug: project.preview.slug, storePageSlug: pageSlug })
+              }
+            />
+          )}
+
+          {/* === TAB: STOREFRONT === */}
+          {tab === 'storefront' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {tab === 'pages'
-                  ? (isAr ? 'صفحات المتجر' : 'Store Pages')
-                  : (isAr ? 'واجهة المتجر' : 'Storefront')}
+                {isAr ? 'واجهة المتجر' : 'Storefront'}
               </h1>
               <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
                 <p className="text-xs font-bold text-[#334155]">{isAr ? 'اختر روح التصميم بضغطة واحدة' : 'Quick Style Presets'}</p>
