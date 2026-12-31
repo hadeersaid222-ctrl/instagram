@@ -313,6 +313,8 @@ export interface StoreCommerceConfig {
   storefrontSections?: StorefrontSection[];
   // Catalog Brands (with logos, slugs, and visibility)
   brands?: BrandItem[];
+  // Storefront Categories (with covers, slugs, order, and visibility)
+  categories?: CategoryItem[];
   // Settings Hub fields
   currencyFormat?: CurrencyFormat;
   showWhatsappButton?: boolean;
@@ -339,6 +341,18 @@ export interface BrandItem {
   description?: string;
   visible: boolean;
   featuredOnHome?: boolean;
+  updatedAt: string;
+}
+
+export interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl?: string;
+  description?: string;
+  visible: boolean;
+  featuredOnHome?: boolean;
+  order: number;
   updatedAt: string;
 }
 

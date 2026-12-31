@@ -58,6 +58,7 @@ import {
 } from './src/utils/automaticOffers.ts';
 import { sanitizeStorefrontSections } from './src/utils/storefrontSections.ts';
 import { sanitizeBrands } from './src/utils/brandsManager.ts';
+import { sanitizeCategories } from './src/utils/categoriesManager.ts';
 import {
   isValidHttpUrl,
   sanitizeTeamMembers,
@@ -1947,6 +1948,9 @@ async function startServer() {
       brands: Array.isArray(body.brands)
         ? sanitizeBrands(body.brands)
         : current.brands,
+      categories: Array.isArray(body.categories)
+        ? sanitizeCategories(body.categories)
+        : current.categories,
       currencyFormat:
         body.currencyFormat === 'symbol_after' ||
         body.currencyFormat === 'symbol_before' ||

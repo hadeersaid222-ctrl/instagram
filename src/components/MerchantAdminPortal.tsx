@@ -71,6 +71,7 @@ import {
 } from '../utils/growthPlaybook';
 import { AutomaticOffersManager } from './AutomaticOffersManager';
 import { BrandsManager } from './BrandsManager';
+import { CategoriesHub } from './CategoriesHub';
 import { DashboardAtelier } from './DashboardAtelier';
 import { DataImportPanel } from './DataImportPanel';
 import { LandingPagesBuilder } from './LandingPagesBuilder';
@@ -592,14 +593,14 @@ export function MerchantAdminPortal({
         />
       )}
 
-      {/* Merchant Sidebar — Corporate Steel-Navy Rail (#223458) */}
+      {/* Merchant Sidebar — Refined Medium Steel-Navy Rail (#2B4270) */}
       <aside
-        className={`fixed lg:sticky top-0 z-50 h-screen w-[258px] shrink-0 bg-[#223458] text-white flex flex-col border-e border-[#1A2847] transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed lg:sticky top-0 z-50 h-screen w-[258px] shrink-0 bg-[#2B4270] text-white flex flex-col border-e border-[#213358] transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : isAr ? 'translate-x-full' : '-translate-x-full'
         }`}
       >
         {/* Top Brand Identity Lockup */}
-        <div className="px-4 pt-4 pb-3.5 bg-[#1D2E51] border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 pt-4 pb-3.5 bg-[#243860] border-b border-white/[0.09] flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={() => goTab('overview')}
@@ -630,7 +631,7 @@ export function MerchantAdminPortal({
               </p>
               <p
                 dir="ltr"
-                className="text-[11px] text-[#9FB3CF] truncate text-start mt-0.5"
+                className="text-[11px] text-[#B8CBE6] truncate text-start mt-0.5"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 {project.preview.slug}
@@ -640,7 +641,7 @@ export function MerchantAdminPortal({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-[#9FB3CF] hover:text-white hover:bg-white/10"
+            className="lg:hidden p-1.5 rounded-lg text-[#B8CBE6] hover:text-white hover:bg-white/10"
             aria-label="Close menu"
           >
             <X className="w-4 h-4" />
@@ -662,7 +663,7 @@ export function MerchantAdminPortal({
                   <button
                     type="button"
                     onClick={() => toggleGroup(gKey)}
-                    className="w-full px-2.5 pt-1 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#94A9C7] hover:text-white transition-colors"
+                    className="w-full px-2.5 pt-1 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#AEC3E0] hover:text-white transition-colors"
                   >
                     <span>{group.title}</span>
                     <ChevronDown
@@ -682,15 +683,15 @@ export function MerchantAdminPortal({
                         onClick={() => goTab(id)}
                         className={`w-full flex items-center justify-between gap-2 px-2.5 py-[6.5px] rounded-lg text-[13px] transition-colors duration-150 ${
                           isActive
-                            ? 'bg-[#2F4874] text-white font-bold shadow-[inset_0_0_0_1px_rgba(96,135,196,0.28)]'
-                            : 'text-[#C8D4E6] font-medium hover:bg-white/[0.06] hover:text-white'
+                            ? 'bg-[#3C598E] text-white font-bold shadow-[inset_0_0_0_1px_rgba(147,183,235,0.28)]'
+                            : 'text-[#DCE6F4] font-medium hover:bg-white/[0.08] hover:text-white'
                         }`}
                       >
                         <span className="inline-flex items-center gap-2.5 min-w-0">
                           <Icon
                             strokeWidth={isActive ? 2.1 : 1.7}
                             className={`w-[16px] h-[16px] shrink-0 transition-colors ${
-                              isActive ? 'text-white' : 'text-[#9FB3CF]'
+                              isActive ? 'text-white' : 'text-[#B8CBE6]'
                             }`}
                           />
                           <span className="truncate whitespace-nowrap">{label}</span>
@@ -698,7 +699,7 @@ export function MerchantAdminPortal({
                         {badge && (
                           <span
                             className={`text-[11px] font-semibold tabular-nums shrink-0 ${
-                              isActive ? 'text-white' : 'text-[#9FB3CF]'
+                              isActive ? 'text-white' : 'text-[#B8CBE6]'
                             }`}
                             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                           >
@@ -714,7 +715,7 @@ export function MerchantAdminPortal({
         </nav>
 
         {/* Pinned Bottom Utility Block */}
-        <div className="shrink-0 border-t border-white/[0.08] px-3 py-2.5 space-y-0.5">
+        <div className="shrink-0 border-t border-white/[0.09] px-3 py-2.5 space-y-0.5">
           {pinnedNavItems.map(({ id, label, icon: Icon }) => {
             const isActive = tab === id;
             return (
@@ -724,14 +725,14 @@ export function MerchantAdminPortal({
                 onClick={() => goTab(id)}
                 className={`w-full flex items-center gap-2.5 px-2.5 py-[6.5px] rounded-lg text-[13px] transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[#2F4874] text-white font-bold shadow-[inset_0_0_0_1px_rgba(96,135,196,0.28)]'
-                    : 'text-[#C8D4E6] font-medium hover:bg-white/[0.06] hover:text-white'
+                    ? 'bg-[#3C598E] text-white font-bold shadow-[inset_0_0_0_1px_rgba(147,183,235,0.28)]'
+                    : 'text-[#DCE6F4] font-medium hover:bg-white/[0.08] hover:text-white'
                 }`}
               >
                 <Icon
                   strokeWidth={isActive ? 2.1 : 1.7}
                   className={`w-[16px] h-[16px] shrink-0 ${
-                    isActive ? 'text-white' : 'text-[#9FB3CF]'
+                    isActive ? 'text-white' : 'text-[#B8CBE6]'
                   }`}
                 />
                 <span className="truncate whitespace-nowrap">{label}</span>
@@ -742,7 +743,7 @@ export function MerchantAdminPortal({
             href={activeSupportWa}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center gap-2.5 px-2.5 py-[6.5px] rounded-lg text-[13px] font-medium text-[#C8D4E6] hover:bg-white/[0.06] hover:text-white transition-colors duration-150"
+            className="w-full flex items-center gap-2.5 px-2.5 py-[6.5px] rounded-lg text-[13px] font-medium text-[#DCE6F4] hover:bg-white/[0.08] hover:text-white transition-colors duration-150"
           >
             <MessageCircle strokeWidth={1.75} className="w-[16px] h-[16px] shrink-0 text-[#4ADE80]" />
             <span className="truncate whitespace-nowrap">{isAr ? 'الدعم عبر واتساب' : 'WhatsApp Support'}</span>
@@ -750,7 +751,7 @@ export function MerchantAdminPortal({
         </div>
 
         {/* Bottom Store Switcher */}
-        <div className="relative shrink-0 bg-[#1D2E51] border-t border-white/[0.08] p-2.5">
+        <div className="relative shrink-0 bg-[#243860] border-t border-white/[0.09] p-2.5">
           {switcherOpen && (
             <>
               <div
@@ -824,12 +825,12 @@ export function MerchantAdminPortal({
           <button
             type="button"
             onClick={() => setSwitcherOpen((v) => !v)}
-            className="relative z-50 w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-white/[0.07] transition-colors text-start"
+            className="relative z-50 w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-white/[0.08] transition-colors text-start"
             aria-expanded={switcherOpen}
             aria-label={isAr ? 'تبديل المتجر أو الحساب' : 'Switch store or account'}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#2F4874] text-white font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[#3C598E] text-white font-bold text-xs flex items-center justify-center shrink-0">
                 {(project.pages.instagramHandle?.replace(/^@/, '')[0] || project.analysis.brandName[0] || 'S').toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -838,14 +839,14 @@ export function MerchantAdminPortal({
                 </p>
                 <p
                   dir="ltr"
-                  className="text-[10.5px] text-[#9FB3CF] truncate text-start"
+                  className="text-[10.5px] text-[#B8CBE6] truncate text-start"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   {project.preview.slug}
                 </p>
               </div>
             </div>
-            <ChevronsUpDown className="w-3.5 h-3.5 text-[#9FB3CF] shrink-0" />
+            <ChevronsUpDown className="w-3.5 h-3.5 text-[#B8CBE6] shrink-0" />
           </button>
         </div>
       </aside>
@@ -1921,21 +1922,14 @@ export function MerchantAdminPortal({
 
           {/* === TAB: CATEGORIES === */}
           {tab === 'categories' && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
-              <h1 className="text-xl font-extrabold text-[#0B1120]">
-                {isAr ? 'الأقسام' : 'Categories'}
-              </h1>
-              <div className="flex flex-wrap gap-2">
-                {taxonomy.categories.map((item) => (
-                  <span key={item.name} className="px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#0B1120]">
-                    {item.name} <span className="text-[#2563EB] ms-1">({item.count})</span>
-                  </span>
-                ))}
-                {taxonomy.categories.length === 0 && (
-                  <p className="text-xs text-[#64748B]">{isAr ? 'هتظهر تلقائياً أول ما تضيف منتجات.' : 'Will populate automatically as you add products.'}</p>
-                )}
-              </div>
-            </div>
+            <CategoriesHub
+              project={project}
+              subdomainUrl={subdomainUrl}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNavigateProducts={() => goTab('products')}
+              onNotify={flashToast}
+            />
           )}
 
           {/* === TAB: ADDONS MARKETPLACE === */}
