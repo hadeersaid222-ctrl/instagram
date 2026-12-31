@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   ArrowUpLeft,
@@ -51,6 +51,8 @@ import {
 } from '../utils/templateCatalog';
 import { BrandLogo } from './BrandLogo';
 import { FreeToolsSection } from './FreeToolsSection';
+import { GrowthShowcaseSection } from './GrowthShowcaseSection';
+import { MarketingGrowthSections } from './MarketingGrowthSections';
 import { Navbar } from './Navbar';
 import { SafeImage } from './SafeImage';
 import { TemplateCompareModal } from './TemplateCompareModal';
@@ -198,6 +200,20 @@ export function LandingPage({
   const [selectedTemplate, setSelectedTemplate] = useState<ReadyTemplateIdea | null>(null);
   const [stylePresetId, setStylePresetId] = useState<string>('default');
   const [fontChoice, setFontChoice] = useState<ArabicFontChoice>('ibm_plex');
+
+  useEffect(() => {
+    try {
+      const refCode = new URLSearchParams(window.location.search).get('ref')?.trim();
+      if (!refCode) return;
+      const key = `swift_ref_tracked_${refCode.toUpperCase()}`;
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, '1');
+      window.sessionStorage.setItem('swift_ref_code', refCode.toUpperCase());
+      fetch(`/api/referrals/${encodeURIComponent(refCode)}/click`, { method: 'POST' }).catch(() => {});
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [seasonalPreview, setSeasonalPreview] = useState<SeasonalPackId>('none');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -282,11 +298,17 @@ export function LandingPage({
                   </span>
                 </div>
 
-                <h1 className="text-[clamp(2.15rem,4vw,3.45rem)] font-bold text-[#0B1120] leading-[1.15] text-balance tracking-[-0.02em]">
+                <h1
+                  className={`text-[clamp(2.15rem,4vw,3.45rem)] font-bold text-[#0B1120] text-balance ${
+                    isAr
+                      ? 'leading-[1.48] sm:leading-[1.42] tracking-normal'
+                      : 'leading-[1.15] tracking-[-0.02em]'
+                  }`}
+                >
                   {isAr ? (
                     <>
-                      ابني متجر أو موقع احترافي{' '}
-                      <span className="bg-gradient-to-l from-[#2563EB] to-[#6D28D9] bg-clip-text text-transparent">
+                      <span className="block">ابني متجر أو موقع احترافي</span>
+                      <span className="inline-block mt-1 pb-1 bg-gradient-to-l from-[#2563EB] to-[#6D28D9] bg-clip-text text-transparent">
                         يبهر عملائك من أول نظرة.
                       </span>
                     </>
@@ -1345,6 +1367,12 @@ export function LandingPage({
         {/* =================== FREE LEAD-MAGNET TOOLS =================== */}
         <FreeToolsSection lang={lang} onNavigate={onNavigate} />
 
+        {/* =================== STORE MIGRATION & PARTNER REFERRALS =================== */}
+        <MarketingGrowthSections lang={lang} projects={projects} onNavigate={onNavigate} />
+
+        {/* =================== SAVINGS CALCULATOR, LIVE SHOWCASE & 7-DAY CHALLENGE =================== */}
+        <GrowthShowcaseSection lang={lang} projects={projects} onNavigate={onNavigate} />
+
         {/* =================== HYBRID SAAS PRICING & SETUP SERVICES =================== */}
         <section id="pricing" className="bg-white border-y border-[#E2E8F0] py-20 lg:py-24 scroll-mt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -1396,6 +1424,14 @@ export function LandingPage({
                 </button>
               </div>
             </div>
+
+            {billingModel === 'annual' && (
+              <div className="mb-8 max-w-4xl mx-auto rounded-2xl bg-violet-50 border border-violet-200 px-5 py-3 text-center text-xs sm:text-sm font-extrabold text-violet-900">
+                {isAr
+                  ? 'عرض الاشتراك السنوي: شهرين مجانًا + تجهيز المتجر بالكامل + دومين باسمك أول سنة هدية'
+                  : 'Annual Plan Bonus: 2 months free + done-for-you store setup + first-year custom domain gift'}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
               {SWIFT_STORE_PLANS.map((pkg) => {

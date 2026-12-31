@@ -3547,16 +3547,29 @@ export function StorePreview({
                       ? `تم التصميم والتطوير بواسطة ${commerce.whiteLabelBrandName}.`
                       : `Designed & built by ${commerce.whiteLabelBrandName}.`
                     : isUiAr
-                      ? `عايز تطلق ${isWebsite ? 'موقعك التعريفي' : 'متجرك الإلكتروني'}؟ من تطوير ${agencyName}.`
-                      : `Want to launch your online store? Powered by ${agencyName}.`}
+                      ? `تم إنشاء هذا ${isWebsite ? 'الموقع' : 'المتجر'} عبر Swift Store — اصنع متجرك مجانًا في دقائق.`
+                      : `Built with Swift Store — create your free ${isWebsite ? 'website' : 'online store'} in minutes.`}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
-                  className="px-4 py-1.5 font-semibold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] rounded-md whitespace-nowrap"
-                >
-                  {ctaBtnLabel}
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {!commerce.whiteLabelEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ page: 'create-store' })}
+                      className="px-4 py-1.5 font-bold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] hover:opacity-95 rounded-md whitespace-nowrap"
+                    >
+                      {isUiAr ? 'اصنع متجرك مجانًا' : 'Create Free Store'}
+                    </button>
+                  )}
+                  {commerce.whiteLabelEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenLeadModal(project.analysis.brandName, project.id)}
+                      className="px-4 py-1.5 font-semibold text-white bg-gradient-to-l from-[#2563EB] to-[#6D28D9] rounded-md whitespace-nowrap"
+                    >
+                      {ctaBtnLabel}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </footer>

@@ -140,8 +140,8 @@
         "slug": "noura-botanicals",
         "enabled": true,
         "expiresAt": "2027-06-30T23:59:59Z",
-        "viewsCount": 167,
-        "lastViewedAt": "2026-12-30T15:04:59.849Z"
+        "viewsCount": 168,
+        "lastViewedAt": "2026-12-31T08:33:56.176Z"
       },
       "selectedDirectionId": "dir-d1",
       "customDirections": [
@@ -845,6 +845,7 @@
   ],
   "orders": [],
   "abandonedCarts": [],
+  "referrals": [],
   "aiLogs": [
     {
       "id": "log-1798549711218-9qph",

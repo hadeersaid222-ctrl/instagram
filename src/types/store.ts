@@ -298,6 +298,58 @@ export interface StoreCommerceConfig {
   // Store Add-ons Marketplace (state + preserved config per add-on)
   enabledAddons?: string[];
   addonsConfig?: Record<string, Record<string, string | boolean>>;
+  // Custom Single-Product Landing Pages Builder
+  landingPages?: LandingPageDesign[];
+}
+
+export type LandingPageThemeStyle = 'light' | 'dark' | 'editorial' | 'warm';
+
+export interface LandingPageOffer {
+  id: string;
+  qty: number;
+  label: string;
+  price: number;
+  compareAtPrice?: number;
+  badge?: string;
+}
+
+export interface LandingPageReview {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+}
+
+export interface LandingPageFaq {
+  id: string;
+  q: string;
+  a: string;
+}
+
+export interface LandingPageDesign {
+  id: string;
+  slug: string;
+  productId: string;
+  status: 'published' | 'draft';
+  themeStyle: LandingPageThemeStyle;
+  primaryColor: string;
+  headline: string;
+  subheadline: string;
+  heroBadge: string;
+  heroImage?: string;
+  ctaText: string;
+  urgencyText: string;
+  showCountdown: boolean;
+  countdownMinutes: number;
+  benefits: string[];
+  offers: LandingPageOffer[];
+  reviews: LandingPageReview[];
+  faqs: LandingPageFaq[];
+  showReviews: boolean;
+  showGuarantee: boolean;
+  guaranteeText: string;
+  showStickyMobileCta: boolean;
+  updatedAt: string;
 }
 
 export type DiySectionType =
@@ -543,10 +595,23 @@ export interface PublicAppState {
   settings: AgencySettings;
 }
 
+export interface ReferralPartner {
+  id: string;
+  name: string;
+  phone: string;
+  pageUrl?: string;
+  code: string;
+  commissionPercent: number;
+  clicks: number;
+  signups: number;
+  createdAt: string;
+}
+
 export interface AdminAppState {
   projects: StoreProject[];
   leads: Lead[];
   orders?: StoreOrder[];
+  referrals?: ReferralPartner[];
   aiLogs: AiGenerationLog[];
   users: WorkspaceUser[];
   settings: AgencySettings;
@@ -574,7 +639,7 @@ export type AppRoute =
   | { page: 'website-builder'; projectId?: string }
   | { page: 'diy-builder'; projectId?: string }
   | { page: 'growth-suite'; projectId?: string }
-  | { page: 'preview'; slug: string }
+  | { page: 'preview'; slug: string; landingSlug?: string }
   | { page: 'merchant-admin'; slug?: string; projectId?: string; tab?: string; welcome?: boolean }
   | { page: 'theme-marketplace'; projectId?: string; subtab?: 'themes' | 'apps' }
   | { page: 'developer-hub' }

@@ -1,7 +1,21 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy, Gauge, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  Download,
+  Gauge,
+  MessageCircle,
+  Sparkles,
+} from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types/store';
 import { computeStoreReadinessScore, generateQuickProductCopy } from '../utils/storeReadiness';
+import {
+  buildReadinessShareText,
+  buildReadinessWhatsAppHref,
+  renderReadinessStoryCardPng,
+} from '../utils/marketingGrowth';
 
 interface FreeToolsSectionProps {
   lang: AppLanguage;
@@ -40,6 +54,48 @@ export function FreeToolsSection({ lang, onNavigate }: FreeToolsSectionProps) {
     isAr ? 'خامة طبيعية باردة وتصميم عملي' : 'breathable natural weave and relaxed tailoring'
   );
   const [copied, setCopied] = useState(false);
+  const [copiedScore, setCopiedScore] = useState(false);
+
+  const readinessShareText = useMemo(
+    () =>
+      buildReadinessShareText({
+        handle,
+        score: readiness.score,
+        levelAr: readiness.levelAr,
+        levelEn: readiness.levelEn,
+        lang,
+        origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+      }),
+    [handle, readiness, lang]
+  );
+
+  const handleDownloadStoryCard = () => {
+    const canvas = document.createElement('canvas');
+    renderReadinessStoryCardPng(canvas, {
+      handle,
+      score: readiness.score,
+      levelAr: readiness.levelAr,
+      levelEn: readiness.levelEn,
+      summaryAr: readiness.summaryAr,
+      summaryEn: readiness.summaryEn,
+      tipsAr: readiness.tipsAr,
+      tipsEn: readiness.tipsEn,
+      lang,
+    });
+    const safeSlug = handle.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || 'brand';
+    const link = document.createElement('a');
+    link.download = `swift-store-readiness-${safeSlug}.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const handleCopyScoreText = () => {
+    navigator.clipboard?.writeText(readinessShareText).catch(() => {});
+    setCopiedScore(true);
+    window.setTimeout(() => setCopiedScore(false), 1800);
+  };
 
   const copyResult = useMemo(
     () =>
@@ -211,22 +267,52 @@ export function FreeToolsSection({ lang, onNavigate }: FreeToolsSectionProps) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate({
-                page: 'create-store',
-                prefillPlatform: 'instagram',
-                prefillUrl: handle.trim().startsWith('@')
-                  ? `https://instagram.com/${handle.trim().slice(1)}`
-                  : undefined,
-              })
-            }
-            className="w-full py-3 rounded-xl text-sm font-bold text-white bg-[#0B1120] hover:bg-[#1E293B] inline-flex items-center justify-center gap-2 transition-colors"
-          >
-            {isAr ? 'أنشئ معاينة مجانية لحسابك الآن' : 'Generate Free Store Preview'}
-            <ArrowIcon className="w-4 h-4" />
-          </button>
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadStoryCard}
+                className="px-3 py-2 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-[#1D4ED8] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                {isAr ? 'تحميل كارت ستوري' : 'Story Card PNG'}
+              </button>
+              <a
+                href={buildReadinessWhatsAppHref(readinessShareText)}
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                {isAr ? 'مشاركة واتساب' : 'WhatsApp'}
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyScoreText}
+                className="px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                {copiedScore ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedScore ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ النتيجة' : 'Copy Score')}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate({
+                  page: 'create-store',
+                  prefillPlatform: 'instagram',
+                  prefillUrl: handle.trim().startsWith('@')
+                    ? `https://instagram.com/${handle.trim().slice(1)}`
+                    : undefined,
+                })
+              }
+              className="w-full py-3 rounded-xl text-sm font-bold text-white bg-[#0B1120] hover:bg-[#1E293B] inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              {isAr ? 'أنشئ معاينة مجانية لحسابك الآن' : 'Generate Free Store Preview'}
+              <ArrowIcon className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Card 2: Free AI Product Description Generator */}

@@ -13,6 +13,7 @@ import { LandingPage } from './components/LandingPage';
 import { LeadModal } from './components/LeadModal';
 import { MerchantAdminPortal } from './components/MerchantAdminPortal';
 import { ProductsManager } from './components/ProductsManager';
+import { SingleProductLandingView } from './components/SingleProductLandingView';
 import { StorePreview } from './components/StorePreview';
 import { SwiftDeveloperHub } from './components/SwiftDeveloperHub';
 import { ThemeMarketplacePanel } from './components/ThemeMarketplacePanel';
@@ -34,7 +35,8 @@ function parseInitialRoute(): AppRoute {
   const params = new URLSearchParams(window.location.search);
   const pathname = window.location.pathname || '/';
   const preview = params.get('preview');
-  if (preview) return { page: 'preview', slug: preview };
+  const landingSlug = params.get('lp') || undefined;
+  if (preview) return { page: 'preview', slug: preview, landingSlug };
 
   if (pathname === '/developer-hub' || params.get('page') === 'developer-hub') {
     return { page: 'developer-hub' };
@@ -207,6 +209,20 @@ export default function App() {
 
   if (route.page === 'preview') {
     const matched = projects.find((p) => p.preview.slug === route.slug);
+    const matchedLandingPage =
+      route.landingSlug && matched
+        ? matched.commerce?.landingPages?.find((lp) => lp.slug === route.landingSlug)
+        : undefined;
+    if (matched && matchedLandingPage) {
+      return (
+        <SingleProductLandingView
+          project={matched}
+          page={matchedLandingPage}
+          lang={lang}
+          onNavigate={navigate}
+        />
+      );
+    }
     return (
       <>
         <StorePreview

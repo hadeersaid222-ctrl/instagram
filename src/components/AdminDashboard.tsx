@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  Copy,
   Download,
   ExternalLink,
   Lock,
@@ -31,6 +32,7 @@ import {
 } from '../utils/storeLogic';
 import { LEAD_STATUS_AR, PROJECT_STATUS_AR, TEMPLATE_META_AR } from '../utils/arabicLocale';
 import { formatLastViewed } from '../utils/outreach';
+import { buildReferralShareUrl, PARTNER_COMMISSION_PERCENT } from '../utils/marketingGrowth';
 import {
   buildCustomersCsv,
   buildLeadsCsv,
@@ -52,7 +54,7 @@ interface AdminDashboardProps {
   onProjectsChanged: () => void;
 }
 
-type AdminTab = 'overview' | 'clients' | 'projects' | 'leads' | 'analytics' | 'marketplace' | 'settings';
+type AdminTab = 'overview' | 'clients' | 'projects' | 'leads' | 'partners' | 'analytics' | 'marketplace' | 'settings';
 
 export function AdminDashboard({
   lang = 'ar',
@@ -481,6 +483,7 @@ export function AdminDashboard({
           { id: 'clients', label: isAr ? `قاعدة العملاء (${customerBase.length})` : `Customer Base (${customerBase.length})` },
           { id: 'projects', label: isAr ? 'المشاريع' : 'Projects' },
           { id: 'leads', label: isAr ? `طلبات العملاء (${state.leads.length})` : `Leads (${state.leads.length})` },
+          { id: 'partners', label: isAr ? `الشركاء والإحالات (${(state.referrals || []).length})` : `Partners (${(state.referrals || []).length})` },
           { id: 'analytics', label: isAr ? 'الإحصائيات والذكاء الاصطناعي' : 'AI & Analytics' },
           { id: 'marketplace', label: isAr ? 'الثيمات والمطورين' : 'Marketplace & Devs' },
           { id: 'settings', label: isAr ? 'الإعدادات' : 'Settings' },
@@ -1357,6 +1360,108 @@ export function AdminDashboard({
           </div>
         </div>
       )}
+
+      {tab === 'partners' && (() => {
+        const partners = state.referrals || [];
+        const totalClicks = partners.reduce((sum, p) => sum + (p.clicks || 0), 0);
+        const totalSignups = partners.reduce((sum, p) => sum + (p.signups || 0), 0);
+        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://swiftstore.site';
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4">
+                <p className="text-xs text-[#64748B] font-semibold">{isAr ? 'إجمالي الشركاء' : 'Total Partners'}</p>
+                <p className="text-2xl font-extrabold text-[#0B1120] mt-1 tabular-nums">{partners.length}</p>
+              </div>
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4">
+                <p className="text-xs text-[#64748B] font-semibold">{isAr ? 'إجمالي النقرات' : 'Referral Clicks'}</p>
+                <p className="text-2xl font-extrabold text-[#2563EB] mt-1 tabular-nums">{totalClicks}</p>
+              </div>
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4">
+                <p className="text-xs text-[#64748B] font-semibold">{isAr ? 'تسجيلات عبر الإحالة' : 'Signups'}</p>
+                <p className="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">{totalSignups}</p>
+              </div>
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4">
+                <p className="text-xs text-[#64748B] font-semibold">{isAr ? 'نسبة العمولة' : 'Commission Rate'}</p>
+                <p className="text-2xl font-extrabold text-[#6D28D9] mt-1 tabular-nums">{PARTNER_COMMISSION_PERCENT}%</p>
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
+              {partners.length === 0 ? (
+                <div className="p-10 text-center text-sm text-[#64748B]">
+                  {isAr
+                    ? 'لسه مفيش شركاء أو ميديا بايرز سجلوا كود إحالة. أول ما حد يسجل من قسم الشركاء في الصفحة الرئيسية هيظهر هنا فورًا.'
+                    : 'No referral partners yet. New signups from the landing page partner section appear here.'}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-start text-sm">
+                    <thead className="bg-[#F6F7FB] border-b border-[#E2E8F0] text-xs font-semibold text-[#334155]">
+                      <tr>
+                        <th className="px-4 py-3 text-start">{isAr ? 'الشريك / الوكالة' : 'Partner'}</th>
+                        <th className="px-4 py-3 text-start">{isAr ? 'الكود' : 'Code'}</th>
+                        <th className="px-4 py-3 text-start">{isAr ? 'النقرات' : 'Clicks'}</th>
+                        <th className="px-4 py-3 text-start">{isAr ? 'التسجيلات' : 'Signups'}</th>
+                        <th className="px-4 py-3 text-start">{isAr ? 'إجراءات' : 'Actions'}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E8F0]">
+                      {partners.map((p) => {
+                        const refLink = buildReferralShareUrl(origin, p.code);
+                        const wa = buildWhatsAppHref(
+                          p.phone,
+                          isAr
+                            ? `أهلاً ${p.name}، ده رابط الإحالة الخاص بيك في Swift Store:\n${refLink}`
+                            : `Hi ${p.name}, here is your Swift Store referral link:\n${refLink}`
+                        );
+                        return (
+                          <tr key={p.id}>
+                            <td className="px-4 py-3">
+                              <p className="font-bold text-[#0B1120]">{p.name}</p>
+                              <p dir="ltr" className="text-xs text-[#64748B] text-start">{p.phone}</p>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span dir="ltr" className="px-2 py-1 rounded-md bg-[#0B1120] text-[#93C5FD] text-xs font-mono font-bold">
+                                {p.code}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 font-bold tabular-nums">{p.clicks}</td>
+                            <td className="px-4 py-3 font-bold text-emerald-700 tabular-nums">{p.signups}</td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => navigator.clipboard?.writeText(refLink).catch(() => {})}
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-xs font-semibold inline-flex items-center gap-1"
+                                >
+                                  <Copy className="w-3 h-3" />
+                                  {isAr ? 'نسخ الرابط' : 'Copy'}
+                                </button>
+                                {wa && (
+                                  <a
+                                    href={wa}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold inline-flex items-center gap-1"
+                                  >
+                                    <MessageCircle className="w-3 h-3" />
+                                    {isAr ? 'واتساب' : 'WhatsApp'}
+                                  </a>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       <OutreachModal
         project={outreachProject}

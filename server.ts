@@ -40,6 +40,7 @@ import {
   sanitizeAffiliateCode,
 } from './src/utils/brandOs.ts';
 import { generateGiftCardCode } from './src/utils/platformSuite.ts';
+import { sanitizeLandingPage } from './src/utils/landingPages.ts';
 import {
   extractRootDomain,
   resolveSubdomainFromHost,
@@ -51,6 +52,11 @@ import {
   parseWooCommerceStoreApiCatalog,
   validateImportStoreUrl,
 } from './src/utils/productImport.ts';
+import {
+  generatePartnerCode,
+  PARTNER_COMMISSION_PERCENT,
+  sanitizeReferralCode,
+} from './src/utils/marketingGrowth.ts';
 import {
   hydrateThemeMarketplaceSlice,
   registerThemeMarketplaceRoutes,
@@ -70,6 +76,7 @@ import type {
   LeadStatus,
   OrderPaymentMethod,
   OrderStatus,
+  ReferralPartner,
   SocialPlatform,
   SocialSyncDraft,
   StoreOrder,
@@ -97,6 +104,7 @@ interface PersistedDatabase extends ThemeMarketplaceDbSlice {
   leads: Lead[];
   orders: StoreOrder[];
   abandonedCarts: AbandonedCart[];
+  referrals: ReferralPartner[];
   aiLogs: AiGenerationLog[];
   users: WorkspaceUser[];
   settings: AgencySettings;
@@ -150,6 +158,7 @@ function loadDatabase(): PersistedDatabase {
           leads: parsed.leads,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           abandonedCarts: Array.isArray(parsed.abandonedCarts) ? parsed.abandonedCarts : [],
+          referrals: Array.isArray(parsed.referrals) ? parsed.referrals : [],
           aiLogs: Array.isArray(parsed.aiLogs) ? parsed.aiLogs : INITIAL_AI_LOGS,
           users: Array.isArray(parsed.users) ? parsed.users : INITIAL_USERS,
           settings: {
@@ -170,6 +179,7 @@ function loadDatabase(): PersistedDatabase {
     leads: structuredClone(INITIAL_LEADS),
     orders: [],
     abandonedCarts: [],
+    referrals: [],
     aiLogs: structuredClone(INITIAL_AI_LOGS),
     users: structuredClone(INITIAL_USERS),
     settings: { ...INITIAL_SETTINGS },
@@ -1866,6 +1876,12 @@ async function startServer() {
                 ])
             )
           : current.addonsConfig,
+      landingPages: Array.isArray(body.landingPages)
+        ? body.landingPages
+            .slice(0, 30)
+            .map((item: unknown) => sanitizeLandingPage(item))
+            .filter((item: ReturnType<typeof sanitizeLandingPage>): item is NonNullable<ReturnType<typeof sanitizeLandingPage>> => Boolean(item))
+        : current.landingPages,
     };
     project.updatedAt = new Date().toISOString();
     persist();
@@ -2312,12 +2328,63 @@ async function startServer() {
     return session;
   }
 
+  // Partner / Media Buyer Referral Program (public signup + click tracking)
+  app.post('/api/referrals', (req, res) => {
+    const name = String(req.body?.name || '').trim().slice(0, 100);
+    const phone = String(req.body?.phone || '').trim().slice(0, 40);
+    const pageUrl = String(req.body?.pageUrl || '').trim().slice(0, 200);
+    if (name.length < 2) {
+      return res.status(400).json({ error: 'من فضلك اكتب اسمك أو اسم الوكالة.' });
+    }
+    if (normalizePhoneForMatch(phone).length < 8) {
+      return res.status(400).json({ error: 'من فضلك اكتب رقم واتساب صحيح.' });
+    }
+
+    const normPhone = normalizePhoneForMatch(phone);
+    const existing = db.referrals.find((r) => normalizePhoneForMatch(r.phone) === normPhone);
+    if (existing) {
+      return res.json({ partner: existing, existing: true });
+    }
+
+    let code = generatePartnerCode(name);
+    let guard = 0;
+    while (db.referrals.some((r) => r.code === code) && guard < 10) {
+      code = generatePartnerCode(name);
+      guard += 1;
+    }
+
+    const partner: ReferralPartner = {
+      id: `ref-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      phone,
+      ...(pageUrl ? { pageUrl } : {}),
+      code,
+      commissionPercent: PARTNER_COMMISSION_PERCENT,
+      clicks: 0,
+      signups: 0,
+      createdAt: new Date().toISOString(),
+    };
+    db.referrals.unshift(partner);
+    persist();
+    return res.status(201).json({ partner });
+  });
+
+  app.post('/api/referrals/:code/click', (req, res) => {
+    const code = sanitizeReferralCode(req.params.code);
+    const partner = db.referrals.find((r) => r.code === code);
+    if (!partner) return res.status(404).json({ ok: false });
+    partner.clicks += 1;
+    persist();
+    return res.json({ ok: true, code: partner.code });
+  });
+
   app.get('/api/admin/state', (req, res) => {
     if (!requireAdmin(req, res)) return;
     res.json({
       projects: db.projects,
       leads: db.leads,
       orders: db.orders,
+      referrals: db.referrals,
       aiLogs: db.aiLogs,
       users: db.users,
       settings: db.settings,

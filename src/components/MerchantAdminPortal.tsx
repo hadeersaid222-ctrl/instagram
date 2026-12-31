@@ -13,6 +13,7 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  Flame,
   Globe,
   Headphones,
   Home,
@@ -64,7 +65,13 @@ import {
   sanitizeSubdomainSlug,
   summarizeCatalogTaxonomy,
 } from '../utils/merchantPortal';
+import {
+  buildOrderStatusWhatsAppHref,
+  buildOrderStatusWhatsAppMessage,
+} from '../utils/growthPlaybook';
 import { DataImportPanel } from './DataImportPanel';
+import { LandingPagesBuilder } from './LandingPagesBuilder';
+import { LaunchToolkitPanel } from './LaunchToolkitPanel';
 import { SafeImage } from './SafeImage';
 import { StoreAddonsTab } from './StoreAddonsTab';
 import { ThemeCodeEditor } from './ThemeCodeEditor';
@@ -94,7 +101,8 @@ export type MerchantAdminTab =
   | 'variants'
   | 'addons'
   | 'settings'
-  | 'data_import';
+  | 'data_import'
+  | 'launch_toolkit';
 
 interface MerchantAdminPortalProps {
   project: StoreProject;
@@ -133,6 +141,7 @@ const VALID_TABS: Set<string> = new Set([
   'addons',
   'settings',
   'data_import',
+  'launch_toolkit',
 ]);
 
 export function MerchantAdminPortal({
@@ -493,6 +502,7 @@ export function MerchantAdminPortal({
     {
       title: isAr ? 'التسويق' : 'Marketing',
       items: [
+        { id: 'launch_toolkit', label: isAr ? 'خطة الإطلاق والربح' : 'Launch & Profit', icon: Flame },
         { id: 'guide', label: isAr ? 'دليل البيع' : 'Sales Guide', icon: BookOpen },
         { id: 'landing', label: isAr ? 'صفحات الهبوط' : 'Landing Pages', icon: Rocket },
         { id: 'offers', label: isAr ? 'العروض' : 'Offers', icon: Megaphone },
@@ -1486,32 +1496,60 @@ export function MerchantAdminPortal({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {orders.map((o) => (
-                    <div key={o.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <p className="text-sm font-extrabold text-[#0B1120]">
-                          #{o.orderCode} · {o.customerName}
-                        </p>
-                        <p className="text-xs text-[#64748B]">
-                          <span dir="ltr">{o.customerPhone}</span> · {o.governorate}
-                        </p>
-                        <p className="text-xs font-bold text-[#2563EB]">
-                          {formatCurrencyPriceLocalized(o.total, o.currency, isAr)}
-                        </p>
+                  {orders.map((o) => {
+                    const totalFormatted = formatCurrencyPriceLocalized(o.total, o.currency, isAr);
+                    const waHref = buildOrderStatusWhatsAppHref(
+                      o.customerPhone,
+                      buildOrderStatusWhatsAppMessage({
+                        orderCode: o.orderCode,
+                        customerName: o.customerName,
+                        brandName: project.analysis.brandName,
+                        status: o.status,
+                        totalFormatted,
+                        storeUrl: subdomainUrl,
+                        lang,
+                      })
+                    );
+                    return (
+                      <div key={o.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <p className="text-sm font-extrabold text-[#0B1120]">
+                            #{o.orderCode} · {o.customerName}
+                          </p>
+                          <p className="text-xs text-[#64748B]">
+                            <span dir="ltr">{o.customerPhone}</span> · {o.governorate}
+                          </p>
+                          <p className="text-xs font-bold text-[#2563EB]">
+                            {totalFormatted}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={o.status}
+                            onChange={(e) => void handleUpdateOrderStatus(o.id, e.target.value as StoreOrder['status'])}
+                            className="px-3 py-1.5 text-xs font-bold border border-[#CBD5E1] rounded-xl bg-white"
+                          >
+                            {Object.entries(ORDER_STATUS_META).map(([k, v]) => (
+                              <option key={k} value={k}>
+                                {isAr ? v.ar : v.en}
+                              </option>
+                            ))}
+                          </select>
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              {isAr ? 'واتساب العميل' : 'WhatsApp'}
+                            </a>
+                          )}
+                        </div>
                       </div>
-                      <select
-                        value={o.status}
-                        onChange={(e) => void handleUpdateOrderStatus(o.id, e.target.value as StoreOrder['status'])}
-                        className="px-3 py-1.5 text-xs font-bold border border-[#CBD5E1] rounded-xl bg-white"
-                      >
-                        {Object.entries(ORDER_STATUS_META).map(([k, v]) => (
-                          <option key={k} value={k}>
-                            {isAr ? v.ar : v.en}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1796,46 +1834,51 @@ export function MerchantAdminPortal({
             />
           )}
 
-          {/* === TAB: GUIDE / LANDING === */}
-          {(tab === 'guide' || tab === 'landing') && (
+          {/* === TAB: LANDING PAGES BUILDER === */}
+          {tab === 'landing' && (
+            <LandingPagesBuilder
+              project={project}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNavigate={onNavigate}
+              onToast={flashToast}
+            />
+          )}
+
+          {/* === TAB: SALES GUIDE === */}
+          {tab === 'guide' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {tab === 'guide' ? (isAr ? 'دليل البيع السريع' : 'Sales Guide') : (isAr ? 'صفحات الهبوط' : 'Landing Pages')}
+                {isAr ? 'دليل البيع السريع' : 'Sales Guide'}
               </h1>
-              {tab === 'landing' ? (
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
-                  <p className="text-xs text-[#475569]">{isAr ? 'كل منتج في متجرك ليه رابط صفحة هبوط سريعة للطلب المباشر:' : 'Every product has a direct single-product funnel link:'}</p>
-                  {project.products.slice(0, 6).map((p) => {
-                    const url = `${subdomainUrl}/?buy=${encodeURIComponent(p.id)}`;
-                    return (
-                      <div key={p.id} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-2 text-xs">
-                        <span className="font-bold truncate">{p.name}</span>
-                        <button type="button" onClick={() => copyText(`lp-${p.id}`, url)} className="px-3 py-1.5 rounded-lg bg-[#EEF2FF] text-[#2563EB] font-bold shrink-0">
-                          {isAr ? 'نسخ الرابط' : 'Copy Link'}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
-                  {[
-                    isAr ? '1. أضف أول منتج بصورة واضحة وسعر مناسب.' : '1. Add your first product with a crisp photo and price.',
-                    isAr ? '2. شارك رابط الصب دومين في بايو إنستجرام وتيك توك.' : '2. Share your subdomain URL in your IG & TikTok bio.',
-                    isAr ? '3. فعّل الكوبونات وخصم الباقات وأكواد البيكسل.' : '3. Turn on coupons, bundles, and tracking pixels.',
-                  ].map((step) => (
-                    <p key={step} className="text-sm font-semibold text-[#334155]">{step}</p>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ page: 'growth-suite', projectId: project.id })}
-                    className="mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold"
-                  >
-                    {isAr ? 'فتح كل أدوات النمو' : 'Open Growth Suite'}
-                  </button>
-                </div>
-              )}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
+                {[
+                  isAr ? '1. أضف أول منتج بصورة واضحة وسعر مناسب.' : '1. Add your first product with a crisp photo and price.',
+                  isAr ? '2. شارك رابط الصب دومين في بايو إنستجرام وتيك توك.' : '2. Share your subdomain URL in your IG & TikTok bio.',
+                  isAr ? '3. فعّل الكوبونات وخصم الباقات وأكواد البيكسل.' : '3. Turn on coupons, bundles, and tracking pixels.',
+                ].map((step) => (
+                  <p key={step} className="text-sm font-semibold text-[#334155]">{step}</p>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: 'growth-suite', projectId: project.id })}
+                  className="mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold"
+                >
+                  {isAr ? 'فتح كل أدوات النمو' : 'Open Growth Suite'}
+                </button>
+              </div>
             </div>
+          )}
+
+          {/* === TAB: LAUNCH & PROFIT TOOLKIT === */}
+          {tab === 'launch_toolkit' && (
+            <LaunchToolkitPanel
+              project={project}
+              lang={lang}
+              subdomainUrl={subdomainUrl}
+              onUpdateProject={onUpdateProject}
+              onToast={flashToast}
+            />
           )}
 
           {/* === TAB: SETTINGS & SUBDOMAIN DNS / DATA IMPORT === */}
