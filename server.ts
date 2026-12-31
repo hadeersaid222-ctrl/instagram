@@ -42,6 +42,12 @@ import {
 import { generateGiftCardCode } from './src/utils/platformSuite.ts';
 import { sanitizeLandingPage } from './src/utils/landingPages.ts';
 import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  sanitizeWebsiteSeo,
+} from './src/utils/seoToolkit.ts';
+import { sanitizeStoreDesign } from './src/utils/storeDesign.ts';
+import {
   extractRootDomain,
   resolveSubdomainFromHost,
 } from './src/utils/merchantPortal.ts';
@@ -1158,7 +1164,7 @@ async function startServer() {
       updatedAt: new Date().toISOString(),
       analysis: updates.analysis ? { ...existing.analysis, ...updates.analysis } : existing.analysis,
       pages: updates.pages ? { ...existing.pages, ...updates.pages } : existing.pages,
-      seo: updates.seo ? { ...existing.seo, ...updates.seo } : existing.seo,
+      seo: updates.seo ? sanitizeWebsiteSeo(updates.seo, existing.seo) : existing.seo,
       preview: updates.preview
         ? {
             ...existing.preview,
@@ -1209,6 +1215,9 @@ async function startServer() {
         ? p.variations.map((v: unknown) => String(v).trim()).filter(Boolean).slice(0, 10)
         : [],
       aiGeneratedDescription: Boolean(p?.aiGeneratedDescription),
+      seoTitle: String(p?.seoTitle || '').trim().slice(0, 70),
+      seoDescription: String(p?.seoDescription || '').trim().slice(0, 170),
+      imageAlt: String(p?.imageAlt || '').trim().slice(0, 130),
     };
     project.products.push(newProduct);
     project.updatedAt = new Date().toISOString();
@@ -1251,6 +1260,18 @@ async function startServer() {
             ? Math.max(0, Math.round(Number(updates.stockQty)))
             : prev.stockQty,
       images,
+      seoTitle:
+        updates?.seoTitle !== undefined
+          ? String(updates.seoTitle || '').trim().slice(0, 70)
+          : prev.seoTitle,
+      seoDescription:
+        updates?.seoDescription !== undefined
+          ? String(updates.seoDescription || '').trim().slice(0, 170)
+          : prev.seoDescription,
+      imageAlt:
+        updates?.imageAlt !== undefined
+          ? String(updates.imageAlt || '').trim().slice(0, 130)
+          : prev.imageAlt,
     };
     project.updatedAt = new Date().toISOString();
     persist();
@@ -1882,6 +1903,10 @@ async function startServer() {
             .map((item: unknown) => sanitizeLandingPage(item))
             .filter((item: ReturnType<typeof sanitizeLandingPage>): item is NonNullable<ReturnType<typeof sanitizeLandingPage>> => Boolean(item))
         : current.landingPages,
+      storeDesign:
+        body.storeDesign && typeof body.storeDesign === 'object' && !Array.isArray(body.storeDesign)
+          ? sanitizeStoreDesign(body.storeDesign, current.storeDesign)
+          : current.storeDesign,
     };
     project.updatedAt = new Date().toISOString();
     persist();
@@ -3109,6 +3134,38 @@ Current direction: ${JSON.stringify({
       matchedProjectId: matched?.id || null,
       matchedSlug: matched?.preview.slug || null,
     });
+  });
+
+  // Live per-store Sitemap.xml & Robots.txt for Google Search Console
+  app.get('/api/seo/:slug/sitemap.xml', (req, res) => {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    const project = db.projects.find((p) => p.preview.slug.toLowerCase() === slug);
+    if (!project) {
+      return res.status(404).type('text/plain').send('Store not found');
+    }
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const baseUrl = host ? `${proto}://${host}` : (process.env.APP_URL || 'https://swiftstore.site');
+    return res
+      .status(200)
+      .type('application/xml; charset=utf-8')
+      .send(buildSitemapXml(project, baseUrl));
+  });
+
+  app.get('/api/seo/:slug/robots.txt', (req, res) => {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    const project = db.projects.find((p) => p.preview.slug.toLowerCase() === slug);
+    if (!project) {
+      return res.status(404).type('text/plain').send('Store not found');
+    }
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const baseUrl = host ? `${proto}://${host}` : (process.env.APP_URL || 'https://swiftstore.site');
+    const sitemapUrl = `${baseUrl.replace(/\/+$/, '')}/api/seo/${encodeURIComponent(project.preview.slug)}/sitemap.xml`;
+    return res
+      .status(200)
+      .type('text/plain; charset=utf-8')
+      .send(buildRobotsTxt(project, sitemapUrl));
   });
 
   registerThemeMarketplaceRoutes({

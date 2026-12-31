@@ -112,6 +112,17 @@ import {
   toggleWishlistId,
   type FitPreference,
 } from '../utils/growthToolkit';
+import {
+  buildStoreStructuredDataJsonLd,
+  extractGoogleVerificationToken,
+} from '../utils/seoToolkit';
+import {
+  deriveBrandColorTokens,
+  getFontFamilyCss,
+  getRadiusPx,
+  sanitizeCustomCss,
+  STORE_MOOD_OPTIONS,
+} from '../utils/storeDesign';
 import { SafeImage } from './SafeImage';
 
 interface StorePreviewProps {
@@ -290,6 +301,70 @@ export function StorePreview({
       active = false;
     };
   }, [slug]);
+
+  // Inject real SEO meta tags, OpenGraph, Search Console verification & Schema.org JSON-LD
+  useEffect(() => {
+    if (!project) return;
+    const prevTitle = document.title;
+    const brand = project.analysis.brandName || 'Swift Store';
+    const title = project.seo?.title?.trim() || `${brand} | ${project.analysis.businessCategory || 'Store'}`;
+    const desc =
+      project.seo?.metaDescription?.trim() ||
+      project.pages.heroSubheadline?.trim() ||
+      `تسوق منتجات ${brand} أونلاين.`;
+    const ogImg = project.seo?.ogImage || project.pages.heroImage || project.products[0]?.images[0] || '';
+    const keywords = (project.seo?.keywords || []).filter(Boolean).join(', ');
+    const verifyToken = extractGoogleVerificationToken(project.seo?.googleVerificationCode || '');
+    const robots = project.seo?.allowIndexing === false ? 'noindex, nofollow' : 'index, follow';
+    const canonicalUrl = `${window.location.origin}/?preview=${encodeURIComponent(project.preview.slug)}`;
+
+    document.title = title;
+
+    const managedNodes: Element[] = [];
+    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      if (!content) return;
+      const el = document.createElement('meta');
+      el.setAttribute(attr, key);
+      el.setAttribute('content', content);
+      el.setAttribute('data-swift-seo', 'true');
+      document.head.appendChild(el);
+      managedNodes.push(el);
+    };
+
+    setMeta('name', 'description', desc);
+    if (keywords) setMeta('name', 'keywords', keywords);
+    setMeta('name', 'robots', robots);
+    if (verifyToken) setMeta('name', 'google-site-verification', verifyToken);
+    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:url', canonicalUrl);
+    if (ogImg && !ogImg.startsWith('data:')) setMeta('property', 'og:image', ogImg);
+    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:description', desc);
+
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.href = canonicalUrl;
+    canonical.setAttribute('data-swift-seo', 'true');
+    document.head.appendChild(canonical);
+    managedNodes.push(canonical);
+
+    const ldScript = document.createElement('script');
+    ldScript.type = 'application/ld+json';
+    ldScript.setAttribute('data-swift-seo', 'true');
+    ldScript.textContent = JSON.stringify(buildStoreStructuredDataJsonLd(project, canonicalUrl));
+    document.head.appendChild(ldScript);
+    managedNodes.push(ldScript);
+
+    return () => {
+      document.title = prevTitle;
+      for (const node of managedNodes) {
+        node.remove();
+      }
+    };
+  }, [project]);
 
   const commerce = useMemo(() => getEffectiveCommerceConfig(project), [project]);
   const verticalMode = useMemo(() => detectVerticalMode(project), [project]);
@@ -1676,17 +1751,43 @@ export function StorePreview({
         )}
         <div
           dir={isSiteAr ? 'rtl' : 'ltr'}
-          style={{
-            backgroundColor: colors.surface,
-            color: colors.text,
-            fontFamily: commerce.diyFontFamily
-              ? `"${commerce.diyFontFamily}", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif`
-              : isSiteAr
-                ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif'
-                : undefined,
-          }}
+          data-swift-store-design="true"
+          style={(() => {
+            const sd = commerce.storeDesign;
+            const moodObj = sd
+              ? STORE_MOOD_OPTIONS.find((m) => m.id === sd.storeMood)
+              : undefined;
+            const tokens = sd ? deriveBrandColorTokens(sd.primaryColor) : null;
+            const bg = sd
+              ? moodObj?.isDark
+                ? moodObj.bgHint
+                : sd.pageBg === 'brand_tint' && tokens
+                  ? tokens.tint
+                  : sd.storeMood !== 'default' && moodObj
+                    ? moodObj.bgHint
+                    : colors.surface
+              : colors.surface;
+            const fg = moodObj?.isDark ? '#F8FAFC' : colors.text;
+            const font = sd
+              ? getFontFamilyCss(sd.bodyFont)
+              : commerce.diyFontFamily
+                ? `"${commerce.diyFontFamily}", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif`
+                : isSiteAr
+                  ? '"IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif'
+                  : undefined;
+            return {
+              backgroundColor: bg,
+              color: fg,
+              fontFamily: font,
+              '--swift-brand-primary': tokens?.primary || colors.primary,
+              '--swift-brand-radius': sd ? `${getRadiusPx(sd.radiusPreset)}px` : '14px',
+            } as React.CSSProperties;
+          })()}
           className={`min-h-[calc(100vh-52px)] flex flex-col transition-all duration-200 ${frameWidthClass}`}
         >
+          {commerce.storeDesign?.customCss && bagStep !== 'checkout' && (
+            <style>{sanitizeCustomCss(commerce.storeDesign.customCss)}</style>
+          )}
           {/* Timed Flash Drop Countdown Banner */}
           {commerce.flashDropEnabled && (() => {
             const flash = computeFlashDropRemaining(commerce.flashDropEndsAt, nowTick);

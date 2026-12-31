@@ -56,7 +56,7 @@ import type {
 } from '../types/store';
 import { formatCurrencyPriceLocalized } from '../utils/arabicLocale';
 import { getEffectiveCommerceConfig, ORDER_STATUS_META } from '../utils/commerce';
-import { buildSeoMetaForStore, STYLE_PRESETS } from '../utils/growthToolkit';
+import { STYLE_PRESETS } from '../utils/growthToolkit';
 import {
   buildMerchantAdminUrl,
   buildStoreSubdomainUrl,
@@ -73,7 +73,9 @@ import { DataImportPanel } from './DataImportPanel';
 import { LandingPagesBuilder } from './LandingPagesBuilder';
 import { LaunchToolkitPanel } from './LaunchToolkitPanel';
 import { SafeImage } from './SafeImage';
+import { SeoSettingsPanel } from './SeoSettingsPanel';
 import { StoreAddonsTab } from './StoreAddonsTab';
+import { StoreDesignStudio } from './StoreDesignStudio';
 import { ThemeCodeEditor } from './ThemeCodeEditor';
 import { ThemeMarketplacePanel } from './ThemeMarketplacePanel';
 
@@ -198,6 +200,9 @@ export function MerchantAdminPortal({
   const [prodSku, setProdSku] = useState('');
   const [prodVariationInput, setProdVariationInput] = useState('');
   const [prodVariations, setProdVariations] = useState<string[]>([]);
+  const [prodSeoTitle, setProdSeoTitle] = useState('');
+  const [prodSeoDesc, setProdSeoDesc] = useState('');
+  const [prodImageAlt, setProdImageAlt] = useState('');
   const [trackStock, setTrackStock] = useState(false);
   const [stockQty, setStockQty] = useState('25');
   const [visibleInStore, setVisibleInStore] = useState(true);
@@ -257,7 +262,6 @@ export function MerchantAdminPortal({
   );
 
   const taxonomy = useMemo(() => summarizeCatalogTaxonomy(project.products), [project.products]);
-  const seo = useMemo(() => buildSeoMetaForStore(project, subdomainUrl), [project, subdomainUrl]);
 
   const uniqueCustomers = useMemo(() => {
     const map = new Map<string, { name: string; phone: string; gov: string; orders: number; total: number }>();
@@ -368,6 +372,9 @@ export function MerchantAdminPortal({
           sku: prodSku.trim() || undefined,
           images: prodImages,
           variations: prodVariations,
+          seoTitle: prodSeoTitle.trim() || undefined,
+          seoDescription: prodSeoDesc.trim() || undefined,
+          imageAlt: prodImageAlt.trim() || undefined,
         }),
       });
       const data = await res.json();
@@ -396,6 +403,9 @@ export function MerchantAdminPortal({
     setProdCategory('');
     setProdSku('');
     setProdVariations([]);
+    setProdSeoTitle('');
+    setProdSeoDesc('');
+    setProdImageAlt('');
     setTrackStock(false);
     setVisibleInStore(true);
     setLastSavedProduct(null);
@@ -1321,6 +1331,47 @@ export function MerchantAdminPortal({
                 )}
               </section>
 
+              {project.seo?.enableItemSeoFields && (
+                <section className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                  <div>
+                    <h2 className="text-sm font-extrabold text-[#0B1120]">
+                      {isAr ? 'الظهور في جوجل (SEO لهذا المنتج)' : 'Google SEO for this Product'}
+                    </h2>
+                    <p className="text-xs text-[#64748B] mt-0.5">
+                      {isAr
+                        ? 'اختياري — لو تركته فارغًا نستخدم اسم المنتج ووصفه تلقائيًا.'
+                        : 'Optional — defaults to product name and description if empty.'}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      maxLength={70}
+                      value={prodSeoTitle}
+                      onChange={(e) => setProdSeoTitle(e.target.value)}
+                      placeholder={isAr ? 'عنوان المنتج في جوجل (حتى 60 حرف)' : 'Google title (max 60 chars)'}
+                      className="w-full px-3.5 py-2.5 text-xs border border-[#CBD5E1] rounded-xl"
+                    />
+                    <input
+                      type="text"
+                      maxLength={130}
+                      value={prodImageAlt}
+                      onChange={(e) => setProdImageAlt(e.target.value)}
+                      placeholder={isAr ? 'وصف الصورة البديل (Alt Text)' : 'Image alt text'}
+                      className="w-full px-3.5 py-2.5 text-xs border border-[#CBD5E1] rounded-xl"
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    maxLength={170}
+                    value={prodSeoDesc}
+                    onChange={(e) => setProdSeoDesc(e.target.value)}
+                    placeholder={isAr ? 'وصف المنتج في نتائج بحث جوجل (70–160 حرف)' : 'Meta description (70–160 chars)'}
+                    className="w-full px-3.5 py-2.5 text-xs border border-[#CBD5E1] rounded-xl"
+                  />
+                </section>
+              )}
+
               {productError && (
                 <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl">
                   {productError}
@@ -1689,38 +1740,33 @@ export function MerchantAdminPortal({
 
           {/* === TAB: SEO === */}
           {tab === 'seo' && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h1 className="text-xl font-extrabold text-[#0B1120]">{isAr ? 'الظهور في جوجل (SEO)' : 'Google SEO'}</h1>
-                <button
-                  type="button"
-                  onClick={() => copyText('seo-tags', seo.htmlMetaTags)}
-                  className="px-3 py-1.5 rounded-xl bg-[#EEF2FF] text-[#2563EB] text-xs font-bold inline-flex items-center gap-1"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  {isAr ? 'نسخ Meta Tags' : 'Copy Meta Tags'}
-                </button>
-              </div>
-              <div className="rounded-xl border border-[#E2E8F0] p-4 bg-[#F8FAFC] space-y-1">
-                <p dir="ltr" className="text-xs text-emerald-700 text-start">{seo.canonicalUrl}</p>
-                <p className="text-base font-bold text-[#2563EB]">{seo.title}</p>
-                <p className="text-xs text-[#475569]">{seo.description}</p>
-              </div>
-              <pre dir="ltr" className="text-[11px] bg-[#0B1120] text-[#E2E8F0] p-4 rounded-xl overflow-x-auto text-start">
-                {seo.htmlMetaTags}
-              </pre>
-            </div>
+            <SeoSettingsPanel
+              project={project}
+              subdomainUrl={subdomainUrl}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNotify={flashToast}
+            />
           )}
 
-          {/* === TAB: STOREFRONT / DESIGN / PAGES === */}
-          {(tab === 'storefront' || tab === 'design' || tab === 'pages') && (
+          {/* === TAB: FULL VISUAL STORE DESIGN STUDIO === */}
+          {tab === 'design' && (
+            <StoreDesignStudio
+              project={project}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNotify={flashToast}
+              onOpenLiveStore={() => onNavigate({ page: 'preview', slug: project.preview.slug })}
+            />
+          )}
+
+          {/* === TAB: STOREFRONT / PAGES === */}
+          {(tab === 'storefront' || tab === 'pages') && (
             <div className="space-y-4">
               <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {tab === 'design'
-                  ? (isAr ? 'تصميم المتجر' : 'Store Design')
-                  : tab === 'pages'
-                    ? (isAr ? 'صفحات المتجر' : 'Store Pages')
-                    : (isAr ? 'واجهة المتجر' : 'Storefront')}
+                {tab === 'pages'
+                  ? (isAr ? 'صفحات المتجر' : 'Store Pages')
+                  : (isAr ? 'واجهة المتجر' : 'Storefront')}
               </h1>
               <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
                 <p className="text-xs font-bold text-[#334155]">{isAr ? 'اختر روح التصميم بضغطة واحدة' : 'Quick Style Presets'}</p>

@@ -300,6 +300,120 @@ export interface StoreCommerceConfig {
   addonsConfig?: Record<string, Record<string, string | boolean>>;
   // Custom Single-Product Landing Pages Builder
   landingPages?: LandingPageDesign[];
+  // Full Store Design Studio configuration
+  storeDesign?: StoreDesignConfig;
+}
+
+export type DesignHeaderLayout =
+  | 'side'
+  | 'centered'
+  | 'overlay'
+  | 'search_first'
+  | 'category_row'
+  | 'category_circles'
+  | 'floating_pill'
+  | 'minimal';
+
+export type DesignTone = 'light' | 'brand' | 'dark';
+export type DesignLogoMode = 'both' | 'logo_only' | 'name_only';
+
+export type DesignCardStyle =
+  | 'bordered'
+  | 'soft'
+  | 'minimal'
+  | 'overlay_card'
+  | 'horizontal'
+  | 'with_variants'
+  | 'with_qty'
+  | 'with_brand';
+
+export type DesignBadgeStyle = 'filled' | 'outlined' | 'soft';
+export type DesignPageBg = 'white' | 'brand_tint';
+export type DesignProductPageStyle = 'standard' | 'gallery';
+export type DesignCoverStyle = 'text_on_image' | 'brand_card' | 'soft_card';
+
+export type DesignStoreMood =
+  | 'default'
+  | 'vitrine'
+  | 'playroom'
+  | 'poster'
+  | 'magazine'
+  | 'night'
+  | 'fresh'
+  | 'routine'
+  | 'maison'
+  | 'dibaj'
+  | 'hyper'
+  | 'lab'
+  | 'craft'
+  | 'warraq'
+  | 'stadium';
+
+export type DesignBottomNavStyle = 'full_bar' | 'floating';
+
+export type DesignFooterLayout =
+  | 'columns'
+  | 'centered'
+  | 'big_name'
+  | 'single_line'
+  | 'accordion'
+  | 'shop_card';
+
+export type DesignBodyFont =
+  | 'Cairo'
+  | 'Tajawal'
+  | 'Almarai'
+  | 'IBM Plex Sans Arabic'
+  | 'Rubik'
+  | 'Readex Pro'
+  | 'Noto Kufi Arabic'
+  | 'Changa'
+  | 'system';
+
+export type DesignHeadingFont =
+  | 'same'
+  | 'Amiri'
+  | 'El Messiri'
+  | 'Reem Kufi'
+  | 'Lalezar'
+  | 'Marhey'
+  | 'Aref Ruqaa';
+
+export type DesignSectionHeadingStyle =
+  | 'side'
+  | 'centered'
+  | 'lined'
+  | 'accent_bar'
+  | 'large_simple';
+
+export type DesignRadiusPreset = 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
+export type DesignButtonShape = 'match_radius' | 'pill';
+export type DesignImageRatio = 'square' | 'portrait_3_4';
+
+export interface StoreDesignConfig {
+  primaryColor: string;
+  paletteId?: string;
+  headerLayout: DesignHeaderLayout;
+  headerTone: DesignTone;
+  logoMode: DesignLogoMode;
+  cardStyle: DesignCardStyle;
+  badgeStyle: DesignBadgeStyle;
+  pageBg: DesignPageBg;
+  productPageStyle: DesignProductPageStyle;
+  coverStyle: DesignCoverStyle;
+  storeMood: DesignStoreMood;
+  bottomNavStyle: DesignBottomNavStyle;
+  footerLayout: DesignFooterLayout;
+  footerTone: DesignTone;
+  bodyFont: DesignBodyFont;
+  headingFont: DesignHeadingFont;
+  sectionHeadingStyle: DesignSectionHeadingStyle;
+  radiusPreset: DesignRadiusPreset;
+  buttonShape: DesignButtonShape;
+  imageRatio: DesignImageRatio;
+  showAnnouncement: boolean;
+  showFloatingWhatsapp: boolean;
+  customCss?: string;
 }
 
 export type LandingPageThemeStyle = 'light' | 'dark' | 'editorial' | 'warm';
@@ -455,6 +569,9 @@ export interface Product {
   images: string[];
   variations: string[];
   aiGeneratedDescription?: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
+  imageAlt?: string;
 }
 
 export interface FaqItem {
@@ -463,11 +580,23 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface CategorySeoEntry {
+  title?: string;
+  description?: string;
+}
+
 export interface WebsiteSeo {
   title: string;
   metaDescription: string;
   keywords: string[];
   heroAltText: string;
+  ogImage?: string;
+  googleVerificationCode?: string;
+  enableItemSeoFields?: boolean;
+  allowIndexing?: boolean;
+  includeProductSchema?: boolean;
+  includeFaqSchema?: boolean;
+  categorySeo?: Record<string, CategorySeoEntry>;
 }
 
 export interface WebsitePages {
