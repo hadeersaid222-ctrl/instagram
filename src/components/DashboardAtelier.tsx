@@ -73,7 +73,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
     [pulse.sparklinePoints]
   );
 
-  const brandAccent = project.commerce?.storeDesign?.primaryColor || '#0F4C46';
+  const brandAccent = project.commerce?.storeDesign?.primaryColor || '#1E40AF';
   const heroThumb = project.pages.heroImage || project.products[0]?.images?.[0] || '';
   const latestProducts = project.products.slice(0, 3);
   const latestOrders = orders.slice(0, 4);
@@ -128,7 +128,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
       {/* === ROW 1: ASYMMETRIC EDITORIAL HERO SPLIT === */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Dominant Focal Anchor (8 cols): Deep Forest Ink Studio */}
-        <section className="lg:col-span-8 rounded-[24px] bg-[#0D2B27] text-white p-6 sm:p-8 flex flex-col justify-between gap-7 overflow-hidden relative">
+        <section className="lg:col-span-8 rounded-[24px] bg-[#0A1628] text-white p-6 sm:p-8 flex flex-col justify-between gap-7 overflow-hidden relative">
           {/* Subtle architectural geometric arcs (not glowing neon blobs) */}
           <svg
             aria-hidden="true"
@@ -136,7 +136,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             className="pointer-events-none absolute -top-10 end-[-60px] w-[340px] h-[220px] opacity-[0.07]"
             fill="none"
           >
-            <circle cx="260" cy="110" r="140" stroke="#F59E0B" strokeWidth="1.2" />
+            <circle cx="260" cy="110" r="140" stroke="#60A5FA" strokeWidth="1.2" />
             <circle cx="260" cy="110" r="95" stroke="#FFFFFF" strokeWidth="1" />
             <line x1="40" y1="210" x2="380" y2="30" stroke="#FFFFFF" strokeWidth="0.8" />
           </svg>
@@ -144,7 +144,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
           {/* Header row inside hero */}
           <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2 max-w-xl">
-              <p className="text-xs font-medium text-[#A7C4BE]">
+              <p className="text-xs font-medium text-[#9DB4D4]">
                 {isAr ? 'استوديو متجرك' : 'Store Studio'}
                 <span className="mx-2 opacity-50" aria-hidden="true">·</span>
                 {project.status === 'published'
@@ -158,7 +158,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
               >
                 {project.analysis.brandName}
               </h1>
-              <p className="text-sm text-[#CBE0DB] leading-relaxed max-w-md">
+              <p className="text-sm text-[#C7D6EA] leading-relaxed max-w-md">
                 {isAr
                   ? 'كل ما تحتاجه لتدير مبيعاتك وتطوّر واجهة متجرك في مساحة واحدة هادئة وواضحة.'
                   : 'Everything you need to run sales and curate your storefront in one calm workspace.'}
@@ -179,7 +179,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
           {/* Center data focal band: Monumental Revenue + Real 7-day SVG Sparkline */}
           <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-5 items-end border-t border-white/10 pt-5">
             <div className="sm:col-span-6 space-y-1">
-              <p className="text-xs font-medium text-[#A7C4BE]">
+              <p className="text-xs font-medium text-[#9DB4D4]">
                 {isAr ? 'إجمالي المبيعات المسجلة' : 'Recorded Revenue'}
                 {pulse.ordersCount > 0 && (
                   <>
@@ -209,22 +209,22 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
               >
                 <defs>
                   <linearGradient id="atelierSparkFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 {spark.hasData && <path d={spark.areaPath} fill="url(#atelierSparkFill)" />}
                 <path
                   d={spark.linePath}
                   fill="none"
-                  stroke={spark.hasData ? '#F59E0B' : 'rgba(255,255,255,0.28)'}
+                  stroke={spark.hasData ? '#3B82F6' : 'rgba(255,255,255,0.28)'}
                   strokeWidth={spark.hasData ? '2.2' : '1.5'}
                   strokeDasharray={spark.hasData ? undefined : '4 5'}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
-              <p className="text-[11px] text-[#A7C4BE]">
+              <p className="text-[11px] text-[#9DB4D4]">
                 {spark.hasData
                   ? isAr ? 'منحنى مبيعات آخر 7 أيام' : 'Sales activity · last 7 days'
                   : isAr ? 'يظهر منحنى المبيعات مع أول طلب مؤكد' : 'Curve activates with your first order'}
@@ -237,12 +237,12 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             <button
               type="button"
               onClick={handleCopy}
-              className="group inline-flex items-center gap-2.5 text-xs text-[#D5E6E2] hover:text-white transition-colors min-w-0"
+              className="group inline-flex items-center gap-2.5 text-xs text-[#CBD9EC] hover:text-white transition-colors min-w-0"
             >
               <span className="truncate max-w-[240px] sm:max-w-[300px] font-mono text-[12px]" dir="ltr">
                 {subdomainUrl.replace(/^https?:\/\//, '')}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#FCD34D] shrink-0">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[#60A5FA] shrink-0">
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}
               </span>
@@ -251,7 +251,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             <button
               type="button"
               onClick={() => onNavigateTab('products_new')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0D2B27] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               {isAr ? 'إضافة منتج جديد' : 'Add new product'}
@@ -260,15 +260,15 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
         </section>
 
         {/* Sculptural Companion (4 cols): Live Mini Storefront Phone Frame */}
-        <aside className="lg:col-span-4 rounded-[24px] bg-[#EBF2F0] border border-[#D7E4E0] p-5 flex flex-col items-center justify-between gap-4">
+        <aside className="lg:col-span-4 rounded-[24px] bg-[#EAF1FA] border border-[#CFDCED] p-5 flex flex-col items-center justify-between gap-4">
           <div className="w-full flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-[#0D2B27]">
+            <p className="text-xs font-bold text-[#0A1628]">
               {isAr ? 'واجهة متجرك الآن' : 'Live storefront'}
             </p>
             <button
               type="button"
               onClick={() => onNavigateTab('design')}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C46] hover:underline whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1E40AF] hover:underline whitespace-nowrap shrink-0"
             >
               {isAr ? 'تخصيص الشكل' : 'Customize'}
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -276,9 +276,9 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
           </div>
 
           {/* Miniature Phone Shell (clean, unboxed editorial preview) */}
-          <div className="w-full max-w-[218px] rounded-[26px] bg-white border-[5px] border-[#0D2B27] shadow-lg overflow-hidden">
+          <div className="w-full max-w-[218px] rounded-[26px] bg-white border-[5px] border-[#0A1628] shadow-lg overflow-hidden">
             {/* Phone notch */}
-            <div className="h-4 bg-[#0D2B27] flex items-center justify-center">
+            <div className="h-4 bg-[#0A1628] flex items-center justify-center">
               <div className="w-12 h-1.5 rounded-full bg-white/25" />
             </div>
 
@@ -302,7 +302,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#E6EFEC] text-[#0F4C46]">
+                <div className="w-full h-full flex items-center justify-center bg-[#E2EBF6] text-[#1E40AF]">
                   <Sparkles className="w-6 h-6 opacity-60" />
                 </div>
               )}
@@ -321,10 +321,10 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                     {prod?.images?.[0] ? (
                       <SafeImage src={prod.images[0]} alt={prod.name} className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full bg-[#E8EFED]" />
+                      <div className="w-full h-full bg-[#E4ECF7]" />
                     )}
                   </div>
-                  <p className="text-[9px] font-semibold text-[#0F2F2C] truncate" dir="auto">
+                  <p className="text-[9px] font-semibold text-[#0D1E38] truncate" dir="auto">
                     {prod?.name || (isAr ? 'منتج جديد' : 'Product')}
                   </p>
                 </div>
@@ -332,7 +332,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             </div>
           </div>
 
-          <p className="text-[11px] text-[#4C6661] text-center">
+          <p className="text-[11px] text-[#3B5270] text-center">
             {isAr
               ? `${project.products.length} منتجات · ${categoriesCount} أقسام معروضة`
               : `${project.products.length} products · ${categoriesCount} categories`}
@@ -341,8 +341,8 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
       </div>
 
       {/* === ROW 2: UNIFIED ARCHITECTURAL LEDGER STRIP (Zero Nested Boxes) === */}
-      <section className="rounded-[20px] bg-white border border-[#E2E8E5] overflow-hidden">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x-0 sm:divide-x rtl:sm:divide-x-reverse divide-[#E2E8E5]">
+      <section className="rounded-[20px] bg-white border border-[#DDE5F0] overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x-0 sm:divide-x rtl:sm:divide-x-reverse divide-[#DDE5F0]">
           {[
             {
               label: isAr ? 'زيارات المتجر' : 'Store views',
@@ -369,8 +369,8 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             },
           ].map((stat) => (
             <div key={stat.label} className="p-5 sm:p-6 space-y-1.5">
-              <p className="text-xs font-medium text-[#5A706C]">{stat.label}</p>
-              <p className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0D2B27] tabular-nums">
+              <p className="text-xs font-medium text-[#4F6480]">{stat.label}</p>
+              <p className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0A1628] tabular-nums">
                 <span
                   dir="ltr"
                   className="inline-block"
@@ -379,7 +379,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                   {stat.value}
                 </span>
               </p>
-              <p className="text-[11px] text-[#7A8F8B]">{stat.note}</p>
+              <p className="text-[11px] text-[#6B809C]">{stat.note}</p>
             </div>
           ))}
         </div>
@@ -388,10 +388,10 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
       {/* === ROW 3: ASYMMETRIC CREATIVE WORKSPACE === */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* 7 cols: Editorial Action Runway */}
-        <section className="lg:col-span-7 rounded-[20px] bg-white border border-[#E2E8E5] p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#EDF2F0]">
+        <section className="lg:col-span-7 rounded-[20px] bg-white border border-[#DDE5F0] p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#EBF0F7]">
             <div className="space-y-0.5">
-              <h2 className="text-base font-extrabold text-[#0D2B27]">
+              <h2 className="text-base font-extrabold text-[#0A1628]">
                 {isAr ? 'خطواتك الجاية للبيع' : 'Next steps to grow sales'}
               </h2>
               <p className="text-xs text-[#64748B]">
@@ -405,13 +405,13 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <div className="relative w-11 h-11">
                 <svg viewBox="0 0 44 44" className="w-11 h-11 -rotate-90">
-                  <circle cx="22" cy="22" r={ringR} fill="none" stroke="#E6EFEC" strokeWidth="3.5" />
+                  <circle cx="22" cy="22" r={ringR} fill="none" stroke="#E2EBF6" strokeWidth="3.5" />
                   <circle
                     cx="22"
                     cy="22"
                     r={ringR}
                     fill="none"
-                    stroke="#0F4C46"
+                    stroke="#1E40AF"
                     strokeWidth="3.5"
                     strokeLinecap="round"
                     strokeDasharray={ringC}
@@ -419,7 +419,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                   />
                 </svg>
                 <span
-                  className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[#0D2B27] tabular-nums"
+                  className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[#0A1628] tabular-nums"
                   dir="ltr"
                 >
                   {completedCount}/{checklist.length}
@@ -428,7 +428,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-[#EDF2F0]">
+          <div className="divide-y divide-[#EBF0F7]">
             {checklist.map((item) => (
               <div
                 key={item.id}
@@ -438,8 +438,8 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                   <span
                     className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold tabular-nums mt-0.5 ${
                       item.done
-                        ? 'bg-[#0F4C46] text-white'
-                        : 'bg-[#F1F5F3] text-[#4C6661]'
+                        ? 'bg-[#1E40AF] text-white'
+                        : 'bg-[#EFF4FA] text-[#3B5270]'
                     }`}
                   >
                     {item.done ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : item.index}
@@ -447,7 +447,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                   <div className="min-w-0 space-y-0.5">
                     <p
                       className={`text-sm font-bold leading-snug ${
-                        item.done ? 'text-[#5A706C]' : 'text-[#0D2B27]'
+                        item.done ? 'text-[#4F6480]' : 'text-[#0A1628]'
                       }`}
                     >
                       {isAr ? item.titleAr : item.titleEn}
@@ -459,14 +459,14 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                 </div>
 
                 {item.done ? (
-                  <span className="text-xs font-bold text-[#0F766E] whitespace-nowrap shrink-0">
+                  <span className="text-xs font-bold text-[#1D4ED8] whitespace-nowrap shrink-0">
                     {isAr ? 'مكتمل' : 'Done'}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => onNavigateTab(item.targetTab)}
-                    className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0D2B27] hover:text-[#0F4C46] whitespace-nowrap shrink-0 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0A1628] hover:text-[#1E40AF] whitespace-nowrap shrink-0 transition-colors"
                   >
                     {isAr ? item.ctaAr : item.ctaEn}
                     <ArrowIcon className="w-3.5 h-3.5" />
@@ -478,21 +478,21 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
         </section>
 
         {/* 5 cols: Interactive Store Pulse Shelf */}
-        <section className="lg:col-span-5 rounded-[20px] bg-white border border-[#E2E8E5] p-6 flex flex-col justify-between gap-4">
+        <section className="lg:col-span-5 rounded-[20px] bg-white border border-[#DDE5F0] p-6 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-extrabold text-[#0D2B27]">
+            <h2 className="text-base font-extrabold text-[#0A1628]">
               {isAr ? 'نبض المتجر' : 'Store pulse'}
             </h2>
 
             {/* Functional segmented toggle */}
-            <div className="inline-flex items-center gap-0.5 p-1 bg-[#F1F5F3] rounded-xl">
+            <div className="inline-flex items-center gap-0.5 p-1 bg-[#EFF4FA] rounded-xl">
               <button
                 type="button"
                 onClick={() => setPulseView('products')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                   pulseView === 'products'
-                    ? 'bg-white text-[#0D2B27] shadow-sm'
-                    : 'text-[#5A706C] hover:text-[#0D2B27]'
+                    ? 'bg-white text-[#0A1628] shadow-sm'
+                    : 'text-[#4F6480] hover:text-[#0A1628]'
                 }`}
               >
                 {isAr ? 'المنتجات' : 'Products'}
@@ -502,8 +502,8 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                 onClick={() => setPulseView('orders')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                   pulseView === 'orders'
-                    ? 'bg-white text-[#0D2B27] shadow-sm'
-                    : 'text-[#5A706C] hover:text-[#0D2B27]'
+                    ? 'bg-white text-[#0A1628] shadow-sm'
+                    : 'text-[#4F6480] hover:text-[#0A1628]'
                 }`}
               >
                 {isAr ? 'الطلبات' : 'Orders'}
@@ -515,20 +515,20 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
             {pulseView === 'products' ? (
               latestProducts.length === 0 ? (
                 <div className="h-full min-h-[190px] flex flex-col items-center justify-center text-center gap-3 py-6">
-                  <p className="text-sm font-bold text-[#0D2B27]">
+                  <p className="text-sm font-bold text-[#0A1628]">
                     {isAr ? 'لسه ما ضفتش منتجات' : 'No products added yet'}
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigateTab('products_new')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D2B27] text-white text-xs font-bold"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A1628] text-white text-xs font-bold"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {isAr ? 'أضف أول منتج' : 'Add first product'}
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-[#EDF2F0]">
+                <div className="divide-y divide-[#EBF0F7]">
                   {latestProducts.map((prod) => (
                     <button
                       key={prod.id}
@@ -539,17 +539,17 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                       <SafeImage
                         src={prod.images[0]}
                         alt={prod.name}
-                        className="w-12 h-12 rounded-xl object-cover shrink-0 bg-[#F1F5F3]"
+                        className="w-12 h-12 rounded-xl object-cover shrink-0 bg-[#EFF4FA]"
                       />
                       <div className="min-w-0 flex-1 space-y-0.5">
-                        <p dir="auto" className="text-sm font-bold text-[#0D2B27] truncate">
+                        <p dir="auto" className="text-sm font-bold text-[#0A1628] truncate">
                           {prod.name}
                         </p>
                         <p className="text-xs text-[#64748B] truncate" dir="auto">
                           {prod.category}
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-[#0F4C46] tabular-nums whitespace-nowrap shrink-0">
+                      <span className="text-xs font-bold text-[#1E40AF] tabular-nums whitespace-nowrap shrink-0">
                         {formatCurrencyPriceLocalized(prod.price, prod.currency, isAr)}
                       </span>
                     </button>
@@ -558,7 +558,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
               )
             ) : latestOrders.length === 0 ? (
               <div className="h-full min-h-[190px] flex flex-col items-center justify-center text-center gap-2 py-6">
-                <p className="text-sm font-bold text-[#0D2B27]">
+                <p className="text-sm font-bold text-[#0A1628]">
                   {isAr ? 'بانتظار أول طلب ليك' : 'Waiting for your first order'}
                 </p>
                 <p className="text-xs text-[#64748B] max-w-[240px] leading-relaxed">
@@ -569,14 +569,14 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D2B27] text-white text-xs font-bold"
+                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A1628] text-white text-xs font-bold"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   {isAr ? 'نسخ رابط المتجر' : 'Copy store link'}
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#EDF2F0]">
+              <div className="divide-y divide-[#EBF0F7]">
                 {latestOrders.map((order) => {
                   const meta = ORDER_STATUS_META[order.status];
                   return (
@@ -587,7 +587,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                       className="w-full py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 text-start hover:opacity-80 transition-opacity"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-sm font-bold text-[#0D2B27] truncate" dir="auto">
+                        <p className="text-sm font-bold text-[#0A1628] truncate" dir="auto">
                           {order.customerName}
                         </p>
                         <p className="text-xs text-[#64748B]">
@@ -596,7 +596,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
                           {order.governorate}
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-[#0D2B27] tabular-nums whitespace-nowrap shrink-0">
+                      <span className="text-xs font-bold text-[#0A1628] tabular-nums whitespace-nowrap shrink-0">
                         {formatCurrencyPriceLocalized(order.total, order.currency, isAr)}
                       </span>
                     </button>
@@ -609,7 +609,7 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab(pulseView === 'products' ? 'products' : 'orders')}
-            className="w-full pt-3 border-t border-[#EDF2F0] inline-flex items-center justify-between text-xs font-bold text-[#0F4C46] hover:text-[#0D2B27] transition-colors"
+            className="w-full pt-3 border-t border-[#EBF0F7] inline-flex items-center justify-between text-xs font-bold text-[#1E40AF] hover:text-[#0A1628] transition-colors"
           >
             <span>
               {pulseView === 'products'
@@ -630,18 +630,18 @@ export const DashboardAtelier: React.FC<DashboardAtelierProps> = ({
               key={sc.id}
               type="button"
               onClick={() => onNavigateTab(sc.id)}
-              className="group rounded-2xl bg-white border border-[#E2E8E5] hover:border-[#0F4C46]/40 p-4 flex items-center justify-between gap-3 text-start transition-transform duration-150 hover:-translate-y-0.5"
+              className="group rounded-2xl bg-white border border-[#DDE5F0] hover:border-[#1E40AF]/40 p-4 flex items-center justify-between gap-3 text-start transition-transform duration-150 hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 shrink-0 rounded-xl bg-[#F1F5F3] text-[#0D2B27] group-hover:bg-[#0D2B27] group-hover:text-[#F59E0B] transition-colors flex items-center justify-center">
+                <span className="w-10 h-10 shrink-0 rounded-xl bg-[#EFF4FA] text-[#0A1628] group-hover:bg-[#0A1628] group-hover:text-[#60A5FA] transition-colors flex items-center justify-center">
                   <Icon className="w-[18px] h-[18px]" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-extrabold text-[#0D2B27] truncate">{sc.title}</p>
+                  <p className="text-sm font-extrabold text-[#0A1628] truncate">{sc.title}</p>
                   <p className="text-[11px] text-[#64748B] truncate">{sc.subtitle}</p>
                 </div>
               </div>
-              <ArrowIcon className="w-4 h-4 shrink-0 text-[#94A3B8] group-hover:text-[#0D2B27] transition-colors" />
+              <ArrowIcon className="w-4 h-4 shrink-0 text-[#94A3B8] group-hover:text-[#0A1628] transition-colors" />
             </button>
           );
         })}

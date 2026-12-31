@@ -81,6 +81,7 @@ import { SafeImage } from './SafeImage';
 import { SeoSettingsPanel } from './SeoSettingsPanel';
 import { SettingsHub } from './SettingsHub';
 import { StoreAddonsTab } from './StoreAddonsTab';
+import { StoreAnalyticsHub } from './StoreAnalyticsHub';
 import { StoreDesignStudio } from './StoreDesignStudio';
 import { StorefrontSectionsBuilder } from './StorefrontSectionsBuilder';
 import { StorePagesManager } from './StorePagesManager';
@@ -175,6 +176,7 @@ export function MerchantAdminPortal({
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [showWelcome, setShowWelcome] = useState(welcome);
   const [tutorialModalOpen, setTutorialModalOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
@@ -569,37 +571,68 @@ export function MerchantAdminPortal({
     .filter((o) => o.status !== 'cancelled')
     .reduce((acc, o) => acc + (o.total || 0), 0);
 
+  const storeInitials = (() => {
+    const raw = (project.analysis.brandName || project.preview.slug || 'SS').trim();
+    const parts = raw.split(/[\s\-_]+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+    return raw.slice(0, 2).toUpperCase();
+  })();
+
+  const toggleGroup = (key: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F6F7FB] text-[#0B1120] flex">
+    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F4F7FB] text-[#0A1628] flex">
       {/* Mobile Drawer Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#0B1120]/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#0A1628]/55 backdrop-blur-[1px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Merchant Sidebar (Clean RTL structure with pinned bottom utilities & full-pill active state) */}
+      {/* Merchant Sidebar — Warm Studio Rail (Deep Forest Ink) */}
       <aside
-        className={`fixed lg:sticky top-0 z-50 h-screen w-[256px] shrink-0 bg-white border-e border-[#E2E8F0] flex flex-col transition-transform lg:translate-x-0 ${
+        className={`fixed lg:sticky top-0 z-50 h-screen w-[258px] shrink-0 bg-[#0A1628] text-white flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : isAr ? 'translate-x-full' : '-translate-x-full'
         }`}
       >
-        {/* Top Store Badge */}
-        <div className="px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        {/* Top Brand Identity Lockup */}
+        <div className="px-4 pt-4 pb-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={() => goTab('overview')}
-            className="flex items-center gap-2.5 min-w-0 text-start"
+            className="flex items-center gap-3 min-w-0 text-start group"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#6D28D9] text-white flex items-center justify-center shadow-sm shrink-0">
-              <Store className="w-5 h-5" />
-            </div>
+            {project.analysis.logoUrl ? (
+              <img
+                src={project.analysis.logoUrl}
+                alt={project.analysis.brandName}
+                referrerPolicy="no-referrer"
+                className="w-9 h-9 rounded-lg object-cover bg-white/10 shrink-0"
+              />
+            ) : (
+              <div
+                className="w-9 h-9 rounded-lg bg-[#2563EB] text-white font-extrabold text-[13px] tracking-tight flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-[1.03]"
+                style={{ fontFamily: "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif" }}
+              >
+                {storeInitials}
+              </div>
+            )}
             <div className="min-w-0">
-              <p className="text-[15px] font-extrabold text-[#0B1120] leading-tight truncate">
+              <p
+                dir="auto"
+                className="text-[14px] font-bold text-white leading-tight truncate"
+                style={{ fontFamily: "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif" }}
+              >
                 {project.analysis.brandName}
               </p>
-              <p dir="ltr" className="text-[11.5px] font-medium text-[#64748B] truncate text-start mt-0.5">
+              <p
+                dir="ltr"
+                className="text-[11px] text-[#8BA3C4] truncate text-start mt-0.5"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
                 {project.preview.slug}
               </p>
             </div>
@@ -607,60 +640,81 @@ export function MerchantAdminPortal({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-slate-800"
+            className="lg:hidden p-1.5 rounded-lg text-[#8BA3C4] hover:text-white hover:bg-white/10"
             aria-label="Close menu"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Scrollable Navigation Groups */}
-        <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-2 space-y-1.5 [scrollbar-width:thin]">
-          {scrollableNavGroups.map((group, gIdx) => (
-            <div key={gIdx} className="space-y-[1px]">
-              {group.title && (
-                <p className="px-3 pt-1 pb-0.5 text-[10.5px] font-semibold text-[#94A3B8]">
-                  {group.title}
-                </p>
-              )}
-              {group.items.map(({ id, label, icon: Icon, badge }) => {
-                const isActive = tab === id || (id === 'products' && tab === 'products_new');
-                return (
+        {/* Scrollable Navigation Groups (whisper-quiet hidden scrollbar) */}
+        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {scrollableNavGroups.map((group, gIdx) => {
+            const gKey = group.title || `g-${gIdx}`;
+            const hasActiveChild = group.items.some(
+              (item) => tab === item.id || (item.id === 'products' && tab === 'products_new')
+            );
+            const isCollapsed = Boolean(group.title) && Boolean(collapsedGroups[gKey]) && !hasActiveChild;
+
+            return (
+              <div key={gKey} className="space-y-0.5">
+                {group.title && (
                   <button
-                    key={id}
                     type="button"
-                    onClick={() => goTab(id)}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-[4.5px] rounded-full text-[12.5px] font-semibold transition-all ${
-                      isActive
-                        ? 'bg-[#0B1120] text-white shadow-sm'
-                        : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0B1120]'
-                    }`}
+                    onClick={() => toggleGroup(gKey)}
+                    className="w-full px-2.5 pt-1 pb-1.5 flex items-center justify-between text-[11px] font-medium text-[#7E97BA] hover:text-[#C7D6EA] transition-colors"
                   >
-                    <span className="inline-flex items-center gap-2.5 truncate">
-                      <Icon
-                        strokeWidth={1.9}
-                        className={`w-[16px] h-[16px] shrink-0 ${isActive ? 'text-white' : 'text-[#64748B]'}`}
-                      />
-                      <span className="truncate">{label}</span>
-                    </span>
-                    {badge && (
-                      <span
-                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-[#E2E8F0] text-[#334155]'
+                    <span>{group.title}</span>
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform duration-150 ${
+                        isCollapsed ? (isAr ? 'rotate-90' : '-rotate-90') : ''
+                      }`}
+                    />
+                  </button>
+                )}
+                {!isCollapsed &&
+                  group.items.map(({ id, label, icon: Icon, badge }) => {
+                    const isActive = tab === id || (id === 'products' && tab === 'products_new');
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => goTab(id)}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-[6.5px] rounded-xl text-[13px] transition-colors duration-150 ${
+                          isActive
+                            ? 'bg-white/[0.11] text-white font-bold'
+                            : 'text-[#BFD0E6] font-medium hover:bg-white/[0.05] hover:text-white'
                         }`}
                       >
-                        {badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+                        <span className="inline-flex items-center gap-2.5 min-w-0">
+                          <Icon
+                            strokeWidth={isActive ? 2.1 : 1.7}
+                            className={`w-[16px] h-[16px] shrink-0 transition-colors ${
+                              isActive ? 'text-[#60A5FA]' : 'text-[#7E97BA]'
+                            }`}
+                          />
+                          <span className="truncate whitespace-nowrap">{label}</span>
+                        </span>
+                        {badge && (
+                          <span
+                            className={`text-[11px] font-medium tabular-nums shrink-0 ${
+                              isActive ? 'text-[#60A5FA]' : 'text-[#7E97BA]'
+                            }`}
+                            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                          >
+                            {badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+              </div>
+            );
+          })}
         </nav>
 
-        {/* Pinned Bottom Utility Block (Always visible without scrolling) */}
-        <div className="shrink-0 border-t border-[#E2E8F0] px-3 py-2 space-y-0.5 bg-white">
+        {/* Pinned Bottom Utility Block */}
+        <div className="shrink-0 border-t border-white/[0.08] px-3 py-2.5 space-y-0.5">
           {pinnedNavItems.map(({ id, label, icon: Icon }) => {
             const isActive = tab === id;
             return (
@@ -668,17 +722,19 @@ export function MerchantAdminPortal({
                 key={id}
                 type="button"
                 onClick={() => goTab(id)}
-                className={`w-full flex items-center gap-2.5 px-3.5 py-[6.5px] rounded-full text-[13px] font-bold transition-all ${
+                className={`w-full flex items-center gap-2.5 px-2.5 py-[6.5px] rounded-xl text-[13px] transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[#0B1120] text-white shadow-sm'
-                    : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0B1120]'
+                    ? 'bg-white/[0.11] text-white font-bold'
+                    : 'text-[#BFD0E6] font-medium hover:bg-white/[0.05] hover:text-white'
                 }`}
               >
                 <Icon
-                  strokeWidth={1.9}
-                  className={`w-[17px] h-[17px] shrink-0 ${isActive ? 'text-white' : 'text-[#64748B]'}`}
+                  strokeWidth={isActive ? 2.1 : 1.7}
+                  className={`w-[16px] h-[16px] shrink-0 ${
+                    isActive ? 'text-[#60A5FA]' : 'text-[#7E97BA]'
+                  }`}
                 />
-                <span className="truncate">{label}</span>
+                <span className="truncate whitespace-nowrap">{label}</span>
               </button>
             );
           })}
@@ -686,23 +742,23 @@ export function MerchantAdminPortal({
             href={activeSupportWa}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center gap-2.5 px-3.5 py-[6px] rounded-full text-[13px] font-semibold text-[#334155] hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            className="w-full flex items-center gap-2.5 px-2.5 py-[6.5px] rounded-xl text-[13px] font-medium text-[#BFD0E6] hover:bg-[#16A34A]/15 hover:text-[#86EFAC] transition-colors duration-150"
           >
-            <MessageCircle strokeWidth={1.9} className="w-[17px] h-[17px] shrink-0 text-[#16A34A]" />
-            <span className="truncate">{isAr ? 'الدعم عبر واتساب' : 'WhatsApp Support'}</span>
+            <MessageCircle strokeWidth={1.75} className="w-[16px] h-[16px] shrink-0 text-[#4ADE80]" />
+            <span className="truncate whitespace-nowrap">{isAr ? 'الدعم عبر واتساب' : 'WhatsApp Support'}</span>
           </a>
         </div>
 
-        {/* Bottom User Account & Store Switcher */}
-        <div className="relative shrink-0 border-t border-[#E2E8F0] p-2.5 bg-white">
+        {/* Bottom Store Switcher */}
+        <div className="relative shrink-0 border-t border-white/[0.08] p-2.5">
           {switcherOpen && (
             <>
               <div
                 className="fixed inset-0 z-40"
                 onClick={() => setSwitcherOpen(false)}
               />
-              <div className="absolute bottom-full mb-2 inset-x-2.5 z-50 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-2 space-y-1">
-                <p className="px-2.5 pt-1 pb-1 text-[10.5px] font-bold text-[#94A3B8]">
+              <div className="absolute bottom-full mb-2 inset-x-2.5 z-50 rounded-2xl bg-white border border-[#DDE5F0] shadow-2xl p-2 space-y-1 text-[#0A1628]">
+                <p className="px-2.5 pt-1 pb-1 text-[10.5px] font-bold text-[#64748B]">
                   {isAr ? 'متاجرك' : 'Your Stores'}
                 </p>
                 <div className="max-h-40 overflow-y-auto space-y-0.5">
@@ -717,25 +773,25 @@ export function MerchantAdminPortal({
                           if (!current && onSelectProject) onSelectProject(st.id);
                         }}
                         className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-start text-xs font-semibold transition-colors ${
-                          current ? 'bg-[#EEF2FF] text-[#2563EB]' : 'text-[#334155] hover:bg-[#F6F7FB]'
+                          current ? 'bg-[#E8F0FC] text-[#0A1628]' : 'text-[#334155] hover:bg-[#F4F7FB]'
                         }`}
                       >
                         <span className="truncate">{st.analysis.brandName}</span>
-                        {current && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        {current && <Check className="w-3.5 h-3.5 text-[#1E40AF] shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
-                <div className="border-t border-[#E2E8F0] pt-1 space-y-0.5">
+                <div className="border-t border-[#DDE5F0] pt-1 space-y-0.5">
                   <button
                     type="button"
                     onClick={() => {
                       setSwitcherOpen(false);
                       onNavigate({ page: 'preview', slug: project.preview.slug });
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#334155] hover:bg-[#F6F7FB]"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#334155] hover:bg-[#F4F7FB]"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#1E40AF]" />
                     {isAr ? 'فتح المتجر الحي' : 'Open Live Store'}
                   </button>
                   <button
@@ -744,7 +800,7 @@ export function MerchantAdminPortal({
                       setSwitcherOpen(false);
                       onNavigate({ page: 'dashboard' });
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#334155] hover:bg-[#F6F7FB]"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#334155] hover:bg-[#F4F7FB]"
                   >
                     <ArrowRight className={`w-3.5 h-3.5 text-[#64748B] ${isAr ? '' : 'rotate-180'}`} />
                     {isAr ? 'لوحة المشاريع' : 'Projects Dashboard'}
@@ -755,9 +811,9 @@ export function MerchantAdminPortal({
                       setSwitcherOpen(false);
                       onNavigate({ page: 'landing' });
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#0B1120] hover:bg-[#F6F7FB]"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#0A1628] hover:bg-[#F4F7FB]"
                   >
-                    <Home className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <Home className="w-3.5 h-3.5 text-[#1E40AF]" />
                     {isAr ? 'العودة للمنصة' : 'Back to Platform'}
                   </button>
                 </div>
@@ -768,24 +824,28 @@ export function MerchantAdminPortal({
           <button
             type="button"
             onClick={() => setSwitcherOpen((v) => !v)}
-            className="relative z-50 w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl hover:bg-[#F6F7FB] transition-colors text-start"
+            className="relative z-50 w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl hover:bg-white/[0.06] transition-colors text-start"
             aria-expanded={switcherOpen}
             aria-label={isAr ? 'تبديل المتجر أو الحساب' : 'Switch store or account'}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-[#EEF2FF] text-[#2563EB] font-extrabold text-sm flex items-center justify-center shrink-0">
-                {(project.pages.instagramHandle?.replace(/^@/, '')[0] || project.analysis.brandName[0] || 'S').toLowerCase()}
+              <div className="w-8 h-8 rounded-lg bg-[#162C4D] text-[#60A5FA] font-bold text-xs flex items-center justify-center shrink-0">
+                {(project.pages.instagramHandle?.replace(/^@/, '')[0] || project.analysis.brandName[0] || 'S').toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="text-[12.5px] font-bold text-[#0B1120] truncate">
+                <p className="text-[12.5px] font-semibold text-white truncate">
                   {project.pages.instagramHandle?.replace(/^@/, '') || project.analysis.brandName}
                 </p>
-                <p dir="ltr" className="text-[11px] text-[#64748B] truncate text-start">
+                <p
+                  dir="ltr"
+                  className="text-[10.5px] text-[#8BA3C4] truncate text-start"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                >
                   {project.preview.slug}
                 </p>
               </div>
             </div>
-            <ChevronsUpDown className="w-4 h-4 text-[#64748B] shrink-0" />
+            <ChevronsUpDown className="w-3.5 h-3.5 text-[#8BA3C4] shrink-0" />
           </button>
         </div>
       </aside>
@@ -868,7 +928,7 @@ export function MerchantAdminPortal({
         )}
 
         {/* Active View Body */}
-        <main className={`flex-1 p-4 sm:p-6 ${tab === 'theme_editor' ? 'max-w-[1600px]' : tab === 'overview' ? 'lg:p-8 max-w-6xl' : 'lg:p-8 max-w-5xl'} w-full mx-auto space-y-5`}>
+        <main className={`flex-1 p-4 sm:p-6 ${tab === 'theme_editor' ? 'max-w-[1600px]' : tab === 'overview' || tab === 'analytics' ? 'lg:p-8 max-w-6xl' : 'lg:p-8 max-w-5xl'} w-full mx-auto space-y-5`}>
           {/* === TAB: ADD PRODUCT (welcome=1 Matgarko-inspired flow) === */}
           {tab === 'products_new' && (
             <>
@@ -1654,26 +1714,26 @@ export function MerchantAdminPortal({
 
           {/* === TAB: ANALYTICS === */}
           {tab === 'analytics' && (
-            <div className="space-y-4">
-              <h1 className="text-2xl font-extrabold text-[#0B1120]">{isAr ? 'الإحصائيات' : 'Analytics'}</h1>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5">
-                  <TrendingUp className="w-5 h-5 text-[#2563EB]" />
-                  <p className="text-xs text-[#64748B] mt-2">{isAr ? 'إجمالي المبيعات' : 'Total Revenue'}</p>
-                  <p className="text-xl font-extrabold mt-0.5">{formatCurrencyPriceLocalized(totalRevenue, project.currency, isAr)}</p>
-                </div>
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5">
-                  <Eye className="w-5 h-5 text-[#6D28D9]" />
-                  <p className="text-xs text-[#64748B] mt-2">{isAr ? 'زيارات المعاينة' : 'Preview Views'}</p>
-                  <p className="text-xl font-extrabold mt-0.5">{project.preview.viewsCount || 0}</p>
-                </div>
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5">
-                  <Users className="w-5 h-5 text-emerald-600" />
-                  <p className="text-xs text-[#64748B] mt-2">{isAr ? 'عملاء مسجلين' : 'Customers'}</p>
-                  <p className="text-xl font-extrabold mt-0.5">{uniqueCustomers.length}</p>
-                </div>
-              </div>
-            </div>
+            <StoreAnalyticsHub
+              project={project}
+              orders={orders}
+              subdomainUrl={subdomainUrl}
+              lang={lang}
+              onRefresh={async () => {
+                try {
+                  const res = await fetch(`/api/projects/${encodeURIComponent(project.id)}/orders`);
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.orders)) setOrders(data.orders);
+                  }
+                } catch {
+                  // ignore refresh errors silently
+                }
+              }}
+              onNavigateTab={(nextTab) => goTab(nextTab)}
+              onShareLink={() => copyText('analytics-share', subdomainUrl)}
+              onToast={flashToast}
+            />
           )}
 
           {/* === TAB: AUTOMATIC OFFERS === */}
@@ -1955,17 +2015,17 @@ export function MerchantAdminPortal({
                   <button
                     type="button"
                     onClick={() => goTab('settings')}
-                    className="hover:text-[#0F2F2C] transition-colors"
+                    className="hover:text-[#0D1E38] transition-colors"
                   >
                     {isAr ? 'الإعدادات' : 'Settings'}
                   </button>
                   <span>{isAr ? '‹' : '›'}</span>
-                  <span className="text-[#0F2F2C]">{isAr ? 'استيراد البيانات' : 'Data Import'}</span>
+                  <span className="text-[#0D1E38]">{isAr ? 'استيراد البيانات' : 'Data Import'}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => goTab('settings')}
-                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-xs font-bold text-[#0F2F2C]"
+                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-xs font-bold text-[#0D1E38]"
                 >
                   {isAr ? 'العودة للإعدادات' : 'Back to Settings'}
                 </button>

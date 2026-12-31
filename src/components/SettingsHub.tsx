@@ -140,7 +140,7 @@ function ToggleSwitch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus:outline-none ${
-        checked ? 'bg-[#0F4C46] justify-end' : 'bg-[#CBD5E1] justify-start'
+        checked ? 'bg-[#1E40AF] justify-end' : 'bg-[#CBD5E1] justify-start'
       }`}
     >
       <span className="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-sm transition-all" />
@@ -624,7 +624,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <p className="text-xs font-bold text-[#64748B]">
             {isAr ? 'الإعدادات' : 'Settings'}
           </p>
-          <h1 className="text-2xl sm:text-[32px] font-extrabold tracking-tight text-[#0F2F2C]">
+          <h1 className="text-2xl sm:text-[32px] font-extrabold tracking-tight text-[#0D1E38]">
             {isAr ? 'الإعدادات' : 'Settings'}
           </h1>
           <p className="text-sm text-[#64748B]">
@@ -638,7 +638,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               key={group.id}
               className="rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
             >
-              <h2 className="text-base font-extrabold text-[#0F2F2C] mb-4">
+              <h2 className="text-base font-extrabold text-[#0D1E38] mb-4">
                 {group.title}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -658,7 +658,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                           <Icon className="w-5 h-5" />
                         </span>
                         <div className="min-w-0 space-y-1">
-                          <p className="text-sm font-extrabold text-[#0F2F2C] group-hover:text-[#0B3B36]">
+                          <p className="text-sm font-extrabold text-[#0D1E38] group-hover:text-[#10284A]">
                             {tile.title}
                           </p>
                           <p className="text-xs text-[#64748B] leading-relaxed">
@@ -696,18 +696,18 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <button
             type="button"
             onClick={() => setSubPage('hub')}
-            className="hover:text-[#0F2F2C] transition-colors"
+            className="hover:text-[#0D1E38] transition-colors"
           >
             {isAr ? 'الإعدادات' : 'Settings'}
           </button>
           <span>{isAr ? '‹' : '›'}</span>
-          <span className="text-[#0F2F2C]">{activeMeta.title}</span>
+          <span className="text-[#0D1E38]">{activeMeta.title}</span>
         </div>
 
         <button
           type="button"
           onClick={() => setSubPage('hub')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-xs font-bold text-[#0F2F2C] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-xs font-bold text-[#0D1E38] transition-colors"
         >
           <BackChevron className="w-3.5 h-3.5" />
           {isAr ? 'العودة للإعدادات' : 'Back to Settings'}
@@ -722,7 +722,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <ActiveIcon className="w-6 h-6" />
         </span>
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-[#0F2F2C]">{activeMeta.title}</h1>
+          <h1 className="text-2xl font-extrabold text-[#0D1E38]">{activeMeta.title}</h1>
           <p className="text-sm text-[#64748B]">{activeMeta.desc}</p>
         </div>
       </div>
@@ -738,7 +738,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               <select
                 value={storeLang}
                 onChange={(e) => setStoreLang(e.target.value as AppLanguage)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#1E40AF]"
               >
                 <option value="ar">{isAr ? 'العربية (RTL)' : 'Arabic (RTL)'}</option>
                 <option value="en">{isAr ? 'الإنجليزية (LTR)' : 'English (LTR)'}</option>
@@ -752,7 +752,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               <select
                 value={storeCountry}
                 onChange={(e) => setStoreCountry(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#1E40AF]"
               >
                 {STORE_COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -769,7 +769,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               <select
                 value={storeCurrency}
                 onChange={(e) => setStoreCurrency(e.target.value as CurrencyCode)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#1E40AF]"
               >
                 {(Object.keys(CURRENCY_LABELS) as CurrencyCode[]).map((code) => (
                   <option key={code} value={code}>
@@ -786,7 +786,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               <select
                 value={currencyFormat}
                 onChange={(e) => setCurrencyFormat(e.target.value as CurrencyFormat)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#1E40AF]"
               >
                 <option value="symbol_after">{isAr ? 'الرمز بعد الرقم (450 ج.م)' : 'Symbol after (450 EGP)'}</option>
                 <option value="symbol_before">{isAr ? 'الرمز قبل الرقم (ج.م 450)' : 'Symbol before (EGP 450)'}</option>
@@ -799,7 +799,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <span className="text-xs font-bold text-[#64748B]">
               {isAr ? 'معاينة شكل السعر في متجرك:' : 'Live price preview:'}
             </span>
-            <span dir="auto" className="text-lg font-extrabold text-[#0F2F2C]">
+            <span dir="auto" className="text-lg font-extrabold text-[#0D1E38]">
               {formatPricePreview(450, storeCurrency, currencyFormat, storeLang)}
             </span>
           </div>
@@ -815,7 +815,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   isAr ? 'تم حفظ اللغة والعملة بنجاح.' : 'Language & currency saved.'
                 )
               }
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save Changes')}
@@ -837,7 +837,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={whatsappInput}
                 onChange={(e) => onWhatsappChange(e.target.value)}
                 placeholder="2010xxxxxxxx"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
 
@@ -850,7 +850,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 placeholder="010xxxxxxxx"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
 
@@ -864,7 +864,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 placeholder="hello@mystore.com"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
 
@@ -877,14 +877,14 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={instagramHandle}
                 onChange={(e) => setInstagramHandle(e.target.value)}
                 placeholder="@yourstore"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
           </div>
 
           <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <p className="text-sm font-bold text-[#0F2F2C]">
+              <p className="text-sm font-bold text-[#0D1E38]">
                 {isAr ? 'إظهار زر واتساب العائم في المتجر' : 'Show Floating WhatsApp Button'}
               </p>
               <p className="text-xs text-[#64748B]">
@@ -921,7 +921,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   isAr ? 'تم حفظ بيانات التواصل.' : 'Contact details saved.'
                 );
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save Changes')}
@@ -954,10 +954,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   value={shopPhotoUrl.startsWith('data:') ? '' : shopPhotoUrl}
                   onChange={(e) => setShopPhotoUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                  className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
                 />
               </label>
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-xs font-bold text-[#0F2F2C] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-xs font-bold text-[#0D1E38] cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 {isAr ? 'رفع صورة من جهازك' : 'Upload from device'}
                 <input type="file" accept="image/*" onChange={handleShopPhotoUpload} className="hidden" />
@@ -975,7 +975,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               value={shopAddress}
               onChange={(e) => setShopAddress(e.target.value)}
               placeholder={isAr ? 'مثال: 14 شارع التحرير، الدقي، الجيزة' : 'e.g. 14 Tahrir St, Dokki, Giza'}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#0F4C46]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#1E40AF]"
             />
           </label>
 
@@ -989,7 +989,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={shopHours}
                 onChange={(e) => setShopHours(e.target.value)}
                 placeholder={isAr ? 'يوميًا من 11 صباحًا حتى 10 مساءً' : 'Daily 11 AM – 10 PM'}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
 
@@ -1002,7 +1002,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={shopMapUrl}
                 onChange={(e) => setShopMapUrl(e.target.value)}
                 placeholder="https://maps.google.com/..."
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
           </div>
@@ -1027,7 +1027,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   isAr ? 'تم حفظ بيانات محلّك.' : 'Shop details saved.'
                 );
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save Changes')}
@@ -1043,7 +1043,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <span className="text-xs font-bold text-[#334155]">
               {isAr ? 'الدومين الفرعي لمتجرك (Subdomain)' : 'Store Subdomain'}
             </span>
-            <div dir="ltr" className="flex items-center border border-[#CBD5E1] rounded-xl overflow-hidden focus-within:border-[#0F4C46]">
+            <div dir="ltr" className="flex items-center border border-[#CBD5E1] rounded-xl overflow-hidden focus-within:border-[#1E40AF]">
               <input
                 value={slugInput}
                 onChange={(e) => onSlugChange(sanitizeSubdomainSlug(e.target.value))}
@@ -1055,9 +1055,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             </div>
           </label>
 
-          <div className="p-4 rounded-xl bg-[#0F2F2C] text-white space-y-2.5 text-xs">
+          <div className="p-4 rounded-xl bg-[#0D1E38] text-white space-y-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-bold text-[#99F6E4]">
+              <p className="font-bold text-[#93C5FD]">
                 {isAr ? 'إعداد Wildcard Subdomain (Vercel / Cloudflare / Hostinger)' : 'Wildcard Subdomain DNS Setup'}
               </p>
               <button
@@ -1087,7 +1087,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 setSaving(true);
                 void onSaveDomainAndBase().finally(() => setSaving(false));
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ الرابط والدومين' : 'Save Domain')}
@@ -1103,7 +1103,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <div className="rounded-xl border border-[#E2E8F0] p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <p className="text-sm font-extrabold text-[#0F2F2C]">
+                <p className="text-sm font-extrabold text-[#0D1E38]">
                   {isAr ? 'الدفع عند الاستلام' : 'Cash on Delivery (COD)'}
                 </p>
                 {codEnabled && (
@@ -1122,7 +1122,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           {/* Partial COD */}
           <div className="rounded-xl border border-[#E2E8F0] p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <p className="text-sm font-extrabold text-[#0F2F2C]">
+              <p className="text-sm font-extrabold text-[#0D1E38]">
                 {isAr ? 'دفع عربون لتأكيد الطلب' : 'Deposit to Confirm Order'}
               </p>
               <p className="text-xs text-[#64748B]">
@@ -1136,7 +1136,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <div className="rounded-xl border border-[#E2E8F0] p-4 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-extrabold text-[#0F2F2C]">
+                <p className="text-sm font-extrabold text-[#0D1E38]">
                   {isAr ? 'إنستاباي (InstaPay)' : 'InstaPay'}
                 </p>
                 <p className="text-xs text-[#64748B]">
@@ -1151,7 +1151,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={instapayHandle}
                 onChange={(e) => setInstapayHandle(e.target.value)}
                 placeholder="yourname@instapay"
-                className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             )}
           </div>
@@ -1160,7 +1160,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <div className="rounded-xl border border-[#E2E8F0] p-4 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-extrabold text-[#0F2F2C]">
+                <p className="text-sm font-extrabold text-[#0D1E38]">
                   {isAr ? 'فودافون كاش' : 'Vodafone Cash'}
                 </p>
                 <p className="text-xs text-[#64748B]">
@@ -1175,7 +1175,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={vodafoneNumber}
                 onChange={(e) => setVodafoneNumber(e.target.value)}
                 placeholder="010xxxxxxxx"
-                className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
             )}
           </div>
@@ -1197,7 +1197,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   isAr ? 'تم حفظ إعدادات الدفع.' : 'Payment settings saved.'
                 )
               }
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ إعدادات الدفع' : 'Save Payments')}
@@ -1220,7 +1220,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 max={100000}
                 value={freeShippingThreshold}
                 onChange={(e) => setFreeShippingThreshold(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#1E40AF]"
               />
               <span className="text-[11px] text-[#64748B]">
                 {isAr ? 'اكتب 0 لو عايز الشحن دايمًا حسب المنطقة.' : 'Enter 0 to always charge by zone.'}
@@ -1237,13 +1237,13 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 max={60}
                 value={returnDays}
                 onChange={(e) => onReturnDaysChange(Math.max(1, Math.min(60, Number(e.target.value) || 14)))}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#0F4C46]"
+                className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#1E40AF]"
               />
             </label>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-extrabold text-[#0F2F2C]">
+            <h3 className="text-sm font-extrabold text-[#0D1E38]">
               {isAr ? 'مصاريف الشحن حسب المنطقة' : 'Shipping Rates by Zone'}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1253,7 +1253,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   <div key={zone} className="rounded-xl border border-[#E2E8F0] p-3.5 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-extrabold text-[#0F2F2C]">{isAr ? info.ar : info.en}</p>
+                        <p className="text-xs font-extrabold text-[#0D1E38]">{isAr ? info.ar : info.en}</p>
                         <p className="text-[11px] text-[#64748B]">{isAr ? info.descAr : info.descEn}</p>
                       </div>
                       <span className="text-[11px] font-bold text-[#64748B]">{project.currency}</span>
@@ -1269,7 +1269,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                           [zone]: Math.max(0, Number(e.target.value) || 0),
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm font-bold border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#0F4C46]"
+                      className="w-full px-3 py-2 text-sm font-bold border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#1E40AF]"
                     />
                   </div>
                 );
@@ -1291,7 +1291,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   isAr ? 'تم حفظ إعدادات الشحن.' : 'Shipping settings saved.'
                 )
               }
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ إعدادات الشحن' : 'Save Shipping')}
@@ -1317,7 +1317,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   ? 'مثال: شكرًا لطلبك! هنتواصل معاك على واتساب خلال ساعة لتأكيد الموعد والشحن.'
                   : 'e.g. Thanks for your order! We will confirm delivery via WhatsApp within 1 hour.'
               }
-              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#0F4C46]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#1E40AF]"
             />
           </label>
 
@@ -1331,7 +1331,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               value={orderNotifyEmail}
               onChange={(e) => setOrderNotifyEmail(e.target.value)}
               placeholder="orders@mystore.com"
-              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
             />
           </label>
 
@@ -1352,7 +1352,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   isAr ? 'تم حفظ إعدادات الطلبات.' : 'Order settings saved.'
                 );
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
               <Save className="w-4 h-4" />
               {saving ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save Changes')}
@@ -1365,7 +1365,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
       {subPage === 'team' && (
         <div className="space-y-4">
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4">
-            <h3 className="text-sm font-extrabold text-[#0F2F2C]">
+            <h3 className="text-sm font-extrabold text-[#0D1E38]">
               {isAr ? 'إضافة عضو جديد' : 'Add Team Member'}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1374,7 +1374,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={newMemberName}
                 onChange={(e) => setNewMemberName(e.target.value)}
                 placeholder={isAr ? 'الاسم' : 'Name'}
-                className="px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#0F4C46]"
+                className="px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-[#1E40AF]"
               />
               <input
                 dir="ltr"
@@ -1382,12 +1382,12 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 value={newMemberEmail}
                 onChange={(e) => setNewMemberEmail(e.target.value)}
                 placeholder="member@email.com"
-                className="px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#0F4C46]"
+                className="px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl text-start focus:outline-none focus:border-[#1E40AF]"
               />
               <select
                 value={newMemberRole}
                 onChange={(e) => setNewMemberRole(e.target.value as TeamRole)}
-                className="px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#0F4C46]"
+                className="px-3.5 py-2.5 text-sm border border-[#CBD5E1] rounded-xl bg-white focus:outline-none focus:border-[#1E40AF]"
               >
                 {(Object.keys(ROLE_LABELS) as TeamRole[]).map((role) => (
                   <option key={role} value={role}>
@@ -1401,7 +1401,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveTeamAdd()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] disabled:opacity-60 text-white text-xs font-extrabold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] disabled:opacity-60 text-white text-xs font-extrabold"
               >
                 <Plus className="w-4 h-4" />
                 {isAr ? 'إضافة للفريق' : 'Add Member'}
@@ -1413,7 +1413,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             {/* Store owner row */}
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-[#0F2F2C]" dir="auto">
+                <p className="text-sm font-extrabold text-[#0D1E38]" dir="auto">
                   {project.ownerName || project.analysis.brandName}
                 </p>
                 <p className="text-xs text-[#64748B]" dir="ltr">
@@ -1428,7 +1428,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             {teamMembers.map((member) => (
               <div key={member.id} className="p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-extrabold text-[#0F2F2C]" dir="auto">
+                  <p className="text-sm font-extrabold text-[#0D1E38]" dir="auto">
                     {member.name}
                   </p>
                   <p className="text-xs text-[#64748B]" dir="ltr">
@@ -1463,7 +1463,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
                   {isAr ? 'نشط' : 'Active'}
                 </span>
-                <h2 className="text-xl font-extrabold text-[#0F2F2C]">
+                <h2 className="text-xl font-extrabold text-[#0D1E38]">
                   {project.sitePlan?.packageTier || (isAr ? 'باقة سويفت ستور المجانية' : 'Swift Store Starter')}
                 </h2>
                 <p className="text-xs text-[#64748B]" dir="auto">
@@ -1474,7 +1474,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 href={supportWhatsAppHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F4C46] hover:bg-[#0B3B36] text-white text-xs font-extrabold"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#10284A] text-white text-xs font-extrabold"
               >
                 <MessageCircle className="w-4 h-4" />
                 {isAr ? 'ترقية الباقة عبر واتساب' : 'Upgrade via WhatsApp'}
@@ -1485,11 +1485,11 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
                 <p className="text-xs text-[#64748B] font-bold">{isAr ? 'المنتجات المضافة' : 'Products'}</p>
-                <p className="text-2xl font-extrabold text-[#0F2F2C] mt-1">{project.products.length}</p>
+                <p className="text-2xl font-extrabold text-[#0D1E38] mt-1">{project.products.length}</p>
               </div>
               <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
                 <p className="text-xs text-[#64748B] font-bold">{isAr ? 'زيارات المتجر' : 'Store Views'}</p>
-                <p className="text-2xl font-extrabold text-[#0F2F2C] mt-1">{project.preview.viewsCount || 0}</p>
+                <p className="text-2xl font-extrabold text-[#0D1E38] mt-1">{project.preview.viewsCount || 0}</p>
               </div>
               <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
                 <p className="text-xs text-[#64748B] font-bold">{isAr ? 'حالة المتجر' : 'Store Status'}</p>
