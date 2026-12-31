@@ -305,6 +305,25 @@ export interface StoreCommerceConfig {
   // Store Policy / Info Pages & Footer Link Groups
   storePages?: StorePageItem[];
   footerLinkGroups?: FooterLinkGroup[];
+  // Reusable Product Variant Options (Sizes, Colors, Materials, etc.)
+  variantOptions?: ProductVariantOption[];
+}
+
+export type ProductVariantDisplayType = 'buttons' | 'color' | 'dropdown';
+
+export interface VariantOptionValue {
+  id: string;
+  label: string;
+  colorHex?: string;
+}
+
+export interface ProductVariantOption {
+  id: string;
+  name: string;
+  displayType: ProductVariantDisplayType;
+  values: VariantOptionValue[];
+  isSystem?: boolean;
+  updatedAt: string;
 }
 
 export type FooterLinkGroupId = 'support' | 'about';

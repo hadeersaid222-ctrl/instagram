@@ -51,6 +51,7 @@ import {
   sanitizeFooterLinkGroups,
   sanitizeStorePages,
 } from './src/utils/storePages.ts';
+import { sanitizeVariantOptions } from './src/utils/variantOptions.ts';
 import {
   extractRootDomain,
   resolveSubdomainFromHost,
@@ -1917,6 +1918,9 @@ async function startServer() {
       footerLinkGroups: Array.isArray(body.footerLinkGroups)
         ? sanitizeFooterLinkGroups(body.footerLinkGroups)
         : current.footerLinkGroups,
+      variantOptions: Array.isArray(body.variantOptions)
+        ? sanitizeVariantOptions(body.variantOptions)
+        : current.variantOptions,
     };
     project.updatedAt = new Date().toISOString();
     persist();

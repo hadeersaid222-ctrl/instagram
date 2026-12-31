@@ -72,6 +72,8 @@ import {
 import { DataImportPanel } from './DataImportPanel';
 import { LandingPagesBuilder } from './LandingPagesBuilder';
 import { LaunchToolkitPanel } from './LaunchToolkitPanel';
+import { getEffectiveVariantOptions } from '../utils/variantOptions';
+import { SalesGuidePanel } from './SalesGuidePanel';
 import { SafeImage } from './SafeImage';
 import { SeoSettingsPanel } from './SeoSettingsPanel';
 import { StoreAddonsTab } from './StoreAddonsTab';
@@ -79,6 +81,7 @@ import { StoreDesignStudio } from './StoreDesignStudio';
 import { StorePagesManager } from './StorePagesManager';
 import { ThemeCodeEditor } from './ThemeCodeEditor';
 import { ThemeMarketplacePanel } from './ThemeMarketplacePanel';
+import { VariantOptionsManager } from './VariantOptionsManager';
 
 export type MerchantAdminTab =
   | 'overview'
@@ -550,7 +553,7 @@ export function MerchantAdminPortal({
   const navGroups = [...scrollableNavGroups, { items: pinnedNavItems }];
   const allStores = projects.length > 0 ? projects : [project];
 
-  const activeSupportWa = `https://wa.me/201000000000?text=${encodeURIComponent(
+  const activeSupportWa = `https://wa.me/201097649856?text=${encodeURIComponent(
     `مرحباً، محتاج دعم بخصوص متجري ${project.analysis.brandName} (${project.preview.slug}.${rootDomain})`
   )}`;
 
@@ -1327,6 +1330,62 @@ export function MerchantAdminPortal({
                           ))}
                         </div>
                       )}
+                      {getEffectiveVariantOptions(project).filter((opt) => opt.values.length > 0).length > 0 && (
+                        <div className="pt-2 space-y-2 border-t border-[#F1F5F9]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-[#64748B]">
+                              {isAr ? 'اختيار سريع من قوائم متجرك:' : 'Quick pick from store options:'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => goTab('variants')}
+                              className="text-[11px] font-bold text-[#0F5144] hover:underline"
+                            >
+                              {isAr ? 'تعديل الخيارات' : 'Manage options'}
+                            </button>
+                          </div>
+                          <div className="space-y-1.5">
+                            {getEffectiveVariantOptions(project)
+                              .filter((opt) => opt.values.length > 0)
+                              .map((opt) => (
+                                <div key={opt.id} className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-[10.5px] font-extrabold text-[#475569] min-w-[50px]">
+                                    {opt.name}:
+                                  </span>
+                                  {opt.values.map((val) => {
+                                    const active = prodVariations.includes(val.label);
+                                    return (
+                                      <button
+                                        key={val.id}
+                                        type="button"
+                                        onClick={() =>
+                                          setProdVariations((prev) =>
+                                            active
+                                              ? prev.filter((x) => x !== val.label)
+                                              : [...prev, val.label]
+                                          )
+                                        }
+                                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition-colors ${
+                                          active
+                                            ? 'bg-[#0F5144] border-[#0F5144] text-white'
+                                            : 'bg-white border-[#CBD5E1] text-[#334155] hover:border-[#0F5144]'
+                                        }`}
+                                      >
+                                        {opt.displayType === 'color' && (
+                                          <span
+                                            className="w-2.5 h-2.5 rounded-full border border-black/20 shrink-0"
+                                            style={{ backgroundColor: val.colorHex || '#262626' }}
+                                          />
+                                        )}
+                                        <span>{val.label}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -1848,15 +1907,23 @@ export function MerchantAdminPortal({
             />
           )}
 
-          {/* === TAB: CATEGORIES / BRANDS / VARIANTS === */}
-          {(tab === 'categories' || tab === 'brands' || tab === 'variants') && (
+          {/* === TAB: VARIANTS (SIZES & COLORS) === */}
+          {tab === 'variants' && (
+            <VariantOptionsManager
+              project={project}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNotify={flashToast}
+            />
+          )}
+
+          {/* === TAB: CATEGORIES / BRANDS === */}
+          {(tab === 'categories' || tab === 'brands') && (
             <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
               <h1 className="text-xl font-extrabold text-[#0B1120]">
                 {tab === 'categories'
                   ? (isAr ? 'الأقسام' : 'Categories')
-                  : tab === 'brands'
-                    ? (isAr ? 'الماركات' : 'Brands')
-                    : (isAr ? 'المقاسات والألوان' : 'Sizes & Colors')}
+                  : (isAr ? 'الماركات' : 'Brands')}
               </h1>
               {tab === 'brands' ? (
                 <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
@@ -1868,12 +1935,12 @@ export function MerchantAdminPortal({
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {(tab === 'categories' ? taxonomy.categories : taxonomy.variations).map((item) => (
+                  {taxonomy.categories.map((item) => (
                     <span key={item.name} className="px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#0B1120]">
                       {item.name} <span className="text-[#2563EB] ms-1">({item.count})</span>
                     </span>
                   ))}
-                  {(tab === 'categories' ? taxonomy.categories : taxonomy.variations).length === 0 && (
+                  {taxonomy.categories.length === 0 && (
                     <p className="text-xs text-[#64748B]">{isAr ? 'هتظهر تلقائياً أول ما تضيف منتجات.' : 'Will populate automatically as you add products.'}</p>
                   )}
                 </div>
@@ -1905,27 +1972,16 @@ export function MerchantAdminPortal({
 
           {/* === TAB: SALES GUIDE === */}
           {tab === 'guide' && (
-            <div className="space-y-4">
-              <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {isAr ? 'دليل البيع السريع' : 'Sales Guide'}
-              </h1>
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
-                {[
-                  isAr ? '1. أضف أول منتج بصورة واضحة وسعر مناسب.' : '1. Add your first product with a crisp photo and price.',
-                  isAr ? '2. شارك رابط الصب دومين في بايو إنستجرام وتيك توك.' : '2. Share your subdomain URL in your IG & TikTok bio.',
-                  isAr ? '3. فعّل الكوبونات وخصم الباقات وأكواد البيكسل.' : '3. Turn on coupons, bundles, and tracking pixels.',
-                ].map((step) => (
-                  <p key={step} className="text-sm font-semibold text-[#334155]">{step}</p>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ page: 'growth-suite', projectId: project.id })}
-                  className="mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold"
-                >
-                  {isAr ? 'فتح كل أدوات النمو' : 'Open Growth Suite'}
-                </button>
-              </div>
-            </div>
+            <SalesGuidePanel
+              project={project}
+              orders={orders}
+              subdomainUrl={subdomainUrl}
+              lang={lang}
+              supportWhatsAppHref={activeSupportWa}
+              onNavigateTab={(nextTab) => goTab(nextTab as MerchantAdminTab)}
+              onOpenGrowthSuite={() => onNavigate({ page: 'growth-suite', projectId: project.id })}
+              onNotify={flashToast}
+            />
           )}
 
           {/* === TAB: LAUNCH & PROFIT TOOLKIT === */}
