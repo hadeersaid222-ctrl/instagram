@@ -307,6 +307,120 @@ export interface StoreCommerceConfig {
   footerLinkGroups?: FooterLinkGroup[];
   // Reusable Product Variant Options (Sizes, Colors, Materials, etc.)
   variantOptions?: ProductVariantOption[];
+  // Automatic Offers (discounts without coupon codes)
+  automaticOffers?: AutomaticOffer[];
+  // Modular Storefront Home Sections Builder
+  storefrontSections?: StorefrontSection[];
+  // Catalog Brands (with logos, slugs, and visibility)
+  brands?: BrandItem[];
+}
+
+export interface BrandItem {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl?: string;
+  description?: string;
+  visible: boolean;
+  featuredOnHome?: boolean;
+  updatedAt: string;
+}
+
+export type StorefrontSectionType =
+  | 'hero_slides'
+  | 'categories'
+  | 'products_auto'
+  | 'how_to_order'
+  | 'faq'
+  | 'trust_badges'
+  | 'promo_banner'
+  | 'reviews'
+  | 'brand_story'
+  | 'countdown_offer'
+  | 'instagram_gallery'
+  | 'whatsapp_cta';
+
+export type StorefrontSectionBg = 'white' | 'soft' | 'brand_tint' | 'brand' | 'dark';
+export type StorefrontSectionSpacing = 'compact' | 'normal' | 'spacious';
+export type StorefrontSectionAlign = 'start' | 'center';
+export type StorefrontProductSource = 'newest' | 'bestsellers' | 'on_sale' | 'category';
+
+export interface StorefrontStepItem {
+  id: string;
+  title: string;
+  desc: string;
+}
+
+export interface StorefrontFaqEntry {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface StorefrontReviewEntry {
+  id: string;
+  name: string;
+  text: string;
+  rating: number;
+}
+
+export interface StorefrontTrustEntry {
+  id: string;
+  title: string;
+  desc: string;
+}
+
+export interface StorefrontSection {
+  id: string;
+  type: StorefrontSectionType;
+  visible: boolean;
+  title: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaUrl?: string;
+  badgeText?: string;
+  imageUrl?: string;
+  // Design controls per section
+  bgTone: StorefrontSectionBg;
+  spacing: StorefrontSectionSpacing;
+  align: StorefrontSectionAlign;
+  layoutVariant?: 'grid' | 'circles' | 'cards' | 'minimal' | 'split';
+  columns?: 2 | 3 | 4;
+  // Data-driven settings
+  productSource?: StorefrontProductSource;
+  productLimit?: number;
+  targetCategory?: string;
+  steps?: StorefrontStepItem[];
+  faqs?: StorefrontFaqEntry[];
+  reviews?: StorefrontReviewEntry[];
+  trustItems?: StorefrontTrustEntry[];
+  countdownHours?: number;
+  updatedAt: string;
+}
+
+export type AutomaticOfferType =
+  | 'bundle_qty'
+  | 'cart_threshold'
+  | 'free_shipping'
+  | 'bogo';
+
+export type AutomaticOfferRewardType = 'fixed_total' | 'percent' | 'fixed_off';
+export type AutomaticOfferScope = 'all' | 'category' | 'product';
+
+export interface AutomaticOffer {
+  id: string;
+  title: string;
+  type: AutomaticOfferType;
+  active: boolean;
+  minQty?: number;
+  minSubtotal?: number;
+  rewardType: AutomaticOfferRewardType;
+  rewardValue: number;
+  scope?: AutomaticOfferScope;
+  targetCategory?: string;
+  targetProductId?: string;
+  showInStoreBar?: boolean;
+  updatedAt: string;
 }
 
 export type ProductVariantDisplayType = 'buttons' | 'color' | 'dropdown';
@@ -625,6 +739,7 @@ export interface Product {
   seoTitle?: string;
   seoDescription?: string;
   imageAlt?: string;
+  brand?: string;
 }
 
 export interface FaqItem {

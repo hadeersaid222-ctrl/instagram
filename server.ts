@@ -53,6 +53,12 @@ import {
 } from './src/utils/storePages.ts';
 import { sanitizeVariantOptions } from './src/utils/variantOptions.ts';
 import {
+  sanitizeAutomaticOffers,
+  syncFreeShippingThresholdFromOffers,
+} from './src/utils/automaticOffers.ts';
+import { sanitizeStorefrontSections } from './src/utils/storefrontSections.ts';
+import { sanitizeBrands } from './src/utils/brandsManager.ts';
+import {
   extractRootDomain,
   resolveSubdomainFromHost,
 } from './src/utils/merchantPortal.ts';
@@ -1223,6 +1229,7 @@ async function startServer() {
       seoTitle: String(p?.seoTitle || '').trim().slice(0, 70),
       seoDescription: String(p?.seoDescription || '').trim().slice(0, 170),
       imageAlt: String(p?.imageAlt || '').trim().slice(0, 130),
+      brand: String(p?.brand || '').trim().slice(0, 60),
     };
     project.products.push(newProduct);
     project.updatedAt = new Date().toISOString();
@@ -1277,6 +1284,10 @@ async function startServer() {
         updates?.imageAlt !== undefined
           ? String(updates.imageAlt || '').trim().slice(0, 130)
           : prev.imageAlt,
+      brand:
+        updates?.brand !== undefined
+          ? String(updates.brand || '').trim().slice(0, 60)
+          : prev.brand,
     };
     project.updatedAt = new Date().toISOString();
     persist();
@@ -1921,7 +1932,22 @@ async function startServer() {
       variantOptions: Array.isArray(body.variantOptions)
         ? sanitizeVariantOptions(body.variantOptions)
         : current.variantOptions,
+      automaticOffers: Array.isArray(body.automaticOffers)
+        ? sanitizeAutomaticOffers(body.automaticOffers)
+        : current.automaticOffers,
+      storefrontSections: Array.isArray(body.storefrontSections)
+        ? sanitizeStorefrontSections(body.storefrontSections)
+        : current.storefrontSections,
+      brands: Array.isArray(body.brands)
+        ? sanitizeBrands(body.brands)
+        : current.brands,
     };
+    if (Array.isArray(body.automaticOffers)) {
+      project.commerce.freeShippingThreshold = syncFreeShippingThresholdFromOffers(
+        project.commerce.automaticOffers || [],
+        project.commerce.freeShippingThreshold
+      );
+    }
     project.updatedAt = new Date().toISOString();
     persist();
     return res.json({ project, commerce: project.commerce });

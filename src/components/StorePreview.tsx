@@ -69,6 +69,7 @@ import {
   resolveShippingZone,
   validateCoupon,
 } from '../utils/commerce';
+import { evaluateAutomaticOffers } from '../utils/automaticOffers';
 import {
   calculatePartialCod,
   detectVerticalMode,
@@ -628,12 +629,36 @@ export function StorePreview({
   const bagCount = bag.reduce((sum, i) => sum + i.qty, 0);
   const bagSubtotal = bag.reduce((sum, i) => sum + (i.product.price || 0) * i.qty, 0);
   const currentZone = resolveShippingZone(custGov);
-  const bagTotals = calculateOrderTotals({
+  const rawBagTotals = calculateOrderTotals({
     config: commerce,
     zone: currentZone,
     subtotal: bagSubtotal,
     couponCode: appliedCoupon,
   });
+  const bagAutoOffer = evaluateAutomaticOffers(
+    commerce.automaticOffers || [],
+    bag.map((i) => ({
+      productId: i.product.id,
+      category: i.product.category,
+      unitPrice: i.product.price || 0,
+      qty: i.qty,
+    })),
+    bagSubtotal
+  );
+  const useBagAutoDiscount = bagAutoOffer.discountAmount > rawBagTotals.discountAmount;
+  const bagDiscountAmount = useBagAutoDiscount
+    ? bagAutoOffer.discountAmount
+    : rawBagTotals.discountAmount;
+  const bagShippingFee = bagAutoOffer.freeShippingUnlocked ? 0 : rawBagTotals.shippingFee;
+  const bagTotals = {
+    ...rawBagTotals,
+    discountAmount: bagDiscountAmount,
+    shippingFee: bagShippingFee,
+    appliedCoupon: useBagAutoDiscount
+      ? bagAutoOffer.appliedOfferTitles[0] || (isSiteAr ? 'عرض تلقائي' : 'Auto Offer')
+      : rawBagTotals.appliedCoupon,
+    total: Math.max(0, bagSubtotal - bagDiscountAmount + bagShippingFee),
+  };
 
   const activeBundles =
     commerce.tieredBundles && commerce.tieredBundles.length > 0
@@ -1386,7 +1411,15 @@ export function StorePreview({
           </div>
           {effectiveTotals.discountAmount > 0 && (
             <div className="flex justify-between text-emerald-700 font-semibold">
-              <span>{isSiteAr ? `خصم (${effectiveTotals.appliedCoupon})` : `Discount (${effectiveTotals.appliedCoupon})`}</span>
+              <span>
+                {effectiveTotals.appliedCoupon
+                  ? isSiteAr
+                    ? `خصم (${effectiveTotals.appliedCoupon})`
+                    : `Discount (${effectiveTotals.appliedCoupon})`
+                  : isSiteAr
+                    ? 'خصم تلقائي'
+                    : 'Auto Discount'}
+              </span>
               <span className="font-mono tabular-nums">
                 -{formatCurrencyPriceLocalized(effectiveTotals.discountAmount, project.currency, isSiteAr)}
               </span>

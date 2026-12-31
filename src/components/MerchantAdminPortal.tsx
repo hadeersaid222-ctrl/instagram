@@ -69,6 +69,8 @@ import {
   buildOrderStatusWhatsAppHref,
   buildOrderStatusWhatsAppMessage,
 } from '../utils/growthPlaybook';
+import { AutomaticOffersManager } from './AutomaticOffersManager';
+import { BrandsManager } from './BrandsManager';
 import { DataImportPanel } from './DataImportPanel';
 import { LandingPagesBuilder } from './LandingPagesBuilder';
 import { LaunchToolkitPanel } from './LaunchToolkitPanel';
@@ -78,6 +80,7 @@ import { SafeImage } from './SafeImage';
 import { SeoSettingsPanel } from './SeoSettingsPanel';
 import { StoreAddonsTab } from './StoreAddonsTab';
 import { StoreDesignStudio } from './StoreDesignStudio';
+import { StorefrontSectionsBuilder } from './StorefrontSectionsBuilder';
 import { StorePagesManager } from './StorePagesManager';
 import { ThemeCodeEditor } from './ThemeCodeEditor';
 import { ThemeMarketplacePanel } from './ThemeMarketplacePanel';
@@ -202,6 +205,7 @@ export function MerchantAdminPortal({
   const [prodDescription, setProdDescription] = useState('');
   const [prodCategory, setProdCategory] = useState('');
   const [prodSku, setProdSku] = useState('');
+  const [prodBrand, setProdBrand] = useState('');
   const [prodVariationInput, setProdVariationInput] = useState('');
   const [prodVariations, setProdVariations] = useState<string[]>([]);
   const [prodSeoTitle, setProdSeoTitle] = useState('');
@@ -374,6 +378,7 @@ export function MerchantAdminPortal({
               : 'in_stock'
             : 'out_of_stock',
           sku: prodSku.trim() || undefined,
+          brand: prodBrand.trim() || undefined,
           images: prodImages,
           variations: prodVariations,
           seoTitle: prodSeoTitle.trim() || undefined,
@@ -406,6 +411,7 @@ export function MerchantAdminPortal({
     setProdDescription('');
     setProdCategory('');
     setProdSku('');
+    setProdBrand('');
     setProdVariations([]);
     setProdSeoTitle('');
     setProdSeoDesc('');
@@ -1289,6 +1295,25 @@ export function MerchantAdminPortal({
                         />
                       </label>
                     </div>
+                    {(project.commerce?.brands || []).length > 0 && (
+                      <label className="block space-y-1.5">
+                        <span className="text-xs font-bold text-[#334155]">
+                          {isAr ? 'الماركة (اختياري)' : 'Brand (optional)'}
+                        </span>
+                        <select
+                          value={prodBrand}
+                          onChange={(e) => setProdBrand(e.target.value)}
+                          className="w-full px-3.5 py-2 text-sm border border-[#CBD5E1] rounded-xl bg-white"
+                        >
+                          <option value="">{isAr ? 'بدون ماركة محددة' : 'No specific brand'}</option>
+                          {(project.commerce?.brands || []).map((b) => (
+                            <option key={b.id} value={b.name}>
+                              {b.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <div className="space-y-2">
                       <span className="block text-xs font-bold text-[#334155]">
                         {isAr ? 'المقاسات والألوان' : 'Sizes & Colors'}
@@ -1717,11 +1742,22 @@ export function MerchantAdminPortal({
             </div>
           )}
 
-          {/* === TAB: COUPONS & OFFERS === */}
-          {(tab === 'coupons' || tab === 'offers') && (
+          {/* === TAB: AUTOMATIC OFFERS === */}
+          {tab === 'offers' && (
+            <AutomaticOffersManager
+              project={project}
+              orders={orders}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onNotify={flashToast}
+            />
+          )}
+
+          {/* === TAB: COUPONS === */}
+          {tab === 'coupons' && (
             <div className="space-y-4">
               <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {tab === 'offers' ? (isAr ? 'العروض' : 'Offers') : (isAr ? 'الكوبونات' : 'Coupons')}
+                {isAr ? 'الكوبونات' : 'Coupons'}
               </h1>
               <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
                 <div className="flex flex-wrap gap-2">
@@ -1835,55 +1871,15 @@ export function MerchantAdminPortal({
 
           {/* === TAB: STOREFRONT === */}
           {tab === 'storefront' && (
-            <div className="space-y-4">
-              <h1 className="text-2xl font-extrabold text-[#0B1120]">
-                {isAr ? 'واجهة المتجر' : 'Storefront'}
-              </h1>
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
-                <p className="text-xs font-bold text-[#334155]">{isAr ? 'اختر روح التصميم بضغطة واحدة' : 'Quick Style Presets'}</p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {STYLE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => void saveProjectAndCommerce({ stylePresetId: preset.id, cardRadius: preset.cardRadius, diyFontFamily: preset.fontFamily, diyHeaderStyle: preset.headerStyle })}
-                      className="p-3 rounded-xl border border-[#E2E8F0] hover:border-[#2563EB] text-start space-y-1"
-                    >
-                      <div className="flex gap-1">
-                        <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: preset.primary }} />
-                        <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: preset.accent }} />
-                      </div>
-                      <p className="text-xs font-extrabold text-[#0B1120]">{isAr ? preset.nameAr : preset.nameEn}</p>
-                    </button>
-                  ))}
-                </div>
-                <div className="space-y-3 pt-2 border-t border-[#E2E8F0]">
-                  <label className="block space-y-1">
-                    <span className="text-xs font-bold text-[#334155]">{isAr ? 'شريط الإعلان العلوي' : 'Announcement Bar'}</span>
-                    <input value={announcementInput} onChange={(e) => setAnnouncementInput(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl" />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="text-xs font-bold text-[#334155]">{isAr ? 'عنوان الواجهة الرئيسية' : 'Hero Headline'}</span>
-                    <input dir="auto" value={heroHeadlineInput} onChange={(e) => setHeroHeadlineInput(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#CBD5E1] rounded-xl" />
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => void saveProjectAndCommerce()} className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#2563EB] to-[#6D28D9] text-white text-xs font-bold">
-                      {isAr ? 'حفظ التغييرات' : 'Save Changes'}
-                    </button>
-                    <button type="button" onClick={() => goTab('theme_editor')} className="px-4 py-2 rounded-xl bg-[#0B1120] text-white text-xs font-bold inline-flex items-center gap-1.5">
-                      <Code2 className="w-3.5 h-3.5 text-[#60A5FA]" />
-                      {isAr ? 'تعديل كود الثيم (Edit Theme Code)' : 'Edit Theme Code'}
-                    </button>
-                    <button type="button" onClick={() => goTab('theme_marketplace')} className="px-4 py-2 rounded-xl bg-[#EEF2FF] text-[#2563EB] text-xs font-bold">
-                      {isAr ? 'متجر الثيمات والتطبيقات' : 'Theme Marketplace'}
-                    </button>
-                    <button type="button" onClick={() => onNavigate({ page: 'diy-builder', projectId: project.id })} className="px-4 py-2 rounded-xl bg-white border border-[#CBD5E1] text-[#0B1120] text-xs font-bold">
-                      {isAr ? 'المحرر المرئي الكامل' : 'Open DIY Builder'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <StorefrontSectionsBuilder
+              project={project}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onOpenDesignStudio={() => goTab('design')}
+              onOpenThemeCode={() => goTab('theme_editor')}
+              onOpenPreview={() => onNavigate({ page: 'preview', slug: project.preview.slug })}
+              onNotify={flashToast}
+            />
           )}
 
           {/* === TAB: THEME CODE EDITOR === */}
@@ -1917,34 +1913,34 @@ export function MerchantAdminPortal({
             />
           )}
 
-          {/* === TAB: CATEGORIES / BRANDS === */}
-          {(tab === 'categories' || tab === 'brands') && (
+          {/* === TAB: BRANDS === */}
+          {tab === 'brands' && (
+            <BrandsManager
+              project={project}
+              subdomainUrl={subdomainUrl}
+              lang={lang}
+              onUpdateProject={onUpdateProject}
+              onOpenDesignStudio={() => goTab('design')}
+              onNotify={flashToast}
+            />
+          )}
+
+          {/* === TAB: CATEGORIES === */}
+          {tab === 'categories' && (
             <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
               <h1 className="text-xl font-extrabold text-[#0B1120]">
-                {tab === 'categories'
-                  ? (isAr ? 'الأقسام' : 'Categories')
-                  : (isAr ? 'الماركات' : 'Brands')}
+                {isAr ? 'الأقسام' : 'Categories'}
               </h1>
-              {tab === 'brands' ? (
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-extrabold">{project.analysis.brandName}</p>
-                    <p className="text-xs text-[#64748B]">{project.products.length} {isAr ? 'منتج' : 'products'}</p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">{isAr ? 'الماركة الأساسية' : 'Primary'}</span>
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {taxonomy.categories.map((item) => (
-                    <span key={item.name} className="px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#0B1120]">
-                      {item.name} <span className="text-[#2563EB] ms-1">({item.count})</span>
-                    </span>
-                  ))}
-                  {taxonomy.categories.length === 0 && (
-                    <p className="text-xs text-[#64748B]">{isAr ? 'هتظهر تلقائياً أول ما تضيف منتجات.' : 'Will populate automatically as you add products.'}</p>
-                  )}
-                </div>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {taxonomy.categories.map((item) => (
+                  <span key={item.name} className="px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#0B1120]">
+                    {item.name} <span className="text-[#2563EB] ms-1">({item.count})</span>
+                  </span>
+                ))}
+                {taxonomy.categories.length === 0 && (
+                  <p className="text-xs text-[#64748B]">{isAr ? 'هتظهر تلقائياً أول ما تضيف منتجات.' : 'Will populate automatically as you add products.'}</p>
+                )}
+              </div>
             </div>
           )}
 
