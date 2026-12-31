@@ -59,6 +59,10 @@ import {
 import { sanitizeStorefrontSections } from './src/utils/storefrontSections.ts';
 import { sanitizeBrands } from './src/utils/brandsManager.ts';
 import {
+  isValidHttpUrl,
+  sanitizeTeamMembers,
+} from './src/utils/settingsHub.ts';
+import {
   extractRootDomain,
   resolveSubdomainFromHost,
 } from './src/utils/merchantPortal.ts';
@@ -1702,7 +1706,9 @@ async function startServer() {
       pwaEnabled:
         typeof body.pwaEnabled === 'boolean' ? body.pwaEnabled : current.pwaEnabled,
       pushCampaigns: Array.isArray(body.pushCampaigns) ? body.pushCampaigns.slice(0, 20) : current.pushCampaigns,
-      teamMembers: Array.isArray(body.teamMembers) ? body.teamMembers.slice(0, 20) : current.teamMembers,
+      teamMembers: Array.isArray(body.teamMembers)
+        ? sanitizeTeamMembers(body.teamMembers)
+        : current.teamMembers,
       liveModeEnabled:
         typeof body.liveModeEnabled === 'boolean' ? body.liveModeEnabled : current.liveModeEnabled,
       groupBuyEnabled:
@@ -1941,6 +1947,58 @@ async function startServer() {
       brands: Array.isArray(body.brands)
         ? sanitizeBrands(body.brands)
         : current.brands,
+      currencyFormat:
+        body.currencyFormat === 'symbol_after' ||
+        body.currencyFormat === 'symbol_before' ||
+        body.currencyFormat === 'code'
+          ? body.currencyFormat
+          : current.currencyFormat,
+      showWhatsappButton:
+        typeof body.showWhatsappButton === 'boolean'
+          ? body.showWhatsappButton
+          : current.showWhatsappButton,
+      shopHours:
+        typeof body.shopHours === 'string'
+          ? body.shopHours.trim().slice(0, 160)
+          : current.shopHours,
+      shopAddress:
+        typeof body.shopAddress === 'string'
+          ? body.shopAddress.trim().slice(0, 240)
+          : current.shopAddress,
+      shopMapUrl:
+        typeof body.shopMapUrl === 'string'
+          ? (isValidHttpUrl(body.shopMapUrl) ? body.shopMapUrl.trim().slice(0, 400) : current.shopMapUrl)
+          : current.shopMapUrl,
+      shopPhotoUrl:
+        typeof body.shopPhotoUrl === 'string'
+          ? (body.shopPhotoUrl.trim() ? (sanitizeImageDataUrl(body.shopPhotoUrl) ?? current.shopPhotoUrl) : '')
+          : current.shopPhotoUrl,
+      codEnabled:
+        typeof body.codEnabled === 'boolean' ? body.codEnabled : current.codEnabled,
+      instapayEnabled:
+        typeof body.instapayEnabled === 'boolean'
+          ? body.instapayEnabled
+          : current.instapayEnabled,
+      instapayHandle:
+        typeof body.instapayHandle === 'string'
+          ? body.instapayHandle.trim().slice(0, 80)
+          : current.instapayHandle,
+      vodafoneCashEnabled:
+        typeof body.vodafoneCashEnabled === 'boolean'
+          ? body.vodafoneCashEnabled
+          : current.vodafoneCashEnabled,
+      vodafoneCashNumber:
+        typeof body.vodafoneCashNumber === 'string'
+          ? body.vodafoneCashNumber.trim().replace(/[^0-9+ -]/g, '').slice(0, 32)
+          : current.vodafoneCashNumber,
+      orderConfirmMessage:
+        typeof body.orderConfirmMessage === 'string'
+          ? body.orderConfirmMessage.trim().slice(0, 320)
+          : current.orderConfirmMessage,
+      orderNotifyEmail:
+        typeof body.orderNotifyEmail === 'string'
+          ? (isValidEmail(body.orderNotifyEmail) ? body.orderNotifyEmail.trim().slice(0, 120) : current.orderNotifyEmail)
+          : current.orderNotifyEmail,
     };
     if (Array.isArray(body.automaticOffers)) {
       project.commerce.freeShippingThreshold = syncFreeShippingThresholdFromOffers(

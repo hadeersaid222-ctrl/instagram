@@ -313,7 +313,23 @@ export interface StoreCommerceConfig {
   storefrontSections?: StorefrontSection[];
   // Catalog Brands (with logos, slugs, and visibility)
   brands?: BrandItem[];
+  // Settings Hub fields
+  currencyFormat?: CurrencyFormat;
+  showWhatsappButton?: boolean;
+  shopHours?: string;
+  shopAddress?: string;
+  shopMapUrl?: string;
+  shopPhotoUrl?: string;
+  codEnabled?: boolean;
+  instapayEnabled?: boolean;
+  instapayHandle?: string;
+  vodafoneCashEnabled?: boolean;
+  vodafoneCashNumber?: string;
+  orderConfirmMessage?: string;
+  orderNotifyEmail?: string;
 }
+
+export type CurrencyFormat = 'symbol_after' | 'symbol_before' | 'code';
 
 export interface BrandItem {
   id: string;
